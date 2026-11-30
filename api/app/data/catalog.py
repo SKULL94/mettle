@@ -1,13 +1,15 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, Field
 
 DATA_DIR = Path(__file__).resolve().parent
+SECRETS_DIR = Path("/etc/secrets")
 TOPICS_PATH = DATA_DIR / "topics.yaml"
-BANK_PATH = DATA_DIR / "question_bank.yaml"
-SEEDS_PATH = DATA_DIR / "question_seeds.yaml"
+BANK_FILE = "question_bank.yaml"
+SEEDS_FILE = "question_seeds.yaml"
 
 DIFFICULTY_ORDER = ("easy", "medium", "hard")
 
@@ -39,11 +41,24 @@ class UnknownTopic(Exception):
     pass
 
 
+def _locate(name: str) -> Path | None:
+    for folder in (DATA_DIR, SECRETS_DIR):
+        candidate = folder / name
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _load(name: str) -> dict[str, Any]:
+    path = _locate(name)
+    if path is None:
+        return {}
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
 @lru_cache
 def _bank() -> dict[str, list[str]]:
-    if not BANK_PATH.exists():
-        return {}
-    raw = yaml.safe_load(BANK_PATH.read_text(encoding="utf-8")) or {}
+    raw = _load(BANK_FILE)
     return {
         topic_id: [" ".join(question.split()) for question in questions]
         for topic_id, questions in raw.items()
@@ -56,9 +71,7 @@ def _tidy(value: str) -> str:
 
 @lru_cache
 def _seeds() -> dict[str, list[Seed]]:
-    if not SEEDS_PATH.exists():
-        return {}
-    raw = yaml.safe_load(SEEDS_PATH.read_text(encoding="utf-8")) or {}
+    raw = _load(SEEDS_FILE)
     return {
         topic_id: [
             Seed(
@@ -120,3 +133,19 @@ def resolve(topic_id: str) -> tuple[Difficulty, Topic]:
 
 def topic_ids() -> list[str]:
     return list(_by_topic_id())
+
+
+def content_counts() -> dict[str, int]:
+    topics = [topic for level in catalog() for topic in level.topics]
+    return {
+        "topics": len(topics),
+        "questions": sum(len(topic.questions) for topic in topics),
+        "seeds": sum(len(topic.seeds) for topic in topics),
+    }
+
+
+def content_sources() -> dict[str, str]:
+    return {
+        name: str(path) if (path := _locate(name)) else "missing"
+        for name in (BANK_FILE, SEEDS_FILE)
+    }
