@@ -112,6 +112,9 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
           valueListenable: _controller,
           builder: (context, value, _) => FilledButton(
             onPressed: _sending || value.text.trim().isEmpty ? null : _send,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, AppDimens.controlHeight),
+            ),
             child: const Text(AppStrings.feedbackSend),
           ),
         ),

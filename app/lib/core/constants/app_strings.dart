@@ -14,7 +14,7 @@ abstract final class AppStrings {
   static const briefExpectTitle = 'What to expect';
   static const briefMixedTopics = 'Mixed topics';
   static const briefStart = 'Start interview';
-  static const briefChange = 'Change settings';
+  static const briefChange = 'Change difficulty level';
   static const briefFailed = "Couldn't start the interview. Try again.";
 
   static const briefExpect1Title = 'One question at a time';
@@ -160,8 +160,8 @@ abstract final class AppStrings {
 
   static const dashWelcome = 'Welcome to Mettle';
   static const dashSubtitle =
-      'Mock interviews for Flutter developers. Real questions from real '
-      'interviews, with a score and feedback on every answer.';
+      'Mock interviews for Flutter developers. Practice with questions based '
+      'on real Flutter interviews, with a score and feedback on every answer.';
   static const dashHowItWorksOpen = 'How Mettle works';
 
   static String dashWelcomeNamed(String name) => 'Welcome to Mettle, $name';
@@ -558,6 +558,8 @@ abstract final class AppStrings {
   static const ratingCommentSend = 'Send';
   static const ratingCommentThanks = 'Thanks — your note was sent.';
   static const ratingError = 'Your rating could not be sent. Please try again.';
+
+  static const briefRealQuestions = 'Based on real Flutter interview questions';
 
   static const feedback = 'Send feedback';
   static const feedbackBody = 'Report a bug or suggest an improvement.';

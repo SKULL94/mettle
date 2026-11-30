@@ -25,9 +25,10 @@ Color bandColor(BuildContext context, ReadinessBand band) {
 }
 
 class MetaPill extends StatelessWidget {
-  const MetaPill({required this.label, super.key});
+  const MetaPill({required this.label, this.icon, super.key});
 
   final String label;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -45,14 +46,23 @@ class MetaPill extends StatelessWidget {
           width: MettleSpace.border,
         ),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontFamily: MettleText.sans,
-          fontSize: 13,
-          height: 18 / 13,
-          color: colors.textSecondary,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon case final icon?) ...[
+            Icon(icon, size: 16, color: colors.accentText),
+            const SizedBox(width: MettleSpace.s1),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: MettleText.sans,
+              fontSize: 13,
+              height: 18 / 13,
+              color: colors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }
