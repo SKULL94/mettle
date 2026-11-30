@@ -1,5 +1,6 @@
 import '../../../../core/result/result.dart';
 import '../entities/app_theme_mode.dart';
+import '../entities/feedback_kind.dart';
 
 abstract interface class SettingsRepository {
   Future<AppThemeMode> themeMode();
@@ -9,4 +10,9 @@ abstract interface class SettingsRepository {
   Future<Result<void>> clearSessions();
 
   Future<Result<void>> deleteAccount();
+
+  Future<Result<void>> sendFeedback({
+    required FeedbackKind kind,
+    required String message,
+  });
 }

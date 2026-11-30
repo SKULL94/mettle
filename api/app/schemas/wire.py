@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -23,6 +23,20 @@ class AnswerRequest(BaseModel):
 
 class SkipRequest(BaseModel):
     turn_id: str
+
+
+MAX_FEEDBACK_CHARS = 1000
+
+
+class AppFeedbackRequest(BaseModel):
+    kind: Literal["bug", "idea"]
+    message: str = Field(min_length=1, max_length=MAX_FEEDBACK_CHARS)
+    app_version: str | None = Field(default=None, max_length=32)
+
+
+class FeedbackRequest(BaseModel):
+    helpful: bool
+    comment: str | None = Field(default=None, max_length=MAX_FEEDBACK_CHARS)
 
 
 class MetaResponse(BaseModel):

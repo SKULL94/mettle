@@ -11,10 +11,12 @@ from ...data.catalog import UnknownTopic, catalog, resolve
 from ...providers.factory import ProviderNotConfigured, get_provider
 from ...schemas.wire import (
     AnswerRequest,
+    AppFeedbackRequest,
     CatalogResponse,
     CreateSessionRequest,
     CreateSessionResponse,
     DifficultyOut,
+    FeedbackRequest,
     MetaResponse,
     ScorecardResponse,
     SessionStateResponse,
@@ -23,7 +25,7 @@ from ...schemas.wire import (
     TopicOut,
 )
 from ...session import registry
-from ...store import account, progress, quota, summary
+from ...store import account, feedback, progress, quota, summary
 
 router = APIRouter()
 
@@ -61,6 +63,27 @@ async def delete_account(user_id: CurrentUser) -> Response:
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY,
             "your interviews were deleted but the account could not be removed",
+        ) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/feedback", status_code=status.HTTP_204_NO_CONTENT)
+async def send_feedback(body: AppFeedbackRequest, user_id: CurrentUser) -> Response:
+    message = body.message.strip()
+    if not message:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "feedback is empty")
+
+    try:
+        await feedback.submit(
+            user_id=user_id, kind=body.kind, message=message, app_version=body.app_version
+        )
+    except feedback.FeedbackUnavailable:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "feedback storage is not configured"
+        ) from None
+    except feedback.FeedbackLimitReached:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "too much feedback today, try again tomorrow"
         ) from None
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -208,6 +231,19 @@ async def get_scorecard(session_id: str, user_id: CurrentUser) -> ScorecardRespo
     if scorecard is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "the interview is not finished")
     return ScorecardResponse.model_validate(scorecard)
+
+
+@router.post("/sessions/{session_id}/feedback", status_code=status.HTTP_204_NO_CONTENT)
+async def rate_session(
+    session_id: str, body: FeedbackRequest, user_id: CurrentUser
+) -> Response:
+    comment = (body.comment or "").strip() or None
+    saved = await feedback.save(
+        session_id=session_id, user_id=user_id, helpful=body.helpful, comment=comment
+    )
+    if not saved:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unknown session")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -144,6 +144,31 @@ create index if not exists sessions_user_answered_idx
 create index if not exists turns_topic_idx
   on public.turns (session_id, topic);
 
+create table if not exists public.session_feedback (
+  session_id  text primary key references public.sessions on delete cascade,
+  user_id     uuid not null references auth.users on delete cascade,
+  helpful     boolean not null,
+  comment     text,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+alter table public.session_feedback enable row level security;
+
+create table if not exists public.feedback (
+  id           bigint generated always as identity primary key,
+  user_id      uuid not null references auth.users on delete cascade,
+  kind         text not null check (kind in ('bug', 'idea', 'other')),
+  message      text not null,
+  app_version  text,
+  created_at   timestamptz not null default now()
+);
+
+create index if not exists feedback_user_created_idx
+  on public.feedback (user_id, created_at desc);
+
+alter table public.feedback enable row level security;
+
 alter table public.sessions enable row level security;
 alter table public.turns    enable row level security;
 

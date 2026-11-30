@@ -20,4 +20,10 @@ abstract interface class InterviewRepository {
   });
 
   Future<Result<Scorecard>> getScorecard(String sessionId);
+
+  Future<Result<void>> rateScorecard({
+    required String sessionId,
+    required bool helpful,
+    String? comment,
+  });
 }

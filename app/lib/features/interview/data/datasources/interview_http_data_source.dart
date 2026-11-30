@@ -78,6 +78,18 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
   }
 
   @override
+  Future<void> rateSession({
+    required String sessionId,
+    required bool helpful,
+    String? comment,
+  }) async {
+    await _api.post(ApiConstants.sessionFeedback(sessionId), {
+      'helpful': helpful,
+      'comment': ?comment,
+    });
+  }
+
+  @override
   List<InterviewTurn> turnsFor(String sessionId) =>
       List.unmodifiable(_require(sessionId).turns);
 
