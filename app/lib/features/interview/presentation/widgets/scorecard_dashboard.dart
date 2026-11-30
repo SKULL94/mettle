@@ -9,6 +9,7 @@ import '../../domain/entities/scorecard.dart';
 import 'overall_score_card.dart';
 import 'question_audit.dart';
 import 'rubric_bars.dart';
+import 'scorecard_rating.dart';
 import 'topic_label.dart';
 
 class ScorecardDashboard extends StatelessWidget {
@@ -87,6 +88,8 @@ class ScorecardDashboard extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppDimens.paneGap),
+        const ScorecardRating(),
         const SizedBox(height: AppDimens.xl),
         if (scorecard.followUpCount > 0) ...[
           Row(

@@ -18,6 +18,12 @@ abstract interface class InterviewRemoteDataSource {
     required String turnId,
   });
 
+  Future<void> rateSession({
+    required String sessionId,
+    required bool helpful,
+    String? comment,
+  });
+
   List<InterviewTurn> turnsFor(String sessionId);
 
   SessionConfig configFor(String sessionId);

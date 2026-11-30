@@ -1,0 +1,1 @@
+enum FeedbackKind { bug, idea }

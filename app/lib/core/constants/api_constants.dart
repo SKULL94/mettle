@@ -11,6 +11,7 @@ abstract final class ApiConstants {
   static const meta = '/$apiVersion/meta';
   static const summary = '/$apiVersion/me/summary';
   static const me = '/$apiVersion/me';
+  static const feedback = '/$apiVersion/feedback';
   static const health = '/healthz';
 
   static String session(String id) => '$sessions/$id';
@@ -18,6 +19,9 @@ abstract final class ApiConstants {
   static String answer(String id) => '$sessions/$id/answer';
   static String skip(String id) => '$sessions/$id/skip';
   static String scorecard(String id) => '$sessions/$id/scorecard';
+  static String sessionFeedback(String id) => '$sessions/$id/feedback';
+
+  static const feedbackMaxChars = 1000;
 
   static const deviceIdHeader = 'X-Device-Id';
 

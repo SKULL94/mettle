@@ -550,6 +550,23 @@ abstract final class AppStrings {
   static const repositoryUrl = 'https://github.com/SKULL94/mettle';
   static const copiedToClipboard = 'Link copied.';
 
+  static const ratingPrompt = 'Was this scoring fair?';
+  static const ratingFair = 'Fair';
+  static const ratingUnfair = 'Not fair';
+  static const ratingThanks = 'Thanks — your rating was saved.';
+  static const ratingCommentHint = 'Anything the grader got wrong? (optional)';
+  static const ratingCommentSend = 'Send';
+  static const ratingCommentThanks = 'Thanks — your note was sent.';
+  static const ratingError = 'Your rating could not be sent. Please try again.';
+
+  static const feedback = 'Send feedback';
+  static const feedbackBody = 'Report a bug or suggest an improvement.';
+  static const feedbackKindBug = 'Bug';
+  static const feedbackKindIdea = 'Suggestions/Ideas';
+  static const feedbackHint = 'What happened, or what would you like to see?';
+  static const feedbackSend = 'Send';
+  static const feedbackDone = 'Thanks — your feedback was sent.';
+
   static const gradedByAi =
       'AI-graded. Use this as a practice signal, not a verdict.';
 

@@ -15,10 +15,13 @@ import 'interview_state.dart';
 final class InterviewBloc extends Bloc<InterviewEvent, InterviewState> {
   InterviewBloc({
     required String sessionId,
-    required this._watchTurns,
-    required this._submitAnswer,
-    required this._skipQuestion,
-  }) : super(InterviewState(sessionId: sessionId)) {
+    required WatchTurns watchTurns,
+    required SubmitAnswer submitAnswer,
+    required SkipQuestion skipQuestion,
+  }) : _watchTurns = watchTurns,
+       _submitAnswer = submitAnswer,
+       _skipQuestion = skipQuestion,
+       super(InterviewState(sessionId: sessionId)) {
     on<InterviewStarted>(_onStarted);
     on<AnswerSubmitted>(_onAnswerSubmitted);
     on<QuestionSkipped>(_onQuestionSkipped);

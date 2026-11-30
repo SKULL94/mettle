@@ -12,6 +12,7 @@ import '../../../../core/widgets/mettle_snack_bar.dart';
 import '../../../../core/widgets/selectable_tile.dart';
 import '../../domain/entities/app_theme_mode.dart';
 import '../cubit/settings_cubit.dart';
+import 'feedback_dialog.dart';
 import 'settings_section.dart';
 
 class AppearanceSection extends StatelessWidget {
@@ -232,6 +233,17 @@ class AboutSection extends StatelessWidget {
             ),
             const Divider(height: AppDimens.hairline),
             SettingsRow(
+              title: AppStrings.feedback,
+              body: AppStrings.feedbackBody,
+              trailing: Icon(
+                Icons.feedback_outlined,
+                size: AppDimens.iconMd,
+                color: theme.textTheme.labelSmall?.color,
+              ),
+              onTap: () => _openFeedback(context),
+            ),
+            const Divider(height: AppDimens.hairline),
+            SettingsRow(
               title: AppStrings.repository,
               body: AppStrings.repositoryUrl,
               trailing: Icon(
@@ -246,6 +258,15 @@ class AboutSection extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _openFeedback(BuildContext context) async {
+  final cubit = context.read<SettingsCubit>();
+
+  final sent = await showFeedbackDialog(context, onSend: cubit.sendFeedback);
+  if (!sent || !context.mounted) return;
+
+  showMettleSnackBar(context, AppStrings.feedbackDone);
 }
 
 Future<void> _copyRepositoryUrl(BuildContext context) async {

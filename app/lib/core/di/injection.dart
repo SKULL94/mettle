@@ -17,6 +17,7 @@ import '../../features/interview/data/datasources/interview_remote_data_source.d
 import '../../features/interview/data/repositories/interview_repository_impl.dart';
 import '../../features/interview/domain/repositories/interview_repository.dart';
 import '../../features/interview/domain/usecases/get_scorecard.dart';
+import '../../features/interview/domain/usecases/rate_scorecard.dart';
 import '../../features/interview/domain/usecases/skip_question.dart';
 import '../../features/interview/domain/usecases/start_session.dart';
 import '../../features/interview/domain/usecases/submit_answer.dart';
@@ -32,6 +33,7 @@ import '../../features/settings/data/repositories/settings_repository_impl.dart'
 import '../../features/settings/domain/repositories/settings_repository.dart';
 import '../../features/settings/domain/usecases/clear_sessions.dart';
 import '../../features/settings/domain/usecases/delete_account.dart';
+import '../../features/settings/domain/usecases/send_feedback.dart';
 import '../../features/settings/domain/usecases/get_theme_mode.dart';
 import '../../features/settings/domain/usecases/set_theme_mode.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
@@ -91,14 +93,16 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton(() => SubmitAnswer(sl()));
   sl.registerLazySingleton(() => SkipQuestion(sl()));
   sl.registerLazySingleton(() => GetScorecard(sl()));
+  sl.registerLazySingleton(() => RateScorecard(sl()));
   sl.registerLazySingleton(() => GetThemeMode(sl()));
   sl.registerLazySingleton(() => SetThemeMode(sl()));
   sl.registerLazySingleton(() => ClearSessions(sl()));
   sl.registerLazySingleton(() => DeleteAccount(sl()));
+  sl.registerLazySingleton(() => SendFeedback(sl()));
 
   sl.registerLazySingleton(() => DashboardCubit(sl()));
   sl.registerLazySingleton(() => ProgressCubit(sl(), sl()));
-  sl.registerLazySingleton(() => SettingsCubit(sl(), sl(), sl(), sl()));
+  sl.registerLazySingleton(() => SettingsCubit(sl(), sl(), sl(), sl(), sl()));
 
   await _forgetUnrememberedSession();
 }

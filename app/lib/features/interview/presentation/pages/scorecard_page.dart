@@ -11,11 +11,13 @@ import '../../../../core/widgets/window_size.dart';
 import '../../domain/entities/interview_topic.dart';
 import '../../domain/entities/scorecard.dart';
 import '../bloc/scorecard_cubit.dart';
+import '../bloc/scorecard_rating_cubit.dart';
 import '../bloc/scorecard_state.dart';
 import '../widgets/overall_score_card.dart';
 import '../widgets/question_audit.dart';
 import '../widgets/rubric_bars.dart';
 import '../widgets/scorecard_dashboard.dart';
+import '../widgets/scorecard_rating.dart';
 import '../widgets/session_setup_sheet.dart';
 import '../widgets/topic_label.dart';
 
@@ -31,10 +33,18 @@ class ScorecardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    return MultiBlocProvider(
       key: ValueKey(sessionId),
-      create: (_) =>
-          ScorecardCubit(sessionId: sessionId, getScorecard: sl())..load(),
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              ScorecardCubit(sessionId: sessionId, getScorecard: sl())..load(),
+        ),
+        BlocProvider(
+          create: (_) =>
+              ScorecardRatingCubit(sessionId: sessionId, rateScorecard: sl()),
+        ),
+      ],
       child: ScorecardView(embedded: embedded),
     );
   }
@@ -148,6 +158,8 @@ class _ScorecardBody extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: AppDimens.md),
+        const ScorecardRating(),
         const SizedBox(height: AppDimens.xl),
         if (scorecard.followUpCount > 0) ...[
           _FollowUpNote(count: scorecard.followUpCount),

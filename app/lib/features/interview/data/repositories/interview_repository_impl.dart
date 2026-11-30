@@ -105,6 +105,30 @@ final class InterviewRepositoryImpl implements InterviewRepository {
     }
   }
 
+  @override
+  Future<Result<void>> rateScorecard({
+    required String sessionId,
+    required bool helpful,
+    String? comment,
+  }) async {
+    try {
+      await _remote.rateSession(
+        sessionId: sessionId,
+        helpful: helpful,
+        comment: comment,
+      );
+      return const Success(null);
+    } on NetworkException catch (error) {
+      return Failed(
+        NetworkFailure(error.detail ?? AppStrings.serverUnreachable),
+      );
+    } on ServerException catch (error) {
+      return Failed(ServerFailure(error.detail ?? AppStrings.serverError));
+    } on Object {
+      return const Failed(UnknownFailure());
+    }
+  }
+
   Future<Scorecard?> _liveScorecard(String sessionId) async {
     final List<InterviewTurn> turns;
     final InterviewTopic topic;
