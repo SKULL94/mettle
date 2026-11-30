@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .api.v1.routes import router as v1_router
 from .config import get_settings
+from .data.catalog import content_counts, content_sources
 from .graph.build import build_graph
 from .session import registry
 from .store import pool
@@ -31,6 +32,20 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.anthropic_model,
         settings.has_api_key,
     )
+
+    counts = content_counts()
+    log.info(
+        "question content topics=%s questions=%s seeds=%s sources=%s",
+        counts["topics"],
+        counts["questions"],
+        counts["seeds"],
+        content_sources(),
+    )
+    if counts["questions"] == 0 and counts["seeds"] == 0:
+        log.warning(
+            "question_bank.yaml and question_seeds.yaml were not found in app/data or "
+            "/etc/secrets; every question will be generated from topics.yaml alone"
+        )
 
     if not settings.has_api_key:
         log.warning("ANTHROPIC_API_KEY is not set; POST /v1/sessions will return 503")
@@ -75,12 +90,15 @@ def create_app() -> FastAPI:
     app.include_router(v1_router, prefix="/v1")
 
     @app.get("/healthz")
-    async def healthz() -> dict[str, str | bool]:
+    async def healthz() -> dict[str, str | bool | int]:
+        counts = content_counts()
         return {
             "status": "ok",
             "model": settings.anthropic_model,
             "checkpointer": settings.checkpoint_backend,
             "configured": settings.has_api_key,
+            "questions": counts["questions"],
+            "seeds": counts["seeds"],
         }
 
     return app
