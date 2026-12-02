@@ -32,6 +32,8 @@ services:
         value: "true"
       - key: FREE_SESSIONS_PER_USER
         value: "3"
+      - key: FREE_QUESTIONS_PER_SESSION
+        value: "3"
       - key: MONTHLY_SPEND_CAP_CENTS
         value: "2000"
       - key: PG_DISABLE_PREPARED_STATEMENTS

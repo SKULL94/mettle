@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     supabase_secret_key: str = ""
 
     free_sessions_per_user: int = 3
+    free_questions_per_session: int = 3
     monthly_spend_cap_cents: int = 2000
 
     cors_origins: str = "http://localhost:8080"

@@ -474,6 +474,14 @@ abstract final class AppStrings {
   static const clarity = 'Clarity';
   static const structure = 'Structure';
   static const whatWasMissing = 'WHAT WAS MISSING';
+  static const keyPointsLabel = 'KEY POINTS';
+  static String keyPointsCovered(int covered, int total) =>
+      'Covered $covered of $total key points';
+  static const keyPointCovered = 'Covered';
+  static const keyPointPartial = 'Partly covered';
+  static const keyPointMissed = 'Missed';
+  static const showStrongAnswer = 'Show strong answer';
+  static const hideStrongAnswer = 'Hide strong answer';
 
   static String questionNumber(int position) => 'Q$position';
 

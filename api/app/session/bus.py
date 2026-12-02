@@ -15,6 +15,10 @@ def emitter_for(session_id: str) -> SessionEmitter | None:
     return _emitters.get(session_id)
 
 
+def forget(session_id: str) -> None:
+    _emitters.pop(session_id, None)
+
+
 async def drop(session_id: str) -> None:
     emitter = _emitters.pop(session_id, None)
     if emitter is not None:

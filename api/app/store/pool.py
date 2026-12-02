@@ -134,6 +134,10 @@ alter table public.turns
   add column if not exists ordinal int,
   add column if not exists topic   text;
 
+alter table public.turns
+  add column if not exists key_points    jsonb,
+  add column if not exists strong_answer text;
+
 create index if not exists sessions_user_completed_idx
   on public.sessions (user_id, completed_at desc);
 

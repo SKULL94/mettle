@@ -1,5 +1,5 @@
 from collections.abc import AsyncIterator
-from typing import Protocol
+from typing import Literal, Protocol
 
 from pydantic import BaseModel, Field
 
@@ -24,6 +24,7 @@ class QuestionRequest(BaseModel):
     seed_scenario: str | None = None
     seed_probes: str | None = None
     seed_must_cover: list[str] = Field(default_factory=list)
+    missed_points: list[str] = Field(default_factory=list)
 
 
 class GradeRequest(BaseModel):
@@ -32,6 +33,17 @@ class GradeRequest(BaseModel):
     seniority: str
     question: str
     answer: str
+    must_cover: list[str] = Field(default_factory=list)
+
+
+KeyPointStatus = Literal["covered", "partial", "missed"]
+
+
+class KeyPointResult(BaseModel):
+    index: int = -1
+    text: str = ""
+    status: KeyPointStatus
+    evidence: str = ""
 
 
 class TurnScore(BaseModel):
@@ -41,6 +53,9 @@ class TurnScore(BaseModel):
     structure: int = Field(ge=0, le=5)
     missing: list[str] = Field(default_factory=list)
     notes: str = ""
+    key_points: list[KeyPointResult] = Field(default_factory=list)
+    factual_errors: list[str] = Field(default_factory=list)
+    strong_answer: str = ""
 
     @property
     def weakest(self) -> int:

@@ -86,7 +86,7 @@ abstract final class UserSummaryModel {
       topicName: json['topic_name'] as String? ?? '',
       reason: json['reason'] as String? ?? '',
       level: Level.fromId(json['difficulty'] as String? ?? ''),
-      questionCount: json['question_count'] as int? ?? 5,
+      questionCount: json['question_count'] as int? ?? 3,
       minutes: json['minutes'] as int? ?? 0,
     );
   }

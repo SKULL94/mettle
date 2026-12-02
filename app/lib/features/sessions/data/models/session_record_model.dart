@@ -1,5 +1,6 @@
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
+import '../../../interview/domain/entities/key_point_result.dart';
 import '../../../interview/domain/entities/turn_score.dart';
 import '../../domain/entities/session_summary.dart';
 
@@ -97,6 +98,8 @@ class SessionRecordModel {
                 for (final item in score['missing'] as List<dynamic>? ?? [])
                   item as String,
               ],
+              keyPoints: KeyPointResult.listFromJson(score['key_points']),
+              strongAnswer: score['strong_answer'] as String? ?? '',
             ),
     );
   }
@@ -119,6 +122,10 @@ class SessionRecordModel {
           'clarity': score.clarity,
           'structure': score.structure,
           'missing': score.missing,
+          if (score.keyPoints.isNotEmpty)
+            'key_points': [for (final point in score.keyPoints) point.toJson()],
+          if (score.strongAnswer.isNotEmpty)
+            'strong_answer': score.strongAnswer,
         },
     };
   }

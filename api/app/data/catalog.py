@@ -14,10 +14,33 @@ SEEDS_FILE = "question_seeds.yaml"
 DIFFICULTY_ORDER = ("easy", "medium", "hard")
 
 
+MIN_KEY_POINTS = 2
+MAX_KEY_POINTS = 6
+
+
 class Seed(BaseModel):
     scenario: str
+    question: str = ""
     probes: str = ""
     must_cover: list[str] = Field(default_factory=list)
+    strong_answer: str = ""
+
+
+class BankQuestion(BaseModel):
+    """A question asked word for word, with its answer key when it has one.
+
+    `key_points` are the ideas a complete answer reaches; the grader checks the
+    answer against them. Both they and `strong_answer` are only shown on the
+    scorecard, after the candidate has answered.
+    """
+
+    text: str
+    key_points: list[str] = Field(default_factory=list)
+    strong_answer: str = ""
+
+
+class ContentError(ValueError):
+    pass
 
 
 class Topic(BaseModel):
@@ -25,7 +48,7 @@ class Topic(BaseModel):
     label: str
     covers: str
     difficulty: str = ""
-    questions: list[str] = Field(default_factory=list)
+    questions: list[BankQuestion] = Field(default_factory=list)
     seeds: list[Seed] = Field(default_factory=list)
 
 
@@ -56,17 +79,46 @@ def _load(name: str) -> dict[str, Any]:
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
-@lru_cache
-def _bank() -> dict[str, list[str]]:
-    raw = _load(BANK_FILE)
-    return {
-        topic_id: [" ".join(question.split()) for question in questions]
-        for topic_id, questions in raw.items()
-    }
-
-
 def _tidy(value: str) -> str:
     return " ".join(value.split())
+
+
+def _key_points(where: str, raw: Any) -> list[str]:
+    points = [_tidy(str(point)) for point in raw or []]
+    if points and not MIN_KEY_POINTS <= len(points) <= MAX_KEY_POINTS:
+        raise ContentError(
+            f"{where}: needs {MIN_KEY_POINTS}-{MAX_KEY_POINTS} key points, has {len(points)}"
+        )
+    return points
+
+
+def _bank_question(topic_id: str, entry: Any) -> BankQuestion:
+    if isinstance(entry, str):
+        return BankQuestion(text=_tidy(entry))
+
+    if not isinstance(entry, dict) or not entry.get("question"):
+        raise ContentError(f"{BANK_FILE} [{topic_id}]: an entry needs a 'question'")
+
+    text = _tidy(entry["question"])
+    # A drafted key that the developer has not reviewed yet is kept in the file
+    # but never used: an unchecked key point would grade answers wrongly.
+    if not entry.get("reviewed", True):
+        return BankQuestion(text=text)
+
+    return BankQuestion(
+        text=text,
+        key_points=_key_points(f"{BANK_FILE} [{topic_id}] {text[:40]!r}", entry.get("key_points")),
+        strong_answer=str(entry.get("strong_answer") or "").strip(),
+    )
+
+
+@lru_cache
+def _bank() -> dict[str, list[BankQuestion]]:
+    raw = _load(BANK_FILE)
+    return {
+        topic_id: [_bank_question(topic_id, entry) for entry in entries]
+        for topic_id, entries in raw.items()
+    }
 
 
 @lru_cache
@@ -76,8 +128,10 @@ def _seeds() -> dict[str, list[Seed]]:
         topic_id: [
             Seed(
                 scenario=_tidy(entry["scenario"]),
+                question=_tidy(entry.get("question") or ""),
                 probes=_tidy(entry.get("probes", "")),
-                must_cover=[_tidy(point) for point in entry.get("must_cover", [])],
+                must_cover=_key_points(f"{SEEDS_FILE} [{topic_id}]", entry.get("must_cover")),
+                strong_answer=str(entry.get("strong_answer") or "").strip(),
             )
             for entry in entries
         ]
@@ -119,9 +173,7 @@ def catalog() -> list[Difficulty]:
 
 @lru_cache
 def _by_topic_id() -> dict[str, tuple[Difficulty, Topic]]:
-    return {
-        topic.id: (level, topic) for level in catalog() for topic in level.topics
-    }
+    return {topic.id: (level, topic) for level in catalog() for topic in level.topics}
 
 
 def resolve(topic_id: str) -> tuple[Difficulty, Topic]:
@@ -141,6 +193,9 @@ def content_counts() -> dict[str, int]:
         "topics": len(topics),
         "questions": sum(len(topic.questions) for topic in topics),
         "seeds": sum(len(topic.seeds) for topic in topics),
+        "answer_keys": sum(
+            1 for topic in topics for question in topic.questions if question.key_points
+        ),
     }
 
 

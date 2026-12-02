@@ -15,21 +15,29 @@ from the same codebase and still compile, but are paused until the web experienc
 > The differentiator is **measurement, not chat**. Anything can ask questions. This scores answers
 > against a fixed rubric and shows the trend across sessions.
 
-<!-- Demo GIF goes here — M1 is complete, so this is the next thing to add. Record on a real phone:
-     pick topic → question streams in → answer → follow-up fires → scorecard. -->
-
 ---
 
 ## 🚧 Status
 
-**In active development — M1 complete, M2 down to the Pro plan.** The sections below mark what is
+**In active development — M1 complete, M2 (Phase 2) started.** The sections below mark what is
 implemented versus planned, so nothing here overstates what you'll find if you clone it.
 
 | Milestone | Scope | Status |
 |---|---|---|
-| **M1** | Splash · Home · Interview · Scorecard · Progress (basic) · Settings (basic). Text only, difficulty-tiered topics, end to end | ✅ Complete |
-| **M2** | **Auth (Google + email) ✅** · Supabase-backed session history ✅ · **Supabase Postgres store ✅** · **redesigned dashboard + web shell ✅** · **verbatim question bank ✅** · Pro plan | 🚧 Pro plan only |
-| **M3** | Multi-stack catalogues · onboarding (stack · experience · focus) · JD-targeted questions · progress filters · checkpointer resume · human-in-the-loop · voice answers + waveform · **deployed web build ✅** | 🚧 Started |
+| **M1** | Splash · Home · Interview · Scorecard · Progress (basic) · Settings (basic). Text only, difficulty-tiered topics, end to end · Auth (Google + email) · Supabase-backed session history · Supabase Postgres store · redesigned dashboard + web shell · verbatim question bank | ✅ Complete |
+| **M2** | Phase 2, in this order: **A** answer keys & strong answers ✅ (code; keys still to be written) · **B** shareable scorecard & referral credits · **C** debug round | 🚧 Started |
+| **M3** | Multi-stack catalogues · onboarding (stack · experience · focus) · JD-targeted questions · progress filters · checkpointer resume · human-in-the-loop · voice answers + waveform · Pro plan · **deployed web build ✅** | 🚧 Started |
+
+### M2 — Phase 2
+
+| Order | Feature | What ships | Depends on |
+|---|---|---|---|
+| **A** | **Answer keys & strong answers** | Reviewed key points and a model answer per bank question. Correctness is computed from key-point coverage instead of judged; the scorecard shows each point as covered / partial / missed, with evidence, plus a collapsible strong answer. Old sessions keep their scores (`scoring_version`) | — |
+| **B** | **Shareable scorecard & referral credits** | A public share link with a rich preview card (topic, level, scores, never answers). A new user who signs up through it and finishes a first interview earns both people a free interview, capped monthly | — (after A for priority) |
+| **C** | **Debug round** | A new mode: read a hand-verified Flutter snippet with one bug, tap the buggy line(s), explain what's wrong, why, and the fix. Line-finding is scored exactly, without AI; diagnosis and fix use A's grader. 3 snippets per round, no follow-ups | A |
+
+Out of scope for M2: voice answers · Pro plan payments · other stacks · retry button · daily
+question · timer mode · percentile comparisons · notifications.
 
 ---
 
@@ -192,10 +200,53 @@ grading runs adaptive thinking at a high one, and both are dropped for anything 
 `NO_TUNING_PREFIXES` (Haiku 4.5, Sonnet 4.5), which rejects them.
 
 **There is one implementation, and it needs a key.** An earlier design had a second, scripted
-provider reading from a checked-in question bank so the repo would run with no credentials. That was
-dropped once topics became difficulty-tiered: a hand-written bank covering 21 topics across three
-levels would have been large, stale, and graded by keyword matching far weaker than the rubric. The
-tradeoff is deliberate and it has a real cost — a reviewer cannot run this without their own key.
+provider so the repo would run with no credentials. That was dropped: grading by keyword matching was
+far weaker than the rubric. The tradeoff is deliberate and it has a real cost — a reviewer cannot run
+this without their own key.
+
+### Question content
+
+Questions come from three sources. Each session draws a random sequence that **alternates bank and
+seed questions** (starting with either, at random), so even a 3-question session gets both kinds;
+only when a topic's curated questions run out does the model write one from scratch:
+
+| Layer | File | Used how |
+|---|---|---|
+| **Question bank** | `question_bank.yaml` | Mostly conceptual. Asked **verbatim**, streamed word by word |
+| **Seeds** | `question_seeds.yaml` | Practical scenarios, each with a fixed `question` asked **verbatim**, plus what it probes and the points a complete answer reaches (its answer key). A seed with no `question` falls back to the model retelling the scenario |
+| **Topic catalogue** | `topics.yaml` (committed) | The fallback — the model writes the question from the topic's description alone |
+
+Curated questions cost no model call to ask. The model writes only follow-ups, which react to the
+specific answer just given, and grades every answer.
+
+**Answer keys.** A bank entry is either a plain string or a mapping with an answer key; a seed's
+`must_cover` is its key, and it can carry a `strong_answer` too:
+
+```yaml
+state-management:
+  - Why shouldn't you call an async fetch inside build()?    # no key: graded as before
+  - question: What's the difference between StatelessWidget and StatefulWidget?
+    key_points:                       # 2–6 ideas, not exact wording
+      - StatelessWidget is immutable; it rebuilds only when its parent passes new config
+      - StatefulWidget keeps a State object that survives rebuilds
+      - setState marks the element dirty so a rebuild is scheduled
+    strong_answer: >-
+      A StatelessWidget is immutable…
+    reviewed: true                    # false keeps a drafted key in the file but unused
+```
+
+When a question has a key, the grader marks each point covered, partial or missed, quoting the
+answer as evidence. **Correctness is then computed, not judged**: `1 + 4 × coverage` (partial counts
+half), minus 1 for a factual error, on the same 1–5 scale as the other dimensions, which stay the
+model's. Points the answer missed steer the follow-up question. The scorecard shows the checklist and
+a collapsed strong answer; neither reaches the client before the answer is submitted. A malformed key
+fails startup rather than being skipped.
+
+The bank and seeds are the curated part of the product, so they are **not in the repo** (both are
+gitignored and excluded from the Docker image). The API looks for them in `api/app/data/` for local
+development, then in `/etc/secrets/`, where Render mounts them as secret files. Without them every
+question is generated from `topics.yaml` — the app still works, just with less curated questions. The
+startup log reports how many questions and seeds were loaded and where from.
 
 ---
 

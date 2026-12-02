@@ -14,6 +14,7 @@ migrate_working_dir/
 question_bank.yaml
 question_seeds.yaml
 docs/architecture/
+docs/phase-2
 
 # IntelliJ related
 *.iml

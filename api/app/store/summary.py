@@ -1,7 +1,10 @@
 from typing import Any
 
+from ..config import get_settings
 from ..data.catalog import catalog, resolve
 from . import pool, quota
+
+SESSION_MINUTES = {3: 10, 5: 18, 10: 35}
 
 RECENT_LIMIT = 3
 
@@ -214,7 +217,7 @@ def _recommendation(
     except Exception:
         return None
 
-    questions = int(sessions[0]["answered_count"]) or 5
+    questions = get_settings().free_questions_per_session
     weakest = topics[topic_id]["weakest"]
 
     return {
@@ -222,8 +225,8 @@ def _recommendation(
         "topic_name": found.label,
         "reason": _reason(topics[topic_id]["score"], weakest),
         "difficulty": level.id,
-        "question_count": max(questions, 5),
-        "minutes": max(questions, 5) * 4,
+        "question_count": questions,
+        "minutes": SESSION_MINUTES.get(questions, questions * 4),
     }
 
 

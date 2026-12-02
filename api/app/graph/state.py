@@ -19,6 +19,7 @@ class PendingQuestion(TypedDict):
     kind: str
     reason: str | None
     must_cover: list[str]
+    strong_answer: str
 
 
 class InterviewState(TypedDict, total=False):
@@ -31,6 +32,7 @@ class InterviewState(TypedDict, total=False):
     asked_count: int
     follow_up_depth: int
     follow_up_reason: str | None
+    follow_up_points: list[str]
     probe: bool
     last_answer: str
     history: list[Turn]
@@ -55,6 +57,7 @@ def initial_state(
         asked_count=0,
         follow_up_depth=0,
         follow_up_reason=None,
+        follow_up_points=[],
         probe=False,
         last_answer="",
         history=[],

@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../../../../core/error/exceptions.dart';
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
+import '../../../interview/domain/entities/key_point_result.dart';
 import '../../../interview/domain/entities/turn_score.dart';
 import '../models/session_record_model.dart';
 import 'session_local_data_source.dart';
@@ -21,7 +22,8 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
   static const _columns =
       'id, topic, completed_at, '
       'turns(position, question_id, question, total, kind, reason, answer, '
-      'correctness, depth, clarity, structure, missing)';
+      'correctness, depth, clarity, structure, missing, key_points, '
+      'strong_answer)';
 
   @override
   Stream<void> get changes => _changes.stream;
@@ -126,6 +128,8 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
                     in row['missing'] as List<dynamic>? ?? const <dynamic>[])
                   item as String,
               ],
+              keyPoints: KeyPointResult.listFromJson(row['key_points']),
+              strongAnswer: row['strong_answer'] as String? ?? '',
             ),
     );
   }

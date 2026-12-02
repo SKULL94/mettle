@@ -1,5 +1,5 @@
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Response, status
@@ -129,8 +129,13 @@ async def create_session(
             status.HTTP_400_BAD_REQUEST, f"unknown topic: {body.topic}"
         ) from None
 
+    # Every account is on the free plan, which is capped per session whatever the
+    # level or topic. Clamped rather than rejected, so an older client asking for
+    # more still gets an interview.
+    question_count = min(body.question_count, get_settings().free_questions_per_session)
+
     try:
-        await quota.reserve(user_id, body.question_count)
+        await quota.reserve(user_id, question_count)
     except quota.QuotaExceeded as exc:
         raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(exc)) from None
     except quota.SpendCapReached as exc:
@@ -139,7 +144,7 @@ async def create_session(
     handle = await registry.create(
         topic=body.topic,
         difficulty=level.id,
-        question_count=body.question_count,
+        question_count=question_count,
         user_id=user_id,
     )
     return CreateSessionResponse(
@@ -181,13 +186,29 @@ async def submit_answer(
     session_id: str, body: AnswerRequest, user_id: CurrentUser
 ) -> Response:
     handle = await _handle(session_id, user_id)
-    await _count_submission(handle, user_id)
 
     try:
-        await handle.submit(body.turn_id, body.answer)
+        await handle.submit(
+            body.turn_id, body.answer, on_accept=_charger(handle, user_id)
+        )
     except registry.SessionConflict as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+def _charger(
+    handle: registry.SessionHandle, user_id: str
+) -> Callable[[], Awaitable[None]]:
+    """Records the submission, and books the free credit on the first one.
+
+    Passed to `submit` so it runs only for an answer that will actually be
+    queued: a rejected (409) or duplicate submission never costs a credit.
+    """
+
+    async def charge() -> None:
+        await _count_submission(handle, user_id)
+
+    return charge
 
 
 async def _count_submission(
@@ -214,10 +235,9 @@ async def skip_question(
     session_id: str, body: SkipRequest, user_id: CurrentUser
 ) -> Response:
     handle = await _handle(session_id, user_id)
-    await _count_submission(handle, user_id)
 
     try:
-        await handle.submit(body.turn_id, "")
+        await handle.submit(body.turn_id, "", on_accept=_charger(handle, user_id))
     except registry.SessionConflict as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return Response(status_code=status.HTTP_202_ACCEPTED)
