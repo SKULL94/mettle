@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 class CreateSessionRequest(BaseModel):
     topic: str
+    difficulty: str | None = None
     question_count: int = Field(default=5, ge=1, le=10)
 
 

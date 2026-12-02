@@ -1,7 +1,12 @@
+import 'difficulty.dart';
 import 'interview_topic.dart';
 
 class SessionConfig {
-  const SessionConfig({required this.topic, required this.questionCount});
+  const SessionConfig({
+    required this.topic,
+    required this.questionCount,
+    this.difficulty,
+  });
 
   /// Free sessions are always 3 questions; longer ones come with Pro.
   static const allowedQuestionCounts = <int>[3];
@@ -10,4 +15,5 @@ class SessionConfig {
 
   final InterviewTopic topic;
   final int questionCount;
+  final Difficulty? difficulty;
 }

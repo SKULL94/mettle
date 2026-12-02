@@ -1,3 +1,4 @@
+import '../../../interview/domain/entities/interview_topic.dart';
 import 'session_summary.dart';
 
 class TopicMastery {
@@ -15,6 +16,7 @@ class TopicMastery {
   static List<TopicMastery> fromSessions(List<SessionSummary> sessions) {
     final byTopic = <String, List<int>>{};
     for (final session in sessions) {
+      if (session.topic == InterviewTopic.mixed.id) continue;
       byTopic
           .putIfAbsent(session.topic, () => <int>[])
           .add(session.overallScore);

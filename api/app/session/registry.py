@@ -60,6 +60,7 @@ class SessionHandle:
     inbox: asyncio.Queue[Any] = field(default_factory=asyncio.Queue)
     consumed: set[str] = field(default_factory=set)
     worker: asyncio.Task[None] | None = None
+    topic_plan: list[str] = field(default_factory=list)
     busy: bool = False
     last_active: float = field(default_factory=time.monotonic)
 
@@ -91,6 +92,7 @@ class SessionHandle:
                         topic=self.topic,
                         difficulty=self.difficulty,
                         question_total=self.question_total,
+                        topic_plan=self.topic_plan,
                     )
                 )
                 return
@@ -195,6 +197,7 @@ async def create(
     difficulty: str,
     question_count: int,
     user_id: str,
+    topic_plan: list[str] | None = None,
 ) -> SessionHandle:
     session_id = f"sesn_{uuid.uuid4().hex[:16]}"
     handle = SessionHandle(
@@ -204,6 +207,7 @@ async def create(
         question_total=question_count,
         user_id=user_id,
         emitter=bus.register(session_id),
+        topic_plan=list(topic_plan or []),
     )
     _handles[session_id] = handle
     return handle

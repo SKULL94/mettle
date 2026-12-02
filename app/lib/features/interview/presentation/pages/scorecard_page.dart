@@ -264,6 +264,10 @@ class _PracticeBar extends StatelessWidget {
 
 Future<void> practiceAgain(BuildContext context, InterviewTopic topic) async {
   final router = GoRouter.of(context);
+  if (topic == InterviewTopic.mixed) {
+    router.go(AppRoutes.dashboard);
+    return;
+  }
 
   final sessionId = await launchSession(context, topic: topic);
   if (sessionId == null) return;

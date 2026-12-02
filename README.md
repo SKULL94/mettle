@@ -25,7 +25,7 @@ implemented versus planned, so nothing here overstates what you'll find if you c
 | Milestone | Scope | Status |
 |---|---|---|
 | **M1** | Splash · Home · Interview · Scorecard · Progress (basic) · Settings (basic). Text only, difficulty-tiered topics, end to end · Auth (Google + email) · Supabase-backed session history · Supabase Postgres store · redesigned dashboard + web shell · verbatim question bank | ✅ Complete |
-| **M2** | Phase 2, in this order: **A** answer keys & strong answers ✅ (code; keys still to be written) · **B** shareable scorecard & referral credits · **C** debug round | 🚧 Started |
+| **M2** | Phase 2, in this order: **A** answer keys ✅ · **B** shareable scorecard & referral credits · **C** debug round | 🚧 Started |
 | **M3** | Multi-stack catalogues · onboarding (stack · experience · focus) · JD-targeted questions · progress filters · checkpointer resume · human-in-the-loop · voice answers + waveform · Pro plan · **deployed web build ✅** | 🚧 Started |
 
 ### M2 — Phase 2
@@ -216,24 +216,31 @@ only when a topic's curated questions run out does the model write one from scra
 | **Seeds** | `question_seeds.yaml` | Practical scenarios, each with a fixed `question` asked **verbatim**, plus what it probes and the points a complete answer reaches (its answer key). A seed with no `question` falls back to the model retelling the scenario |
 | **Topic catalogue** | `topics.yaml` (committed) | The fallback — the model writes the question from the topic's description alone |
 
+A session started on a topic draws every question from that topic. Quick check, started without a
+topic, draws each question from a different random topic at the chosen level, and each answer
+counts toward its own topic's progress.
+
 Curated questions cost no model call to ask. The model writes only follow-ups, which react to the
 specific answer just given, and grades every answer.
 
-**Answer keys.** A bank entry is either a plain string or a mapping with an answer key; a seed's
-`must_cover` is its key, and it can carry a `strong_answer` too:
+**Answer keys.** Every bank question and every seed has a `must_cover` list: the 2–6 ideas a complete
+answer reaches, written as ideas rather than exact wording. Both files use the same shape, and an
+entry can also carry an optional `strong_answer`:
 
 ```yaml
-state-management:
-  - Why shouldn't you call an async fetch inside build()?    # no key: graded as before
-  - question: What's the difference between StatelessWidget and StatefulWidget?
-    key_points:                       # 2–6 ideas, not exact wording
-      - StatelessWidget is immutable; it rebuilds only when its parent passes new config
-      - StatefulWidget keeps a State object that survives rebuilds
-      - setState marks the element dirty so a rebuild is scheduled
+fundamentals:
+  - question: What is the difference between main and runApp?
+    must_cover:
+      - main is the Dart entry point where the program starts
+      - runApp takes a widget, makes it the root of the tree and attaches it to the screen
+      - Setup such as WidgetsFlutterBinding.ensureInitialized goes in main before runApp
+      - Returning from main does not end the app; the engine keeps running
     strong_answer: >-
-      A StatelessWidget is immutable…
-    reviewed: true                    # false keeps a drafted key in the file but unused
+      main is where the Dart program starts…
 ```
+
+A bank entry can still be a plain string (no key, graded the old way), and `reviewed: false` keeps a
+drafted key in the file without using it.
 
 When a question has a key, the grader marks each point covered, partial or missed, quoting the
 answer as evidence. **Correctness is then computed, not judged**: `1 + 4 × coverage` (partial counts

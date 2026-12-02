@@ -1,4 +1,5 @@
 import json
+import random
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 
@@ -7,7 +8,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from ...auth.deps import CurrentPrincipal, CurrentUser
 from ...config import get_settings
-from ...data.catalog import UnknownTopic, catalog, resolve
+from ...data.catalog import MIXED_TOPIC, UnknownTopic, catalog, resolve, topic_ids_for_level
 from ...providers.factory import ProviderNotConfigured, get_provider
 from ...schemas.wire import (
     AnswerRequest,
@@ -123,16 +124,13 @@ async def create_session(
         ) from None
 
     try:
-        level, _ = resolve(body.topic)
-    except UnknownTopic:
+        difficulty, topic_plan = _plan_topics(body)
+    except UnknownTopic as exc:
         raise HTTPException(
-            status.HTTP_400_BAD_REQUEST, f"unknown topic: {body.topic}"
+            status.HTTP_400_BAD_REQUEST, f"unknown topic or level: {exc}"
         ) from None
 
-    # Every account is on the free plan, which is capped per session whatever the
-    # level or topic. Clamped rather than rejected, so an older client asking for
-    # more still gets an interview.
-    question_count = min(body.question_count, get_settings().free_questions_per_session)
+    question_count = get_settings().free_questions_per_session
 
     try:
         await quota.reserve(user_id, question_count)
@@ -143,14 +141,29 @@ async def create_session(
 
     handle = await registry.create(
         topic=body.topic,
-        difficulty=level.id,
+        difficulty=difficulty,
         question_count=question_count,
         user_id=user_id,
+        topic_plan=topic_plan,
     )
     return CreateSessionResponse(
         session_id=handle.session_id,
         first_turn_url=f"/v1/sessions/{handle.session_id}/turns/stream",
     )
+
+
+def _plan_topics(body: CreateSessionRequest) -> tuple[str, list[str]]:
+    if body.topic != MIXED_TOPIC:
+        level, _ = resolve(body.topic)
+        return level.id, []
+
+    difficulty = body.difficulty or ""
+    topics = topic_ids_for_level(difficulty)
+    count = get_settings().free_questions_per_session
+    picked = random.sample(topics, min(count, len(topics)))
+    while len(picked) < count:
+        picked.append(random.choice(topics))
+    return difficulty, picked
 
 
 @router.get("/sessions/{session_id}", response_model=SessionStateResponse)
@@ -219,7 +232,7 @@ async def _count_submission(
         user_id=user_id,
         topic=handle.topic,
         difficulty=handle.difficulty,
-        mode="topic",
+        mode="quick_check" if handle.topic == MIXED_TOPIC else "topic",
     )
     if not first:
         return

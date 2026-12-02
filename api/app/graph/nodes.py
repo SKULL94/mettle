@@ -43,7 +43,7 @@ def question_plan(topic: Topic, session_id: str) -> list[Planned]:
     rng.shuffle(seeds)
 
     sources = [bank, seeds]
-    if rng.random() < 0.5:
+    if random.Random(f"{session_id}:start").random() < 0.5:
         sources.reverse()
 
     plan: list[Planned] = []
@@ -104,6 +104,13 @@ def should_probe(score: TurnScore, answer: str, follow_up_depth: int) -> bool:
     return score.weakest_substantive <= WEAK_DIMENSION_THRESHOLD
 
 
+def question_topic(state: InterviewState) -> str:
+    plan = state.get("topic_plan") or []
+    if not plan:
+        return state["topic"]
+    return plan[state["asked_count"] % len(plan)]
+
+
 async def plan_interview(state: InterviewState) -> dict[str, Any]:
     return {"questions_remaining": state["question_total"]}
 
@@ -124,11 +131,11 @@ async def ask_question(state: InterviewState) -> dict[str, Any]:
             "total": total,
             "kind": kind,
             "reason": reason,
-            "topic": state["topic"],
+            "topic": question_topic(state),
         },
     )
 
-    level, topic = resolve(state["topic"])
+    level, topic = resolve(question_topic(state))
     previous = state["history"][-1] if state["history"] else None
     planned = None if is_follow_up else planned_question(topic, session_id, state["asked_count"])
     scripted = planned if isinstance(planned, BankQuestion) else None
@@ -181,6 +188,7 @@ async def ask_question(state: InterviewState) -> dict[str, Any]:
         total=total,
         kind=kind,
         reason=reason,
+        topic=topic.id,
         must_cover=list(key_points),
         strong_answer=strong_answer,
     )
@@ -219,7 +227,7 @@ async def grade_answer(state: InterviewState) -> dict[str, Any]:
     if not state["last_answer"].strip():
         score = skipped_score(pending)
     else:
-        level, topic = resolve(state["topic"])
+        level, topic = resolve(pending.get("topic") or state["topic"])
         graded = await get_provider().grade(
             GradeRequest(
                 topic_label=topic.label,
@@ -256,6 +264,7 @@ async def grade_answer(state: InterviewState) -> dict[str, Any]:
         kind=pending["kind"],
         reason=pending["reason"],
         score=score.model_dump(),
+        topic=pending.get("topic") or state["topic"],
     )
 
     probe = should_probe(score, state["last_answer"], state["follow_up_depth"])

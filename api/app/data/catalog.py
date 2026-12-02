@@ -12,6 +12,7 @@ BANK_FILE = "question_bank.yaml"
 SEEDS_FILE = "question_seeds.yaml"
 
 DIFFICULTY_ORDER = ("easy", "medium", "hard")
+MIXED_TOPIC = "mixed"
 
 
 MIN_KEY_POINTS = 2
@@ -107,7 +108,7 @@ def _bank_question(topic_id: str, entry: Any) -> BankQuestion:
 
     return BankQuestion(
         text=text,
-        key_points=_key_points(f"{BANK_FILE} [{topic_id}] {text[:40]!r}", entry.get("key_points")),
+        key_points=_key_points(f"{BANK_FILE} [{topic_id}] {text[:40]!r}", entry.get("must_cover")),
         strong_answer=str(entry.get("strong_answer") or "").strip(),
     )
 
@@ -181,6 +182,13 @@ def resolve(topic_id: str) -> tuple[Difficulty, Topic]:
     if found is None:
         raise UnknownTopic(topic_id)
     return found
+
+
+def topic_ids_for_level(level_id: str) -> list[str]:
+    for level in catalog():
+        if level.id == level_id:
+            return [topic.id for topic in level.topics]
+    raise UnknownTopic(level_id)
 
 
 def topic_ids() -> list[str]:

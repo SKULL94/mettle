@@ -24,6 +24,7 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
     final body = await _api.postJson(ApiConstants.sessions, {
       'topic': config.topic.id,
       'question_count': config.questionCount,
+      if (config.difficulty != null) 'difficulty': config.difficulty!.id,
     });
 
     final id = body['session_id'];
