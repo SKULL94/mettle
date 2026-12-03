@@ -128,6 +128,12 @@ enum InterviewTopic {
     Difficulty.hard,
     'CI/CD & Release Management',
     'Pipelines, flavours, automated releases',
+  ),
+  mixed(
+    'mixed',
+    Difficulty.easy,
+    'Mixed topics',
+    'Questions from several topics at one level',
   );
 
   const InterviewTopic(this.id, this.difficulty, this.label, this.covers);
@@ -140,7 +146,7 @@ enum InterviewTopic {
   static const fallback = InterviewTopic.stateManagement;
 
   static List<InterviewTopic> forDifficulty(Difficulty difficulty) => values
-      .where((topic) => topic.difficulty == difficulty)
+      .where((topic) => topic != mixed && topic.difficulty == difficulty)
       .toList(growable: false);
 
   static InterviewTopic fromId(String id) =>

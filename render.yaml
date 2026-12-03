@@ -32,6 +32,8 @@ services:
         value: "true"
       - key: FREE_SESSIONS_PER_USER
         value: "3"
+      - key: FREE_QUESTIONS_PER_SESSION
+        value: "3"
       - key: MONTHLY_SPEND_CAP_CENTS
         value: "2000"
       - key: PG_DISABLE_PREPARED_STATEMENTS
@@ -40,5 +42,15 @@ services:
         value: "1"
       - key: PG_POOL_MAX
         value: "5"
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: WEB_APP_URL
+        value: https://skull94.github.io/mettle
+      - key: REFERRAL_REWARD_REFERRER
+        value: "1"
+      - key: REFERRAL_MONTHLY_CAP
+        value: "3"
+      - key: REFERRAL_NEW_ACCOUNT_DAYS
+        value: "7"
       - key: LOG_LEVEL
         value: INFO

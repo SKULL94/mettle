@@ -7,6 +7,7 @@ import '../../domain/entities/interview_turn.dart';
 import '../../domain/entities/question.dart';
 import '../../domain/entities/session_config.dart';
 import '../../domain/entities/turn_event.dart';
+import '../../domain/entities/key_point_result.dart';
 import '../../domain/entities/turn_score.dart';
 import 'interview_remote_data_source.dart';
 
@@ -23,6 +24,7 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
     final body = await _api.postJson(ApiConstants.sessions, {
       'topic': config.topic.id,
       'question_count': config.questionCount,
+      if (config.difficulty != null) 'difficulty': config.difficulty!.id,
     });
 
     final id = body['session_id'];
@@ -146,6 +148,8 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
           clarity: _int(data['clarity'], 1),
           structure: _int(data['structure'], 1),
           missing: _strings(data['missing']),
+          keyPoints: KeyPointResult.listFromJson(data['key_points']),
+          strongAnswer: data['strong_answer'] as String? ?? '',
         );
         final asked = session.pending;
         if (asked != null) {

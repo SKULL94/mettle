@@ -12,12 +12,16 @@ services:
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-}
       FREE_SESSIONS_PER_USER: ${FREE_SESSIONS_PER_USER:-3}
+      FREE_QUESTIONS_PER_SESSION: ${FREE_QUESTIONS_PER_SESSION:-3}
       MONTHLY_SPEND_CAP_CENTS: ${MONTHLY_SPEND_CAP_CENTS:-2000}
       DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:////srv/data/mettle.db}
       PG_DISABLE_PREPARED_STATEMENTS: ${PG_DISABLE_PREPARED_STATEMENTS:-true}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
     volumes:
       - mettle-data:/srv/data
+      # question_bank.yaml / question_seeds.yaml are excluded from the image;
+      # the API picks them up from /etc/secrets, as it does on Render.
+      - ./api/app/data:/etc/secrets:ro
 
 volumes:
   mettle-data:

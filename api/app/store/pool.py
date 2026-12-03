@@ -134,6 +134,10 @@ alter table public.turns
   add column if not exists ordinal int,
   add column if not exists topic   text;
 
+alter table public.turns
+  add column if not exists key_points    jsonb,
+  add column if not exists strong_answer text;
+
 create index if not exists sessions_user_completed_idx
   on public.sessions (user_id, completed_at desc);
 
@@ -188,6 +192,50 @@ create policy "own turns" on public.turns
 drop policy if exists "delete own sessions" on public.sessions;
 create policy "delete own sessions" on public.sessions
   for delete using (auth.uid() = user_id);
+
+create table if not exists public.credit_grants (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users on delete cascade,
+  amount      int  not null check (amount > 0),
+  reason      text not null,
+  source_id   uuid,
+  created_at  timestamptz not null default now(),
+  unique (user_id, reason, source_id)
+);
+
+alter table public.credit_grants enable row level security;
+
+create table if not exists public.shares (
+  id           text primary key,
+  user_id      uuid not null references auth.users on delete cascade,
+  session_id   text references public.sessions on delete cascade,
+  created_at   timestamptz not null default now(),
+  revoked_at   timestamptz,
+  visit_count  int not null default 0,
+  unique (session_id)
+);
+
+create unique index if not exists shares_one_invite_per_user_idx
+  on public.shares (user_id)
+  where session_id is null;
+
+alter table public.shares enable row level security;
+
+create table if not exists public.referrals (
+  id                uuid primary key default gen_random_uuid(),
+  share_id          text not null references public.shares on delete cascade,
+  referrer_user_id  uuid not null references auth.users on delete cascade,
+  referred_user_id  uuid not null unique references auth.users on delete cascade,
+  status            text not null default 'pending',
+  created_at        timestamptz not null default now(),
+  credited_at       timestamptz
+);
+
+create index if not exists referrals_referrer_credited_idx
+  on public.referrals (referrer_user_id, credited_at)
+  where status = 'credited';
+
+alter table public.referrals enable row level security;
 """
 
 

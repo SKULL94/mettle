@@ -1,5 +1,6 @@
 import json
-from collections.abc import AsyncIterator
+import random
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Response, status
@@ -7,7 +8,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from ...auth.deps import CurrentPrincipal, CurrentUser
 from ...config import get_settings
-from ...data.catalog import UnknownTopic, catalog, resolve
+from ...data.catalog import MIXED_TOPIC, UnknownTopic, catalog, resolve, topic_ids_for_level
 from ...providers.factory import ProviderNotConfigured, get_provider
 from ...schemas.wire import (
     AnswerRequest,
@@ -18,14 +19,18 @@ from ...schemas.wire import (
     DifficultyOut,
     FeedbackRequest,
     MetaResponse,
+    ReferralClaimRequest,
+    ReferralClaimResponse,
     ScorecardResponse,
     SessionStateResponse,
+    ShareResponse,
     SkipRequest,
     SummaryResponse,
     TopicOut,
 )
 from ...session import registry
-from ...store import account, feedback, progress, quota, summary
+from ...share import content
+from ...store import account, feedback, progress, quota, referrals, shares, summary
 
 router = APIRouter()
 
@@ -49,6 +54,7 @@ async def meta() -> MetaResponse:
 
 @router.get("/me/summary", response_model=SummaryResponse)
 async def me_summary(principal: CurrentPrincipal) -> SummaryResponse:
+    await referrals.settle_quietly(principal.id)
     built = await summary.build(principal.id)
     return SummaryResponse.model_validate(
         {**built, "first_name": principal.first_name}
@@ -123,14 +129,16 @@ async def create_session(
         ) from None
 
     try:
-        level, _ = resolve(body.topic)
-    except UnknownTopic:
+        difficulty, topic_plan = _plan_topics(body)
+    except UnknownTopic as exc:
         raise HTTPException(
-            status.HTTP_400_BAD_REQUEST, f"unknown topic: {body.topic}"
+            status.HTTP_400_BAD_REQUEST, f"unknown topic or level: {exc}"
         ) from None
 
+    question_count = get_settings().free_questions_per_session
+
     try:
-        await quota.reserve(user_id, body.question_count)
+        await quota.reserve(user_id, question_count)
     except quota.QuotaExceeded as exc:
         raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(exc)) from None
     except quota.SpendCapReached as exc:
@@ -138,14 +146,29 @@ async def create_session(
 
     handle = await registry.create(
         topic=body.topic,
-        difficulty=level.id,
-        question_count=body.question_count,
+        difficulty=difficulty,
+        question_count=question_count,
         user_id=user_id,
+        topic_plan=topic_plan,
     )
     return CreateSessionResponse(
         session_id=handle.session_id,
         first_turn_url=f"/v1/sessions/{handle.session_id}/turns/stream",
     )
+
+
+def _plan_topics(body: CreateSessionRequest) -> tuple[str, list[str]]:
+    if body.topic != MIXED_TOPIC:
+        level, _ = resolve(body.topic)
+        return level.id, []
+
+    difficulty = body.difficulty or ""
+    topics = topic_ids_for_level(difficulty)
+    count = get_settings().free_questions_per_session
+    picked = random.sample(topics, min(count, len(topics)))
+    while len(picked) < count:
+        picked.append(random.choice(topics))
+    return difficulty, picked
 
 
 @router.get("/sessions/{session_id}", response_model=SessionStateResponse)
@@ -181,13 +204,29 @@ async def submit_answer(
     session_id: str, body: AnswerRequest, user_id: CurrentUser
 ) -> Response:
     handle = await _handle(session_id, user_id)
-    await _count_submission(handle, user_id)
 
     try:
-        await handle.submit(body.turn_id, body.answer)
+        await handle.submit(
+            body.turn_id, body.answer, on_accept=_charger(handle, user_id)
+        )
     except registry.SessionConflict as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+def _charger(
+    handle: registry.SessionHandle, user_id: str
+) -> Callable[[], Awaitable[None]]:
+    """Records the submission, and books the free credit on the first one.
+
+    Passed to `submit` so it runs only for an answer that will actually be
+    queued: a rejected (409) or duplicate submission never costs a credit.
+    """
+
+    async def charge() -> None:
+        await _count_submission(handle, user_id)
+
+    return charge
 
 
 async def _count_submission(
@@ -198,7 +237,7 @@ async def _count_submission(
         user_id=user_id,
         topic=handle.topic,
         difficulty=handle.difficulty,
-        mode="topic",
+        mode="quick_check" if handle.topic == MIXED_TOPIC else "topic",
     )
     if not first:
         return
@@ -214,10 +253,9 @@ async def skip_question(
     session_id: str, body: SkipRequest, user_id: CurrentUser
 ) -> Response:
     handle = await _handle(session_id, user_id)
-    await _count_submission(handle, user_id)
 
     try:
-        await handle.submit(body.turn_id, "")
+        await handle.submit(body.turn_id, "", on_accept=_charger(handle, user_id))
     except registry.SessionConflict as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return Response(status_code=status.HTTP_202_ACCEPTED)
@@ -251,3 +289,76 @@ async def delete_session(session_id: str, user_id: CurrentUser) -> Response:
     await _handle(session_id, user_id)
     await registry.remove(session_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def _share_response(share: shares.ActiveShare) -> ShareResponse:
+    base = get_settings().public_base
+    url = content.share_url(base, share.share_id)
+    return ShareResponse(
+        share_id=share.share_id,
+        url=url,
+        image_url=content.image_url(base, share.share_id),
+        caption=content.caption(share.card, url),
+        share_text=content.share_text(share.card),
+    )
+
+
+_SHARING_UNAVAILABLE = HTTPException(
+    status.HTTP_503_SERVICE_UNAVAILABLE, "sharing is not configured"
+)
+
+
+@router.post("/sessions/{session_id}/share", response_model=ShareResponse)
+async def share_session(session_id: str, user_id: CurrentUser) -> ShareResponse:
+    try:
+        share = await shares.share_session(user_id, session_id)
+    except shares.SharesUnavailable:
+        raise _SHARING_UNAVAILABLE from None
+    except shares.UnknownSession:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unknown session") from None
+    except shares.SessionNotFinished:
+        raise HTTPException(status.HTTP_409_CONFLICT, "the interview is not finished") from None
+    return _share_response(share)
+
+
+@router.post("/me/invite", response_model=ShareResponse)
+async def invite_link(user_id: CurrentUser) -> ShareResponse:
+    try:
+        share = await shares.share_invite(user_id)
+    except shares.SharesUnavailable:
+        raise _SHARING_UNAVAILABLE from None
+    return _share_response(share)
+
+
+@router.delete("/shares/{share_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def revoke_share(share_id: str, user_id: CurrentUser) -> Response:
+    try:
+        revoked = await shares.revoke(user_id, share_id)
+    except shares.SharesUnavailable:
+        raise _SHARING_UNAVAILABLE from None
+    if not revoked:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unknown share")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+REJECTION_STATUS = {
+    "invalid_ref": status.HTTP_404_NOT_FOUND,
+    "self_referral": status.HTTP_409_CONFLICT,
+    "already_referred": status.HTTP_409_CONFLICT,
+    "not_new_account": status.HTTP_409_CONFLICT,
+}
+
+
+@router.post("/referrals/claim", response_model=ReferralClaimResponse)
+async def claim_referral(
+    body: ReferralClaimRequest, user_id: CurrentUser
+) -> ReferralClaimResponse:
+    try:
+        await referrals.claim(user_id, body.ref.strip())
+    except referrals.ReferralsUnavailable:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "referrals are not configured"
+        ) from None
+    except referrals.ClaimRejected as exc:
+        raise HTTPException(REJECTION_STATUS[exc.reason], exc.reason) from None
+    return ReferralClaimResponse(status="pending")

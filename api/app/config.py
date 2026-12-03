@@ -42,7 +42,14 @@ class Settings(BaseSettings):
     supabase_secret_key: str = ""
 
     free_sessions_per_user: int = 3
+    free_questions_per_session: int = 3
     monthly_spend_cap_cents: int = 2000
+
+    api_public_url: str = "http://localhost:8000"
+    web_app_url: str = "http://localhost:8080"
+    referral_reward_referrer: int = 1
+    referral_monthly_cap: int = 3
+    referral_new_account_days: int = 7
 
     cors_origins: str = "http://localhost:8080"
     log_level: str = "INFO"
@@ -106,6 +113,14 @@ class Settings(BaseSettings):
         if self.database_url.startswith("sqlite:///"):
             return self.database_url[len("sqlite:///") :]
         return "./mettle.db"
+
+    @property
+    def public_base(self) -> str:
+        return self.api_public_url.rstrip("/")
+
+    @property
+    def app_base(self) -> str:
+        return self.web_app_url.rstrip("/")
 
     @property
     def origins(self) -> list[str]:

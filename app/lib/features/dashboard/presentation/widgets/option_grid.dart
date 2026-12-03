@@ -164,10 +164,10 @@ class CountGrid extends StatelessWidget {
                 mono: true,
                 subtitle: AppStrings.startMinutes(questionMinutes[count] ?? 0),
                 selected: count == selected,
-                locked: count == proQuestionCount,
+                locked: isProQuestionCount(count),
                 onTap: () =>
-                    count == proQuestionCount ? onLocked() : onSelected(count),
-                trailing: count == proQuestionCount
+                    isProQuestionCount(count) ? onLocked() : onSelected(count),
+                trailing: isProQuestionCount(count)
                     ? ProBadge(label: AppStrings.proBadge, iconOnly: iconOnly)
                     : null,
               ),

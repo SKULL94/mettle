@@ -60,7 +60,11 @@ class _BriefViewState extends State<BriefView> {
     final topic = _topic();
 
     final result = await sl<StartSession>()(
-      SessionConfig(topic: topic, questionCount: widget.setup.effectiveCount),
+      SessionConfig(
+        topic: topic,
+        questionCount: widget.setup.effectiveCount,
+        difficulty: Difficulty.fromId(widget.setup.level.id),
+      ),
     );
 
     if (!mounted) return;
@@ -80,11 +84,7 @@ class _BriefViewState extends State<BriefView> {
   InterviewTopic _topic() {
     final id = widget.setup.topicId;
     if (id != null) return InterviewTopic.fromId(id);
-
-    final forLevel = InterviewTopic.forDifficulty(
-      Difficulty.fromId(widget.setup.level.id),
-    );
-    return forLevel.isEmpty ? InterviewTopic.fallback : forLevel.first;
+    return InterviewTopic.mixed;
   }
 
   @override

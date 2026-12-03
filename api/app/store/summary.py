@@ -1,7 +1,10 @@
 from typing import Any
 
+from ..config import get_settings
 from ..data.catalog import catalog, resolve
 from . import pool, quota
+
+SESSION_MINUTES = {3: 10, 5: 18, 10: 35}
 
 RECENT_LIMIT = 3
 
@@ -30,17 +33,16 @@ def topic_status(score: int | None) -> str:
 
 
 def session_title(mode: str, topic: str | None, difficulty: str) -> str:
-    level = _level_label(difficulty)
+    return f"{topic_name(mode, topic)} · {level_label(difficulty)}"
+
+
+def topic_name(mode: str, topic: str | None) -> str:
     if mode == "quick_check" or topic is None:
-        return f"Quick check · {level}"
-    try:
-        _, found = resolve(topic)
-    except Exception:
-        return f"{topic} · {level}"
-    return f"{found.label} · {level}"
+        return "Quick check"
+    return _label(topic)
 
 
-def _level_label(difficulty: str) -> str:
+def level_label(difficulty: str) -> str:
     return {"easy": "Junior", "medium": "Mid-level", "hard": "Senior"}.get(
         difficulty, "Mid-level"
     )
@@ -52,13 +54,18 @@ async def _rows(handle: Any, sql: str, args: tuple[Any, ...]) -> list[dict[str, 
 
 
 async def build(user_id: str) -> dict[str, Any]:
-    free_total = await quota.limit(user_id)
-    free_remaining = await quota.remaining(user_id)
+    allowance = await quota.allowance(user_id) or quota.Allowance(
+        base=get_settings().free_sessions_per_user, bonus=0, used=0
+    )
+    credits = {
+        "free_total": allowance.total,
+        "free_remaining": allowance.remaining,
+        "bonus_credits": allowance.bonus,
+    }
 
     empty = {
         "plan": "free",
-        "free_total": free_total,
-        "free_remaining": free_remaining if free_remaining is not None else free_total,
+        **credits,
         "completed_interviews": 0,
         "readiness": None,
         "readiness_band": None,
@@ -123,8 +130,7 @@ async def build(user_id: str) -> dict[str, Any]:
 
     return {
         "plan": "free",
-        "free_total": free_total,
-        "free_remaining": free_remaining if free_remaining is not None else free_total,
+        **credits,
         "completed_interviews": len(sessions),
         "readiness": readiness,
         "readiness_band": band(readiness) if readiness is not None else None,
@@ -214,7 +220,7 @@ def _recommendation(
     except Exception:
         return None
 
-    questions = int(sessions[0]["answered_count"]) or 5
+    questions = get_settings().free_questions_per_session
     weakest = topics[topic_id]["weakest"]
 
     return {
@@ -222,8 +228,8 @@ def _recommendation(
         "topic_name": found.label,
         "reason": _reason(topics[topic_id]["score"], weakest),
         "difficulty": level.id,
-        "question_count": max(questions, 5),
-        "minutes": max(questions, 5) * 4,
+        "question_count": questions,
+        "minutes": SESSION_MINUTES.get(questions, questions * 4),
     }
 
 

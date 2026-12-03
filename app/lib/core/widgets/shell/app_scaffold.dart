@@ -21,6 +21,7 @@ final class ShellState {
     required this.freeRemaining,
     required this.freeTotal,
     required this.completedInterviews,
+    this.bonusCredits = 0,
   });
 
   final String name;
@@ -28,6 +29,7 @@ final class ShellState {
   final int freeRemaining;
   final int freeTotal;
   final int completedInterviews;
+  final int bonusCredits;
 
   bool get progressLocked => completedInterviews == 0;
 }
@@ -70,6 +72,7 @@ class AppScaffold extends StatelessWidget {
       return Scaffold(
         backgroundColor: colors.bgPage,
         body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Sidebar(
               tab: tab,
@@ -181,6 +184,7 @@ class _Sidebar extends StatelessWidget {
                       FreePlanCard(
                         remaining: state.freeRemaining,
                         total: state.freeTotal,
+                        bonus: state.bonusCredits,
                         onSeePlans: onSeePlans,
                         onUpgrade: onUpgrade,
                       ),
@@ -271,6 +275,7 @@ Future<void> _showPlanSheet(BuildContext context, ShellState state) {
         child: FreePlanCard(
           remaining: state.freeRemaining,
           total: state.freeTotal,
+          bonus: state.bonusCredits,
         ),
       ),
     ),

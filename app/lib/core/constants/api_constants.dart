@@ -12,6 +12,8 @@ abstract final class ApiConstants {
   static const summary = '/$apiVersion/me/summary';
   static const me = '/$apiVersion/me';
   static const feedback = '/$apiVersion/feedback';
+  static const invite = '/$apiVersion/me/invite';
+  static const referralClaim = '/$apiVersion/referrals/claim';
   static const health = '/healthz';
 
   static String session(String id) => '$sessions/$id';
@@ -20,6 +22,8 @@ abstract final class ApiConstants {
   static String skip(String id) => '$sessions/$id/skip';
   static String scorecard(String id) => '$sessions/$id/scorecard';
   static String sessionFeedback(String id) => '$sessions/$id/feedback';
+  static String sessionShare(String id) => '$sessions/$id/share';
+  static String share(String id) => '/$apiVersion/shares/$id';
 
   static const feedbackMaxChars = 1000;
 

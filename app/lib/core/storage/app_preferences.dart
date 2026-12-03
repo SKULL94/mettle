@@ -16,6 +16,8 @@ final class AppPreferences {
   static const _kRememberDevice = 'remember_device';
   static const _kHowItWorks = 'how_it_works_dismissed';
   static const _kLevel = 'interview_level';
+  static const _kPendingRef = 'pending_ref';
+  static const _kPendingRefSavedAt = 'pending_ref_saved_at';
 
   Future<String> deviceId() async {
     final existing = _prefs.getString(_kDeviceId);
@@ -38,6 +40,21 @@ final class AppPreferences {
 
   Future<void> setHowItWorksDismissed(bool value) =>
       _prefs.setBool(_kHowItWorks, value);
+
+  String? pendingRef() => _prefs.getString(_kPendingRef);
+
+  DateTime? pendingRefSavedAt() =>
+      DateTime.tryParse(_prefs.getString(_kPendingRefSavedAt) ?? '');
+
+  Future<void> setPendingRef(String ref, DateTime savedAt) async {
+    await _prefs.setString(_kPendingRef, ref);
+    await _prefs.setString(_kPendingRefSavedAt, savedAt.toIso8601String());
+  }
+
+  Future<void> clearPendingRef() async {
+    await _prefs.remove(_kPendingRef);
+    await _prefs.remove(_kPendingRefSavedAt);
+  }
 
   bool rememberDevice() => _prefs.getBool(_kRememberDevice) ?? true;
 

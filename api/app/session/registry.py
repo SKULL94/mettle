@@ -1,6 +1,9 @@
 import asyncio
 import contextlib
+import logging
+import time
 import uuid
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -9,6 +12,11 @@ from langgraph.types import Command
 from ..graph.state import initial_state
 from . import bus
 from .emitter import SessionEmitter
+
+log = logging.getLogger("mettle.registry")
+
+IDLE_TTL_SECONDS = 2 * 60 * 60
+SWEEP_INTERVAL_SECONDS = 10 * 60
 
 
 class SessionConflict(Exception):
@@ -52,6 +60,12 @@ class SessionHandle:
     inbox: asyncio.Queue[Any] = field(default_factory=asyncio.Queue)
     consumed: set[str] = field(default_factory=set)
     worker: asyncio.Task[None] | None = None
+    topic_plan: list[str] = field(default_factory=list)
+    busy: bool = False
+    last_active: float = field(default_factory=time.monotonic)
+
+    def touch(self) -> None:
+        self.last_active = time.monotonic()
 
     @property
     def config(self) -> dict[str, Any]:
@@ -63,6 +77,11 @@ class SessionHandle:
 
     async def attach(self) -> None:
         async with self.lock:
+            self.touch()
+            if self.finished:
+                await self.emitter.close()
+                return
+
             if not self.started:
                 self.started = True
                 self.worker = asyncio.create_task(self._drain())
@@ -73,6 +92,7 @@ class SessionHandle:
                         topic=self.topic,
                         difficulty=self.difficulty,
                         question_total=self.question_total,
+                        topic_plan=self.topic_plan,
                     )
                 )
                 return
@@ -110,8 +130,20 @@ class SessionHandle:
             },
         )
 
-    async def submit(self, turn_id: str, answer: str) -> None:
+    async def submit(
+        self,
+        turn_id: str,
+        answer: str,
+        on_accept: Callable[[], Awaitable[None]] | None = None,
+    ) -> None:
+        """Queue an answer for the pending question.
+
+        `on_accept` runs only once the answer is known to be new and to match the
+        pending question, and before it is queued: if it raises, nothing is queued.
+        Duplicates and stale submissions return without calling it.
+        """
         async with self.lock:
+            self.touch()
             if self.finished or turn_id in self.consumed:
                 return
 
@@ -124,17 +156,22 @@ class SessionHandle:
                     return
                 raise SessionConflict("turn_id does not match the pending question")
 
+            if on_accept is not None:
+                await on_accept()
+
             self.consumed.add(turn_id)
             await self.inbox.put(Command(resume=answer))
 
     async def _drain(self) -> None:
         while True:
             payload = await self.inbox.get()
+            self.busy = True
             try:
                 await graph().ainvoke(payload, self.config)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
+                self.busy = False
                 await self.emitter.emit(
                     "error",
                     {
@@ -145,10 +182,13 @@ class SessionHandle:
                 )
                 continue
 
+            self.busy = False
+            self.touch()
             values = await self.snapshot()
             if values.get("scorecard") is not None:
                 self.finished = True
                 await self.emitter.close()
+                _forget(self)
                 return
 
 
@@ -157,6 +197,7 @@ async def create(
     difficulty: str,
     question_count: int,
     user_id: str,
+    topic_plan: list[str] | None = None,
 ) -> SessionHandle:
     session_id = f"sesn_{uuid.uuid4().hex[:16]}"
     handle = SessionHandle(
@@ -166,6 +207,7 @@ async def create(
         question_total=question_count,
         user_id=user_id,
         emitter=bus.register(session_id),
+        topic_plan=list(topic_plan or []),
     )
     _handles[session_id] = handle
     return handle
@@ -186,19 +228,74 @@ async def get(session_id: str, user_id: str) -> SessionHandle:
         raise UnknownSession(session_id)
 
     history = values.get("history") or []
+    finished = values.get("scorecard") is not None
     handle = SessionHandle(
         session_id=session_id,
         topic=str(values["topic"]),
         difficulty=str(values.get("difficulty") or "medium"),
         question_total=int(values.get("question_total") or 0),
         user_id=user_id,
-        emitter=bus.register(session_id),
+        # A finished session only serves reads from the checkpoint, so it gets a
+        # throwaway emitter and is not kept in memory.
+        emitter=SessionEmitter() if finished else bus.register(session_id),
         started=True,
-        finished=values.get("scorecard") is not None,
+        finished=finished,
         consumed={str(turn["question_id"]) for turn in history},
     )
-    _handles[session_id] = handle
+    if not finished:
+        _handles[session_id] = handle
     return handle
+
+
+def _forget(handle: SessionHandle) -> None:
+    """Drop a handle from memory without touching its worker.
+
+    Safe to call from inside the handle's own worker. The checkpoint keeps the
+    session, so `get` can rebuild the handle later if it is asked for again.
+    """
+    if _handles.get(handle.session_id) is handle:
+        del _handles[handle.session_id]
+    bus.forget(handle.session_id)
+
+
+async def _evict(handle: SessionHandle) -> None:
+    _forget(handle)
+    if handle.worker is not None:
+        handle.worker.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await handle.worker
+    await handle.emitter.close()
+
+
+async def evict_idle(now: float | None = None) -> int:
+    now = time.monotonic() if now is None else now
+    stale = [
+        handle
+        for handle in list(_handles.values())
+        if not handle.busy
+        and not handle.lock.locked()
+        and now - handle.last_active > IDLE_TTL_SECONDS
+    ]
+    for handle in stale:
+        await _evict(handle)
+    return len(stale)
+
+
+async def sweep_idle() -> None:
+    while True:
+        await asyncio.sleep(SWEEP_INTERVAL_SECONDS)
+        try:
+            evicted = await evict_idle()
+        except Exception:
+            log.exception("idle session sweep failed")
+            continue
+        if evicted:
+            log.info("evicted idle sessions count=%s live=%s", evicted, len(_handles))
+
+
+async def close_all() -> None:
+    for handle in list(_handles.values()):
+        await _evict(handle)
 
 
 async def remove(session_id: str) -> None:

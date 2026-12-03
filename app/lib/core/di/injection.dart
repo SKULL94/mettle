@@ -37,6 +37,15 @@ import '../../features/settings/domain/usecases/send_feedback.dart';
 import '../../features/settings/domain/usecases/get_theme_mode.dart';
 import '../../features/settings/domain/usecases/set_theme_mode.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
+import '../../features/share/data/datasources/share_remote_data_source.dart';
+import '../../features/share/data/repositories/referral_repository_impl.dart';
+import '../../features/share/data/repositories/share_repository_impl.dart';
+import '../../features/share/domain/entities/pending_referral.dart';
+import '../../features/share/domain/repositories/referral_repository.dart';
+import '../../features/share/domain/repositories/share_repository.dart';
+import '../../features/share/domain/usecases/claim_pending_referral.dart';
+import '../../features/share/domain/usecases/create_share.dart';
+import '../../features/share/domain/usecases/revoke_share.dart';
 import '../constants/supabase_constants.dart';
 import '../network/api_client.dart';
 import '../storage/app_preferences.dart';
@@ -68,6 +77,9 @@ Future<void> configureDependencies() async {
     () => InterviewHttpDataSource(sl()),
   );
 
+  sl.registerLazySingleton<ShareRemoteDataSource>(
+    () => ShareHttpDataSource(sl()),
+  );
   sl.registerLazySingleton<DashboardRemoteDataSource>(
     () => DashboardHttpDataSource(sl()),
   );
@@ -85,6 +97,11 @@ Future<void> configureDependencies() async {
     () => SettingsRepositoryImpl(sl(), sl(), sl(), sl()),
   );
 
+  sl.registerLazySingleton<ShareRepository>(() => ShareRepositoryImpl(sl()));
+  sl.registerLazySingleton<ReferralRepository>(
+    () => ReferralRepositoryImpl(sl(), sl()),
+  );
+
   sl.registerLazySingleton(() => GetSummary(sl()));
   sl.registerLazySingleton(() => GetProgressOverview(sl()));
   sl.registerLazySingleton(() => progress.WatchSessions(sl()));
@@ -99,12 +116,22 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton(() => ClearSessions(sl()));
   sl.registerLazySingleton(() => DeleteAccount(sl()));
   sl.registerLazySingleton(() => SendFeedback(sl()));
+  sl.registerLazySingleton(() => CreateShare(sl()));
+  sl.registerLazySingleton(() => RevokeShare(sl()));
+  sl.registerLazySingleton(() => ClaimPendingReferral(sl()));
 
   sl.registerLazySingleton(() => DashboardCubit(sl()));
   sl.registerLazySingleton(() => ProgressCubit(sl(), sl()));
   sl.registerLazySingleton(() => SettingsCubit(sl(), sl(), sl(), sl(), sl()));
 
+  await _rememberReferralLink();
   await _forgetUnrememberedSession();
+}
+
+Future<void> _rememberReferralLink() async {
+  final ref = Uri.base.queryParameters['ref'];
+  if (ref == null || !PendingReferral.looksValid(ref)) return;
+  await sl<ReferralRepository>().savePendingReferral(ref);
 }
 
 var _supabaseReady = false;

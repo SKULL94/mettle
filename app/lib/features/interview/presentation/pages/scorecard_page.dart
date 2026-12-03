@@ -8,6 +8,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/skeleton_box.dart';
 import '../../../../core/widgets/window_size.dart';
+import '../../../share/domain/entities/share_target.dart';
+import '../../../share/presentation/widgets/share_sheet.dart';
 import '../../domain/entities/interview_topic.dart';
 import '../../domain/entities/scorecard.dart';
 import '../bloc/scorecard_cubit.dart';
@@ -82,11 +84,15 @@ class _WideBody extends StatelessWidget {
       ScorecardLoaded(:final scorecard) => ScorecardDashboard(
         scorecard: scorecard,
         onPractice: () => practiceAgain(context, scorecard.topic),
+        onShare: () => _share(context, scorecard),
       ),
       ScorecardError(:final message) => _ScorecardError(message: message),
     };
   }
 }
+
+Future<void> _share(BuildContext context, Scorecard scorecard) =>
+    showShareSheet(context, SessionShareTarget(scorecard.sessionId));
 
 class _CompactScorecard extends StatelessWidget {
   const _CompactScorecard({required this.state});
@@ -103,6 +109,14 @@ class _CompactScorecard extends StatelessWidget {
           tooltip: AppStrings.navHome,
           onPressed: () => context.go(AppRoutes.dashboard),
         ),
+        actions: [
+          if (state case ScorecardLoaded(:final scorecard))
+            IconButton(
+              icon: const Icon(Icons.ios_share_rounded),
+              tooltip: AppStrings.shareAction,
+              onPressed: () => _share(context, scorecard),
+            ),
+        ],
       ),
       body: SafeArea(
         child: switch (state) {
@@ -264,6 +278,10 @@ class _PracticeBar extends StatelessWidget {
 
 Future<void> practiceAgain(BuildContext context, InterviewTopic topic) async {
   final router = GoRouter.of(context);
+  if (topic == InterviewTopic.mixed) {
+    router.go(AppRoutes.dashboard);
+    return;
+  }
 
   final sessionId = await launchSession(context, topic: topic);
   if (sessionId == null) return;

@@ -33,7 +33,9 @@ InterviewSetup _setupFrom(Map<String, String> query) {
     mode: mode,
     level: Level.fromId(query[AppRoutes.levelParam] ?? ''),
     topicId: mode == InterviewMode.topic ? query[AppRoutes.topicParam] : null,
-    questionCount: questionCounts.contains(count) ? count! : 5,
+    questionCount: count != null && questionCounts.contains(count)
+        ? count
+        : freeQuestionCount,
   );
 }
 

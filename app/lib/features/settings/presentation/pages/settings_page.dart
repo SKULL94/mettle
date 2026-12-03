@@ -6,6 +6,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/window_size.dart';
 import '../cubit/settings_cubit.dart';
+import '../widgets/invite_section.dart';
 import '../widgets/settings_dashboard.dart';
 import '../widgets/settings_sections.dart';
 
@@ -50,6 +51,8 @@ class _SettingsList extends StatelessWidget {
         AppDimens.xl,
       ),
       children: const [
+        InviteSection(),
+        SizedBox(height: AppDimens.xl),
         DataSection(),
         SizedBox(height: AppDimens.xl),
         AboutSection(),

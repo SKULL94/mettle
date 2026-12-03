@@ -9,7 +9,12 @@ import '../../domain/entities/user_summary.dart';
 
 const questionCounts = <int>[3, 5, 10];
 const questionMinutes = <int, int>{3: 10, 5: 18, 10: 35};
-const proQuestionCount = 10;
+
+/// Every free session is this long, whatever the level or topic. The API
+/// enforces it too; longer sessions are shown as Pro.
+const freeQuestionCount = 3;
+
+bool isProQuestionCount(int count) => count > freeQuestionCount;
 const quickCheckQuestions = 3;
 const quickCheckMinutes = 10;
 
@@ -19,7 +24,7 @@ final class InterviewSetup {
     this.mode = InterviewMode.quickCheck,
     this.level = Level.mid,
     this.topicId,
-    this.questionCount = 5,
+    this.questionCount = freeQuestionCount,
   });
 
   final InterviewMode mode;
@@ -31,11 +36,11 @@ final class InterviewSetup {
 
   bool get canContinue => isQuickCheck || topicId != null;
 
-  int get effectiveCount => isQuickCheck ? quickCheckQuestions : questionCount;
+  int get effectiveCount => isQuickCheck
+      ? quickCheckQuestions
+      : (isProQuestionCount(questionCount) ? freeQuestionCount : questionCount);
 
-  int get minutes => isQuickCheck
-      ? quickCheckMinutes
-      : questionMinutes[questionCount] ?? quickCheckMinutes;
+  int get minutes => questionMinutes[effectiveCount] ?? quickCheckMinutes;
 
   InterviewSetup copyWith({
     InterviewMode? mode,

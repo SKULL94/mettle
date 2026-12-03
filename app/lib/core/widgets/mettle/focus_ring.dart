@@ -72,6 +72,7 @@ class _FocusRingState extends State<FocusRing> {
             onTapCancel: () => setState(() => _pressed = false),
             onTap: widget.enabled ? widget.onTap : null,
             child: Stack(
+              fit: StackFit.passthrough,
               clipBehavior: Clip.none,
               children: [
                 widget.builder(context, _hovered, _pressed),

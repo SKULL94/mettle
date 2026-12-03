@@ -4,6 +4,7 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/score_pill.dart';
 import '../../domain/entities/interview_turn.dart';
+import 'answer_key.dart';
 import 'rubric_bars.dart';
 import 'topic_label.dart';
 
@@ -147,7 +148,9 @@ class _Details extends StatelessWidget {
           const SizedBox(height: AppDimens.lg),
           RubricBars(score: score),
         ],
-        if (score != null && score.missing.isNotEmpty) ...[
+        if (score != null && score.keyPoints.isNotEmpty) ...[
+          KeyPointsList(points: score.keyPoints),
+        ] else if (score != null && score.missing.isNotEmpty) ...[
           Text(AppStrings.whatWasMissing, style: theme.textTheme.labelSmall),
           const SizedBox(height: AppDimens.sm),
           Wrap(
@@ -157,6 +160,10 @@ class _Details extends StatelessWidget {
               for (final item in score.missing) Chip(label: Text(item)),
             ],
           ),
+        ],
+        if (score != null && score.strongAnswer.isNotEmpty) ...[
+          const SizedBox(height: AppDimens.sm),
+          StrongAnswerPanel(answer: score.strongAnswer),
         ],
       ],
     );

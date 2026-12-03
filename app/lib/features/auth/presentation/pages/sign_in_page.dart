@@ -9,6 +9,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/mettle_snack_bar.dart';
 import '../../../../core/widgets/window_size.dart';
+import '../../../share/domain/repositories/referral_repository.dart';
 import '../cubit/sign_in_cubit.dart';
 import '../cubit/sign_in_state.dart';
 import '../widgets/auth_field.dart';
@@ -23,13 +24,17 @@ class SignInPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => SignInCubit(sl()),
-      child: const SignInView(),
+      child: SignInView(
+        invited: sl<ReferralRepository>().pendingReferral() != null,
+      ),
     );
   }
 }
 
 class SignInView extends StatelessWidget {
-  const SignInView({super.key});
+  const SignInView({this.invited = false, super.key});
+
+  final bool invited;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +59,11 @@ class SignInView extends StatelessWidget {
           child: BlocBuilder<SignInCubit, SignInState>(
             builder: (context, state) {
               final isWide = context.isWideWindow;
-              final form = _Form(state: state, framed: isWide);
+              final form = _Form(
+                state: state,
+                framed: isWide,
+                invited: invited,
+              );
               if (!isWide) return form;
 
               return AuthShell(
@@ -74,10 +83,15 @@ class SignInView extends StatelessWidget {
 }
 
 class _Form extends StatelessWidget {
-  const _Form({required this.state, required this.framed});
+  const _Form({
+    required this.state,
+    required this.framed,
+    required this.invited,
+  });
 
   final SignInState state;
   final bool framed;
+  final bool invited;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +101,11 @@ class _Form extends StatelessWidget {
 
     final children = <Widget>[
       const SizedBox(height: AppDimens.lg),
+
+      if (invited) ...[
+        const _InvitedBanner(),
+        const SizedBox(height: AppDimens.lg),
+      ],
 
       AuthModeTabs(mode: state.mode, onChanged: cubit.setMode),
       const SizedBox(height: AppDimens.xl),
@@ -195,6 +214,41 @@ class _Form extends StatelessWidget {
         AppDimens.xl,
       ),
       children: children,
+    );
+  }
+}
+
+class _InvitedBanner extends StatelessWidget {
+  const _InvitedBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(AppDimens.md),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.card_giftcard_rounded,
+            size: AppDimens.iconMd,
+            color: theme.colorScheme.onPrimaryContainer,
+          ),
+          const SizedBox(width: AppDimens.sm),
+          Expanded(
+            child: Text(
+              AppStrings.invitedBanner,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
