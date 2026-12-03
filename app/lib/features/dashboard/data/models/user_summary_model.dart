@@ -7,6 +7,7 @@ abstract final class UserSummaryModel {
       plan: _plan(json['plan'] as String?),
       freeTotal: json['free_total'] as int? ?? 0,
       freeRemaining: json['free_remaining'] as int? ?? 0,
+      bonusCredits: json['bonus_credits'] as int? ?? 0,
       completedInterviews: json['completed_interviews'] as int? ?? 0,
       readiness: json['readiness'] as int?,
       readinessBand: _band(json['readiness_band'] as String?),

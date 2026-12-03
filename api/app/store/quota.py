@@ -1,4 +1,5 @@
 import logging
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from ..config import get_settings
@@ -11,6 +12,25 @@ CENTS_PER_QUESTION = {
     "claude-sonnet-5": 5,
 }
 DEFAULT_CENTS_PER_QUESTION = 5
+
+BONUS_SQL = """
+(select coalesce(sum(amount), 0) from public.credit_grants where user_id = %s)
+"""
+
+
+@dataclass(frozen=True)
+class Allowance:
+    base: int
+    bonus: int
+    used: int
+
+    @property
+    def total(self) -> int:
+        return self.base + self.bonus
+
+    @property
+    def remaining(self) -> int:
+        return max(self.total - self.used, 0)
 
 
 class QuotaExceeded(Exception):
@@ -74,49 +94,48 @@ async def consume(user_id: str) -> None:
 
     async with pool.connection() as handle:
         claimed = await handle.execute(
-            """
+            f"""
             insert into public.user_quota (user_id, sessions_used, session_limit)
             values (%s, 1, %s)
             on conflict (user_id) do update
                set sessions_used = user_quota.sessions_used + 1,
                    updated_at = now()
-             where user_quota.sessions_used < user_quota.session_limit
+             where user_quota.sessions_used < user_quota.session_limit + {BONUS_SQL}
             returning sessions_used, session_limit
             """,
-            (user_id, settings.free_sessions_per_user),
+            (user_id, settings.free_sessions_per_user, user_id),
         )
         if await claimed.fetchone() is None:
             raise QuotaExceeded("you have used all of your free interviews")
 
 
-async def limit(user_id: str) -> int:
-    settings = get_settings()
-    if not pool.enabled():
-        return settings.free_sessions_per_user
-
-    async with pool.connection() as handle:
-        found = await handle.execute(
-            "select session_limit from public.user_quota where user_id = %s",
-            (user_id,),
-        )
-        row = await found.fetchone()
-
-    if row is None:
-        return settings.free_sessions_per_user
-    return int(row["session_limit"])
-
-
-async def remaining(user_id: str) -> int | None:
+async def allowance(user_id: str) -> Allowance | None:
     if not pool.enabled():
         return None
 
     async with pool.connection() as handle:
         found = await handle.execute(
-            "select sessions_used, session_limit from public.user_quota where user_id = %s",
-            (user_id,),
+            f"""
+            select (select session_limit from public.user_quota where user_id = %s) as base,
+                   (select sessions_used from public.user_quota where user_id = %s) as used,
+                   {BONUS_SQL} as bonus
+            """,
+            (user_id, user_id, user_id),
         )
         row = await found.fetchone()
 
-    if row is None:
-        return get_settings().free_sessions_per_user
-    return max(int(row["session_limit"]) - int(row["sessions_used"]), 0)
+    return Allowance(
+        base=int(row["base"]) if row["base"] is not None else get_settings().free_sessions_per_user,
+        bonus=int(row["bonus"] or 0),
+        used=int(row["used"] or 0),
+    )
+
+
+async def limit(user_id: str) -> int:
+    found = await allowance(user_id)
+    return found.total if found is not None else get_settings().free_sessions_per_user
+
+
+async def remaining(user_id: str) -> int | None:
+    found = await allowance(user_id)
+    return found.remaining if found is not None else None

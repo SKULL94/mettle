@@ -13,6 +13,9 @@ import '../../../../core/widgets/mettle/buttons.dart';
 import '../../../../core/widgets/shell/app_scaffold.dart';
 import '../../../../core/widgets/shell/shell_host.dart';
 import '../../../pro/presentation/pages/pro_page.dart';
+import '../../../share/domain/entities/referral_claim_outcome.dart';
+import '../../../share/presentation/cubit/referral_claim_cubit.dart';
+import '../../../../core/widgets/mettle_snack_bar.dart';
 import '../../../../core/widgets/shell/shell_destination.dart';
 import '../../domain/entities/user_summary.dart';
 import '../cubit/dashboard_cubit.dart';
@@ -32,6 +35,7 @@ class DashboardPage extends StatelessWidget {
       providers: [
         BlocProvider.value(value: sl<DashboardCubit>()..load()),
         BlocProvider(create: (_) => InterviewSetupCubit()),
+        BlocProvider(create: (_) => ReferralClaimCubit(sl())..claim()),
       ],
       child: const DashboardView(),
     );
@@ -55,16 +59,21 @@ class _DashboardViewState extends State<DashboardView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<DashboardCubit, DashboardState>(
-      builder: (context, state) => switch (state) {
-        DashboardLoading() => const _Busy(),
-        DashboardError(:final message) => _Failed(message: message),
-        DashboardLoaded(:final summary) => _Loaded(
-          summary: summary,
-          howItWorksDismissed: _howItWorksDismissed,
-          onHowItWorks: _setHowItWorks,
-        ),
-      },
+    return BlocListener<ReferralClaimCubit, ReferralClaimOutcome?>(
+      listenWhen: (_, outcome) => outcome == ReferralClaimOutcome.claimed,
+      listener: (context, _) =>
+          showMettleSnackBar(context, AppStrings.invitedClaimed),
+      child: BlocBuilder<DashboardCubit, DashboardState>(
+        builder: (context, state) => switch (state) {
+          DashboardLoading() => const _Busy(),
+          DashboardError(:final message) => _Failed(message: message),
+          DashboardLoaded(:final summary) => _Loaded(
+            summary: summary,
+            howItWorksDismissed: _howItWorksDismissed,
+            onHowItWorks: _setHowItWorks,
+          ),
+        },
+      ),
     );
   }
 }

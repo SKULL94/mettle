@@ -14,6 +14,7 @@ import '../../../../core/widgets/mettle/buttons.dart';
 import '../../../../core/widgets/mettle/interview_row.dart';
 import '../../../../core/widgets/mettle/pills.dart';
 import '../../../../core/widgets/mettle/surface_card.dart';
+import '../../../interview/domain/entities/interview_topic.dart';
 import '../../../progress/domain/entities/progress_overview.dart';
 import '../../../progress/presentation/cubit/progress_cubit.dart';
 import '../../../progress/presentation/cubit/progress_state.dart';
@@ -196,6 +197,10 @@ class _StatTile extends StatelessWidget {
   }
 }
 
+String _topicName(String id) =>
+    InterviewTopic.values.where((topic) => topic.id == id).firstOrNull?.label ??
+    id;
+
 class _Group extends StatelessWidget {
   const _Group({required this.label, required this.sessions});
 
@@ -219,7 +224,7 @@ class _Group extends StatelessWidget {
           for (final (index, session) in sessions.indexed) ...[
             if (index > 0) const SizedBox(height: MettleSpace.s3),
             InterviewRow(
-              title: session.topic,
+              title: _topicName(session.topic),
               questions: session.questionCount,
               date: session.completedAt,
               score: session.overallScore,

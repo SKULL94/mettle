@@ -123,6 +123,7 @@ class SummaryResponse(BaseModel):
     plan: str
     free_total: int
     free_remaining: int
+    bonus_credits: int = 0
     completed_interviews: int
     readiness: int | None = None
     readiness_band: str | None = None
@@ -133,3 +134,19 @@ class SummaryResponse(BaseModel):
     pro_price: str | None = None
     next_free_interview_at: str | None = None
     referral_available: bool = False
+
+
+class ShareResponse(BaseModel):
+    share_id: str
+    url: str
+    image_url: str
+    caption: str
+    share_text: str
+
+
+class ReferralClaimRequest(BaseModel):
+    ref: str = Field(min_length=1, max_length=64)
+
+
+class ReferralClaimResponse(BaseModel):
+    status: str

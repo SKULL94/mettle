@@ -20,6 +20,12 @@ async def purge_data(user_id: str) -> None:
 
     async with pool.connection() as handle, handle.transaction():
         await handle.execute(
+            "delete from public.referrals where referrer_user_id = %s", (user_id,)
+        )
+        await handle.execute(
+            "delete from public.shares where user_id = %s", (user_id,)
+        )
+        await handle.execute(
             "delete from public.sessions where user_id = %s", (user_id,)
         )
         await handle.execute(

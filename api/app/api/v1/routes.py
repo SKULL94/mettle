@@ -19,14 +19,18 @@ from ...schemas.wire import (
     DifficultyOut,
     FeedbackRequest,
     MetaResponse,
+    ReferralClaimRequest,
+    ReferralClaimResponse,
     ScorecardResponse,
     SessionStateResponse,
+    ShareResponse,
     SkipRequest,
     SummaryResponse,
     TopicOut,
 )
 from ...session import registry
-from ...store import account, feedback, progress, quota, summary
+from ...share import content
+from ...store import account, feedback, progress, quota, referrals, shares, summary
 
 router = APIRouter()
 
@@ -50,6 +54,7 @@ async def meta() -> MetaResponse:
 
 @router.get("/me/summary", response_model=SummaryResponse)
 async def me_summary(principal: CurrentPrincipal) -> SummaryResponse:
+    await referrals.settle_quietly(principal.id)
     built = await summary.build(principal.id)
     return SummaryResponse.model_validate(
         {**built, "first_name": principal.first_name}
@@ -284,3 +289,76 @@ async def delete_session(session_id: str, user_id: CurrentUser) -> Response:
     await _handle(session_id, user_id)
     await registry.remove(session_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def _share_response(share: shares.ActiveShare) -> ShareResponse:
+    base = get_settings().public_base
+    url = content.share_url(base, share.share_id)
+    return ShareResponse(
+        share_id=share.share_id,
+        url=url,
+        image_url=content.image_url(base, share.share_id),
+        caption=content.caption(share.card, url),
+        share_text=content.share_text(share.card),
+    )
+
+
+_SHARING_UNAVAILABLE = HTTPException(
+    status.HTTP_503_SERVICE_UNAVAILABLE, "sharing is not configured"
+)
+
+
+@router.post("/sessions/{session_id}/share", response_model=ShareResponse)
+async def share_session(session_id: str, user_id: CurrentUser) -> ShareResponse:
+    try:
+        share = await shares.share_session(user_id, session_id)
+    except shares.SharesUnavailable:
+        raise _SHARING_UNAVAILABLE from None
+    except shares.UnknownSession:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unknown session") from None
+    except shares.SessionNotFinished:
+        raise HTTPException(status.HTTP_409_CONFLICT, "the interview is not finished") from None
+    return _share_response(share)
+
+
+@router.post("/me/invite", response_model=ShareResponse)
+async def invite_link(user_id: CurrentUser) -> ShareResponse:
+    try:
+        share = await shares.share_invite(user_id)
+    except shares.SharesUnavailable:
+        raise _SHARING_UNAVAILABLE from None
+    return _share_response(share)
+
+
+@router.delete("/shares/{share_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def revoke_share(share_id: str, user_id: CurrentUser) -> Response:
+    try:
+        revoked = await shares.revoke(user_id, share_id)
+    except shares.SharesUnavailable:
+        raise _SHARING_UNAVAILABLE from None
+    if not revoked:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unknown share")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+REJECTION_STATUS = {
+    "invalid_ref": status.HTTP_404_NOT_FOUND,
+    "self_referral": status.HTTP_409_CONFLICT,
+    "already_referred": status.HTTP_409_CONFLICT,
+    "not_new_account": status.HTTP_409_CONFLICT,
+}
+
+
+@router.post("/referrals/claim", response_model=ReferralClaimResponse)
+async def claim_referral(
+    body: ReferralClaimRequest, user_id: CurrentUser
+) -> ReferralClaimResponse:
+    try:
+        await referrals.claim(user_id, body.ref.strip())
+    except referrals.ReferralsUnavailable:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "referrals are not configured"
+        ) from None
+    except referrals.ClaimRejected as exc:
+        raise HTTPException(REJECTION_STATUS[exc.reason], exc.reason) from None
+    return ReferralClaimResponse(status="pending")

@@ -9,7 +9,7 @@ from ..data.catalog import BankQuestion, Seed, Topic, resolve
 from ..providers.base import DIMENSIONS, GradeRequest, QuestionRequest, TurnScore
 from ..providers.factory import get_provider
 from ..session import bus
-from ..store import results
+from ..store import referrals, results
 from .rubric import MAX_FOLLOW_UP_DEPTH, WEAK_DIMENSION_THRESHOLD
 from .scoring import apply_answer_key, unanswered
 from .state import InterviewState, PendingQuestion, Turn
@@ -305,6 +305,9 @@ async def _persist(scorecard: dict[str, Any], state: InterviewState) -> None:
         )
     except Exception:
         log.exception("could not persist session=%s", state["session_id"])
+        return
+
+    await referrals.settle_quietly(state.get("user_id") or "")
 
 
 async def summarize(state: InterviewState) -> dict[str, Any]:

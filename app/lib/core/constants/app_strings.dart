@@ -682,4 +682,43 @@ abstract final class AppStrings {
   static String followUpSummary(int count) => count == 1
       ? 'The interviewer probed deeper once, where an answer was thin.'
       : 'The interviewer probed deeper $count times, where answers were thin.';
+
+  static const shareAction = 'Share';
+  static const shareTitle = 'Share your score';
+  static const inviteTitle = 'Invite a friend';
+  static const shareLinkedIn = 'LinkedIn';
+  static const shareWhatsApp = 'WhatsApp';
+  static const shareGmail = 'Gmail';
+  static const shareSubject = 'My Flutter mock interview score on Mettle';
+  static const inviteSubject = 'Try Mettle — Flutter mock interviews';
+  static const shareCopyLink = 'Copy link';
+  static const shareStop = 'Stop sharing this link';
+  static const shareLinkCopied = 'Link copied';
+  static const shareStopped = 'Link turned off. It no longer shows your score.';
+  static const inviteStopped = 'Invite link turned off.';
+  static const shareStopFailed = 'Could not turn the link off. Try again.';
+  static const shareOpenFailed =
+      'Could not open that. The link is copied instead.';
+  static const shareRetry = 'Try again';
+  static const sharePreviewUnavailable = 'Preview unavailable';
+  static const sharePrivacy =
+      'Your answers stay private. Only the topic, level and scores are shown.';
+  static const shareReward =
+      'When a friend joins through your link and finishes an interview, '
+      'you get a free interview.';
+  static const inviteBody =
+      'Share your link. When a friend joins and finishes their first '
+      'interview, you get one free session.';
+  static const inviteSection = 'Invite';
+  static const inviteRow = 'Invite a friend and get one free session';
+  static const inviteRowBody =
+      'You get a free interview when they finish their first one.';
+  static const invitedBanner =
+      'A friend invited you to Mettle. Sign in to start practising.';
+  static const invitedClaimed =
+      'You were invited! Finish your first interview to give your friend '
+      'a free one.';
+
+  static String planBonus(int bonus) =>
+      bonus == 1 ? ' (includes 1 bonus)' : ' (includes $bonus bonus)';
 }

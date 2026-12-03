@@ -39,3 +39,7 @@ final class AuthCancelledFailure extends Failure {
 final class AuthRedirectingFailure extends Failure {
   const AuthRedirectingFailure([super.message = AppStrings.authRedirecting]);
 }
+
+final class RejectedFailure extends Failure {
+  const RejectedFailure([super.message = AppStrings.serverError]);
+}

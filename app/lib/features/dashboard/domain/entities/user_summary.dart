@@ -100,6 +100,7 @@ class UserSummary {
     required this.freeTotal,
     required this.freeRemaining,
     required this.completedInterviews,
+    this.bonusCredits = 0,
     required this.topics,
     required this.recent,
     this.readiness,
@@ -116,6 +117,7 @@ class UserSummary {
       plan = Plan.free,
       freeTotal = 3,
       freeRemaining = 3,
+      bonusCredits = 0,
       completedInterviews = 0,
       topics = const [],
       recent = const [],
@@ -131,6 +133,7 @@ class UserSummary {
   final Plan plan;
   final int freeTotal;
   final int freeRemaining;
+  final int bonusCredits;
   final int completedInterviews;
   final List<TopicProgress> topics;
   final List<InterviewSummary> recent;

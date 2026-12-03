@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .api.public import router as public_router
 from .api.v1.routes import router as v1_router
 from .config import get_settings
 from .data.catalog import content_counts, content_sources
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(v1_router, prefix="/v1")
+    app.include_router(public_router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str | bool]:

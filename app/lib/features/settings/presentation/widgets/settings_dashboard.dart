@@ -4,6 +4,7 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/page_frame.dart';
+import 'invite_section.dart';
 import 'settings_sections.dart';
 
 class SettingsDashboard extends StatefulWidget {
@@ -17,6 +18,7 @@ typedef SettingsPane = ({String title, Widget Function(Key key) build});
 
 class _SettingsDashboardState extends State<SettingsDashboard> {
   static final _panes = <SettingsPane>[
+    (title: AppStrings.inviteSection, build: (key) => InviteSection(key: key)),
     (title: AppStrings.data, build: (key) => DataSection(key: key)),
     (title: AppStrings.about, build: (key) => AboutSection(key: key)),
   ];

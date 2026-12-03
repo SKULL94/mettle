@@ -25,7 +25,7 @@ implemented versus planned, so nothing here overstates what you'll find if you c
 | Milestone | Scope | Status |
 |---|---|---|
 | **M1** | Splash · Home · Interview · Scorecard · Progress (basic) · Settings (basic). Text only, difficulty-tiered topics, end to end · Auth (Google + email) · Supabase-backed session history · Supabase Postgres store · redesigned dashboard + web shell · verbatim question bank | ✅ Complete |
-| **M2** | Phase 2, in this order: **A** answer keys ✅ · **B** shareable scorecard & referral credits · **C** debug round | 🚧 Started |
+| **M2** | Phase 2, in this order: **A** answer keys ✅ · **B** shareable scorecard & referral credits ✅ · **C** debug round | 🚧 Started |
 | **M3** | Multi-stack catalogues · onboarding (stack · experience · focus) · JD-targeted questions · progress filters · checkpointer resume · human-in-the-loop · voice answers + waveform · Pro plan · **deployed web build ✅** | 🚧 Started |
 
 ### M2 — Phase 2
@@ -33,7 +33,7 @@ implemented versus planned, so nothing here overstates what you'll find if you c
 | Order | Feature | What ships | Depends on |
 |---|---|---|---|
 | **A** | **Answer keys & strong answers** | Reviewed key points and a model answer per bank question. Correctness is computed from key-point coverage instead of judged; the scorecard shows each point as covered / partial / missed, with evidence, plus a collapsible strong answer. Old sessions keep their scores (`scoring_version`) | — |
-| **B** | **Shareable scorecard & referral credits** | A public share link with a rich preview card (topic, level, scores, never answers). A new user who signs up through it and finishes a first interview earns both people a free interview, capped monthly | — (after A for priority) |
+| **B** ✅ | **Shareable scorecard & referral credits** | A public share link with a rich preview card (topic, level, scores out of 5, never answers), plus an always-available invite link in Settings. When a new user joins through either and finishes a first interview, the sharer earns one free interview, at most 3 a month. The new user keeps the normal free allowance | — (after A for priority) |
 | **C** | **Debug round** | A new mode: read a hand-verified Flutter snippet with one bug, tap the buggy line(s), explain what's wrong, why, and the fix. Line-finding is scored exactly, without AI; diagnosis and fix use A's grader. 3 snippets per round, no follow-ups | A |
 
 Out of scope for M2: voice answers · Pro plan payments · other stacks · retry button · daily
@@ -91,14 +91,14 @@ account, so an interview without one has nothing to attach to.
 | Screen | Purpose |
 |---|---|
 | **Splash** | Async bootstrap — DI, Supabase, prefs, device id — then routes to Sign-in or Dashboard |
-| **Sign-in** | Google and email/password, sign-up, password reset, remember-this-device |
-| **Dashboard** | Three states from `GET /v1/me/summary`: first visit, returning (recommended topic, readiness ring, recent interviews), and free-limit-reached |
+| **Sign-in** | Google and email/password, sign-up, password reset, remember-this-device. Shows an invite banner when the visitor arrived through a share link |
+| **Dashboard** | Three states from `GET /v1/me/summary`: first visit, returning (recommended topic, readiness ring, recent interviews), and free-limit-reached. Free credits include referral bonuses, e.g. *3 of 4 free interviews left (includes 1 bonus)* |
 | **Brief** | Pre-interview confirmation — topic, level, question count, duration |
 | **Interview** | The core loop: streaming questions, `Q 3 of 5` progress, and a **`↳ FOLLOW-UP`** badge when the agent probes deeper instead of advancing |
-| **Scorecard** | Rubric scores (correctness · depth · clarity · structure), overall ring, what was missing |
+| **Scorecard** | Rubric scores (correctness · depth · clarity · structure), overall ring, what was missing. **Share** opens a sheet with a preview card and LinkedIn · X · copy link · system share, and can turn the link off |
 | **History** | Finished interviews grouped by month; any row opens its scorecard |
 | **Progress** | Score trend across the last 10 sessions, topic mastery rows |
-| **Settings** | Appearance, clear stored data, app version. Reached from the account menu |
+| **Settings** | Invite a friend (earn a free interview), clear stored data, app version. Reached from the account menu |
 
 Every screen implements all four states — loading, empty, error, loaded — not just the happy path.
 Skeletons, never centered spinners.
@@ -178,10 +178,39 @@ GET    /v1/sessions/{id}/scorecard      final scorecard
 DELETE /v1/sessions/{id}                delete a session
 GET    /v1/me/summary                   dashboard payload — plan · free credits · readiness ·
                                         topic statuses · recent interviews · recommended next
+POST   /v1/sessions/{id}/share          share link for a finished session (idempotent)
+POST   /v1/me/invite                    the caller's invite link (no score attached)
+DELETE /v1/shares/{share_id}            turn a share or invite link off
+POST   /v1/referrals/claim              claim a saved ref after sign-in — 404 / 409 when ineligible
 GET    /v1/topics                       topic catalogue
 GET    /v1/meta                         version · model · configured
 GET    /healthz                         liveness — backend · model · configured
+GET    /s/{share_id}                    public share page: og: tags + JS redirect to the app
+GET    /s/{share_id}/og.png             1200×627 share card drawn with Pillow
 ```
+
+### Share links and referral credits
+
+Share links point at the **API**, not GitHub Pages: LinkedIn, X, Slack and WhatsApp build previews
+from `og:` tags in server HTML and never run JavaScript, and Pages can only serve fixed files. So
+`/s/{id}` renders a tiny page per share and redirects real visitors to `WEB_APP_URL/?ref={id}` — the
+app root with a query, which works whatever the routing strategy. The page and card show topic,
+level, question count and scores out of 5; answers, names and emails never leave the API.
+
+```
+share → /s/{id} → app/?ref={id} → ref saved in prefs → sign in → POST /v1/referrals/claim
+     → new user finishes first interview → settle → +1 credit_grants row for the sharer
+```
+
+- **A ledger, not a counter.** Every bonus is a `credit_grants` row, unique per
+  `(user, reason, referral)`, so settling twice never grants twice. The free limit is
+  `session_limit + sum(credit_grants)`, computed in one place in `store/quota.py`.
+- **Eligibility**: account created ≤ 7 days ago, no finished interview yet, never referred before,
+  and not the sharer. The cap (3 a month, UTC) is counted under a per-sharer lock.
+- **Settlement never breaks an interview.** It runs after the scorecard is saved, inside a
+  catch-all, and again on `GET /v1/me/summary` as a self-healing retry.
+- Visit counts skip known crawler user agents, so they are approximate. Revoked links show a
+  generic card and carry no `ref`.
 
 **Free credits are spent on first submission, not on session create** — answering or skipping the
 first question books the credit, so abandoning a brief costs you no interviews. The monthly spend
@@ -266,7 +295,7 @@ Three free services, no card on file anywhere. Full runbook in [`docs/deploy.md`
 | Flutter web build | **GitHub Pages** — [skull94.github.io/mettle](https://skull94.github.io/mettle/) | Static files; a CDN, not a server |
 | FastAPI + LangGraph | **Render** free web service | Needs a live process holding SSE connections |
 | Postgres · auth · checkpoints | **Supabase** | Render's free Postgres expires 30 days after creation |
-| Keep-alive ping | **cron-job.org** → `/healthz` every 10 min | Free instances sleep after 15 idle minutes |
+| Keep-alive ping | **cron-job.org** → `/healthz` every 10 min | Free instances sleep after 15 idle minutes — and a sleeping API makes link-preview crawlers time out |
 
 `git push` to `main` deploys both halves. `.github/workflows/web.yml` analyzes, builds and publishes
 to Pages; `render.yaml` describes the API as a Docker service with `/healthz` as its health check,
@@ -280,7 +309,8 @@ Two things the deployment forces that are worth knowing before reading the code:
 - **Build-time vs runtime config.** `METTLE_BASE_URL`, `SUPABASE_URL` and `WEB_REDIRECT_URL` are
   compiled into the web bundle from GitHub repository *variables* — not secrets, because anything in
   a web bundle is public. The model key and database URL are runtime environment variables on Render
-  and never enter the repo.
+  and never enter the repo. `API_PUBLIC_URL` (the API's own public URL, used in share links) must be
+set on Render; `WEB_APP_URL` defaults to the Pages URL in `render.yaml`.
 
 A deploy that lands mid-interview leaves an open SSE stream hanging. The session itself resumes from
 the checkpoint, but the client has to reconnect — worth knowing before demoing over a push.
@@ -335,6 +365,9 @@ Android still runs, though it is on hold: use `dart_defines/emulator.json` (host
 - `METTLE_BASE_URL` is **compile-time** — changing it needs a restart, not a hot reload.
 - `.env` and `local.json` are gitignored. Never pass the model key to `--dart-define-from-file`;
   those values are compiled into the bundle.
+- Share links and referrals need Postgres: on the default SQLite store the share and claim
+  endpoints return 503. Link previews can't be checked locally — crawlers can't reach `localhost`;
+  use LinkedIn Post Inspector after deploying.
 - Interviews need the backend up. History, Progress and past scorecards read the session store and
   work without it; the dashboard does not, since it reads `GET /v1/me/summary`.
 
@@ -345,8 +378,9 @@ Android still runs, though it is on hold: use `dart_defines/emulator.json` (host
 ```
 ├── app/              Flutter application          ✅ in place
 │   ├── lib/core/         constants · di · error · network · platform · result · router · storage · theme · usecase · widgets
-│   └── lib/features/     splash · auth · dashboard · history · interview · sessions · progress · pro · settings
+│   └── lib/features/     splash · auth · dashboard · history · interview · sessions · progress · pro · settings · share
 ├── api/              FastAPI + LangGraph service  ✅ in place
+│   └── assets/           share-card fonts (OFL) · default share image
 ├── docs/             product plan · backend plan · auth plan · deployment runbook · architecture/
 ├── .github/workflows/  web build + GitHub Pages deploy
 ├── render.yaml       Render blueprint for the API   ✅ deployed

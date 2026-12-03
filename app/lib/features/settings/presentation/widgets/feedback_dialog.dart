@@ -103,15 +103,29 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
           ),
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(
+        AppDimens.lg,
+        0,
+        AppDimens.lg,
+        AppDimens.lg,
+      ),
       actions: [
         TextButton(
           onPressed: _sending ? null : () => Navigator.of(context).pop(false),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, AppDimens.controlHeight),
+            padding: const EdgeInsets.symmetric(horizontal: AppDimens.md),
+          ),
           child: const Text(AppStrings.cancel),
         ),
         ValueListenableBuilder(
           valueListenable: _controller,
           builder: (context, value, _) => FilledButton(
             onPressed: _sending || value.text.trim().isEmpty ? null : _send,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, AppDimens.controlHeight),
+              padding: const EdgeInsets.symmetric(horizontal: AppDimens.lg),
+            ),
             child: const Text(AppStrings.feedbackSend),
           ),
         ),

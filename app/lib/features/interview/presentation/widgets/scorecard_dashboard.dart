@@ -16,11 +16,13 @@ class ScorecardDashboard extends StatelessWidget {
   const ScorecardDashboard({
     required this.scorecard,
     required this.onPractice,
+    required this.onShare,
     super.key,
   });
 
   final Scorecard scorecard;
   final VoidCallback onPractice;
+  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +49,14 @@ class ScorecardDashboard extends StatelessWidget {
                 size: AppDimens.iconMd,
               ),
               label: const Text(AppStrings.backToDashboard),
+            ),
+            OutlinedButton.icon(
+              onPressed: onShare,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, AppDimens.controlHeight),
+              ),
+              icon: const Icon(Icons.ios_share_rounded, size: AppDimens.iconMd),
+              label: const Text(AppStrings.shareAction),
             ),
             FilledButton.icon(
               onPressed: onPractice,

@@ -11,6 +11,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
+COPY assets ./assets
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 

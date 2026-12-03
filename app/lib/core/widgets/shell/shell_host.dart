@@ -72,6 +72,7 @@ ShellState shellStateFor(UserSummary summary) {
     email: user?.email ?? AppStrings.signedOut,
     freeRemaining: summary.freeRemaining,
     freeTotal: summary.freeTotal,
+    bonusCredits: summary.bonusCredits,
     completedInterviews: summary.completedInterviews,
   );
 }

@@ -10,6 +10,7 @@ class FreePlanCard extends StatelessWidget {
   const FreePlanCard({
     required this.remaining,
     required this.total,
+    this.bonus = 0,
     this.onSeePlans,
     this.onUpgrade,
     super.key,
@@ -17,6 +18,7 @@ class FreePlanCard extends StatelessWidget {
 
   final int remaining;
   final int total;
+  final int bonus;
   final VoidCallback? onSeePlans;
   final VoidCallback? onUpgrade;
 
@@ -24,9 +26,12 @@ class FreePlanCard extends StatelessWidget {
   bool get _lastOne => remaining == 1;
   bool get _untouched => remaining == total;
 
-  String get _title => _lastOne
-      ? AppStrings.planLastFree
-      : AppStrings.planRemaining(remaining, total);
+  String get _title {
+    final title = _lastOne
+        ? AppStrings.planLastFree
+        : AppStrings.planRemaining(remaining, total);
+    return bonus > 0 ? '$title${AppStrings.planBonus(bonus)}' : title;
+  }
 
   String? get _note {
     if (_untouched) return AppStrings.planFirstRunNote;
