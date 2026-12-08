@@ -151,6 +151,13 @@ async def create_session(
         user_id=user_id,
         topic_plan=topic_plan,
     )
+    await progress.record_start(
+        session_id=handle.session_id,
+        user_id=user_id,
+        topic=handle.topic,
+        difficulty=handle.difficulty,
+        mode="quick_check" if handle.topic == MIXED_TOPIC else "topic",
+    )
     return CreateSessionResponse(
         session_id=handle.session_id,
         first_turn_url=f"/v1/sessions/{handle.session_id}/turns/stream",
