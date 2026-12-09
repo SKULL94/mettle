@@ -13,6 +13,8 @@ CENTS_PER_QUESTION = {
 }
 DEFAULT_CENTS_PER_QUESTION = 5
 
+WELCOME_REASON = "welcome"
+
 BONUS_SQL = """
 (select coalesce(sum(amount), 0) from public.credit_grants where user_id = %s)
 """
@@ -23,6 +25,7 @@ class Allowance:
     base: int
     bonus: int
     used: int
+    welcome: bool = False
 
     @property
     def total(self) -> int:
@@ -118,9 +121,11 @@ async def allowance(user_id: str) -> Allowance | None:
             f"""
             select (select session_limit from public.user_quota where user_id = %s) as base,
                    (select sessions_used from public.user_quota where user_id = %s) as used,
-                   {BONUS_SQL} as bonus
+                   {BONUS_SQL} as bonus,
+                   exists (select 1 from public.credit_grants
+                            where user_id = %s and reason = %s) as welcome
             """,
-            (user_id, user_id, user_id),
+            (user_id, user_id, user_id, user_id, WELCOME_REASON),
         )
         row = await found.fetchone()
 
@@ -128,7 +133,40 @@ async def allowance(user_id: str) -> Allowance | None:
         base=int(row["base"]) if row["base"] is not None else get_settings().free_sessions_per_user,
         bonus=int(row["bonus"] or 0),
         used=int(row["used"] or 0),
+        welcome=bool(row["welcome"]),
     )
+
+
+async def grant_welcome(user_id: str) -> None:
+    if not pool.enabled():
+        return
+
+    settings = get_settings()
+
+    async with pool.connection() as handle:
+        await handle.execute(
+            """
+            insert into public.credit_grants (user_id, amount, reason)
+            select u.id, %s, %s
+              from auth.users u
+             where u.id = %s
+               and u.created_at >= %s::date
+            on conflict (user_id) where reason = 'welcome' do nothing
+            """,
+            (
+                settings.welcome_grant_amount,
+                WELCOME_REASON,
+                user_id,
+                settings.welcome_grant_since,
+            ),
+        )
+
+
+async def grant_welcome_quietly(user_id: str) -> None:
+    try:
+        await grant_welcome(user_id)
+    except Exception:
+        log.exception("could not grant the welcome interview")
 
 
 async def limit(user_id: str) -> int:

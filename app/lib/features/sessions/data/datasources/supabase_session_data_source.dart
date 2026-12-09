@@ -34,6 +34,7 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
       () => _client
           .from(_sessions)
           .select(_columns)
+          .not('completed_at', 'is', null)
           .order('completed_at', ascending: false)
           .limit(limit),
     );

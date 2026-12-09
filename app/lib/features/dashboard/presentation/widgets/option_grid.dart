@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/theme/size_class.dart';
@@ -52,6 +53,8 @@ class LevelGrid extends StatelessWidget {
   const LevelGrid({
     required this.selected,
     required this.onSelected,
+    this.shortYears = false,
+    this.checkSelected = false,
     super.key,
   });
 
@@ -59,6 +62,8 @@ class LevelGrid extends StatelessWidget {
 
   final Level selected;
   final ValueChanged<Level> onSelected;
+  final bool shortYears;
+  final bool checkSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -74,9 +79,16 @@ class LevelGrid extends StatelessWidget {
             for (final level in Level.values)
               OptionTile(
                 title: level.label,
-                subtitle: level.years,
+                subtitle: shortYears ? level.shortYears : level.years,
                 selected: level == selected,
                 onTap: () => onSelected(level),
+                trailing: checkSelected && level == selected
+                    ? Icon(
+                        Icons.check_rounded,
+                        size: MettleSpace.iconInfo,
+                        color: context.colors.accentText,
+                      )
+                    : null,
               ),
           ],
         );

@@ -162,28 +162,67 @@ abstract final class AppStrings {
   static const dashSubtitle =
       'Mock interviews for Flutter developers. Real questions from real '
       'interviews, with a score and feedback on every answer.';
-  static const dashHowItWorksOpen = 'How Mettle works';
+  static const firstFreeBadge =
+      "Your first interview is free. It doesn't use your 3 credits.";
+  static const firstFreeBadgeShort = 'Your first interview is free';
+  static const heroStart = 'Start your first interview';
+  static const heroHint =
+      'Short answers are fine. The AI asks follow-ups when it needs more.';
+  static const heroTopicLink = 'Or practise a specific topic →';
 
-  static String dashWelcomeNamed(String name) => 'Welcome to Mettle, $name';
+  static String heroMeta(String level) => '$level · 3 questions · mixed topics';
+
+  static const interviewsUnavailable =
+      'Interviews are unavailable right now. Please try again in a few '
+      'minutes.';
 
   static const howItWorks = 'How it works';
-  static const howItWorksGotIt = 'Got it';
-  static const howStep1Title = 'Pick a level and topic';
+  static const howStep1Title = 'Answer 3 real questions';
   static const howStep1Body =
-      'Not sure where to start? Take the quick check across all topics.';
-  static const howStep2Title = "Answer like it's the real thing";
+      "Asked in real Flutter interviews. Type the way you'd talk.";
+  static const howStep1Short = 'Answer 3 real Flutter interview questions';
+  static const howStep2Title = 'Handle follow-ups';
   static const howStep2Body =
-      'Questions come from real Flutter interviews. AI rewords them so you '
-      "can't just memorise answers.";
+      "The AI asks follow-ups, so memorised answers won't be enough.";
+  static const howStep2Short = 'Handle follow-ups, like a real interviewer';
   static const howStep3Title = 'Get your scorecard';
   static const howStep3Body =
-      'Each answer is scored on 4 things, with notes on what to improve and '
-      'what to practise next.';
+      'What you covered, what you missed, and what to practise next.';
+  static const howStep3Short = 'Get a scorecard with what to practise next';
+
+  static const sampleTitle = "What you'll get after your interview";
+  static const sampleTitleShort = "What you'll get";
+  static const sampleTag = 'SAMPLE';
+  static const sampleOutOf = 'out of 5';
+  static const sampleRingSemantics = 'Sample overall score 3.8 out of 5';
+  static const sampleQuestionLabel = 'Q1 · FUNDAMENTALS';
+  static const sampleQuestion =
+      'What is the difference between main and runApp?';
+  static const samplePoint1 =
+      'main is the Dart entry point where the program '
+      'starts';
+  static const samplePoint2 =
+      'runApp makes the widget the root of the tree and attaches it to the '
+      'screen';
+  static const samplePoint2Short =
+      'runApp makes the widget the root and attaches it to the screen';
+  static const samplePoint3 =
+      'Setup like WidgetsFlutterBinding.ensureInitialized goes before runApp';
+  static const samplePoint3Short =
+      'Setup like ensureInitialized goes before runApp';
+  static const samplePoint4 = 'Returning from main does not end the app';
+  static const sampleStrongAnswer =
+      "main is the Dart entry point: it's where the program starts. runApp "
+      'takes a widget, makes it the root of the widget tree and attaches it '
+      'to the screen, which starts the Flutter framework. Setup that has to '
+      'happen first, like WidgetsFlutterBinding.ensureInitialized or loading '
+      "config, goes in main before runApp. They aren't redundant, and "
+      "returning from main doesn't end the app because the engine keeps "
+      'running.';
 
   static const startTitle = 'Start your first interview';
   static const startModeQuick = 'Quick check';
   static const startModeTopic = 'Choose a topic';
-  static const startRecommended = 'Recommended';
   static const startLevelLabel = 'What level are you interviewing for?';
   static const startTopicLabel = 'Pick a topic';
   static const startCountLabel = 'How many questions?';
@@ -191,16 +230,6 @@ abstract final class AppStrings {
   static const startContinue = 'Continue';
   static const startContinueDisabled = 'Pick a topic to continue';
   static const startNoTopic = 'No topic picked yet';
-  static const startQuickInfoTitle =
-      'Quick check: 3 questions, mixed topics, about 10 min';
-
-  static String startSubtitle(int remaining) =>
-      'You have $remaining free interviews. '
-      "Here's the best way to use the first one.";
-
-  static String startQuickInfoBody(int rest) =>
-      'Gives you a starting score for each topic, so after this Mettle can '
-      'tell you what to practise with your other $rest free interviews.';
 
   static String startUses(int remaining) =>
       'Uses 1 of your $remaining free interviews';
@@ -229,11 +258,6 @@ abstract final class AppStrings {
   static const proBadge = 'Pro';
 
   static const readinessTitle = 'Your readiness';
-  static const readinessEmptyBody =
-      'Your score appears after your first interview.';
-  static const readinessCheck1 = 'A readiness score out of 100';
-  static const readinessCheck2 = 'Your strong and weak topics';
-  static const readinessCheck3 = 'Feedback on every answer';
 
   static const scoredTitle = "How you're scored";
   static const scoredCorrectness = 'Correctness';
@@ -248,10 +272,6 @@ abstract final class AppStrings {
   static const scoredStructure = 'Structure';
   static const scoredStructureBody =
       'Your answer first, then the reasoning, then an example.';
-  static const scoredTipLead = 'Tip:';
-  static const scoredTipBody =
-      'Interviewers like the same order. Say your answer in one line, then '
-      'explain it.';
 
   static const readinessOutOf = 'of 100';
   static const readinessUnavailable = 'Readiness not available yet';
@@ -623,6 +643,9 @@ abstract final class AppStrings {
   static const authPasswordRequired = 'Enter your password.';
   static const authVerifiedSignedIn = 'Email verified. You are signed in.';
   static const authVerifiedSignIn = 'Email verified. Sign in to continue.';
+  static const authGoogleWelcome =
+      'Welcome to Mettle. Your account is created.';
+  static const authGoogleSignedIn = 'Welcome back. You are signed in.';
   static const authLinkExpired =
       'That link has expired. Request a new one to continue.';
   static const authResetSent = 'Check your inbox for a reset link.';

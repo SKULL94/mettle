@@ -14,9 +14,18 @@ final class SplashCubit extends Cubit<SplashState> {
   Future<void> warmUp() async {
     try {
       await _preferences.deviceId();
+      final viaGoogle = _preferences.googleRedirectPending();
+      if (viaGoogle) await _preferences.setGoogleRedirectPending(false);
 
       if (isClosed) return;
-      emit(SplashReady(signedIn: _auth.currentUser != null));
+      final user = _auth.currentUser;
+      emit(
+        SplashReady(
+          signedIn: user != null,
+          viaGoogle: viaGoogle,
+          newAccount: user?.isNewAccount ?? false,
+        ),
+      );
     } on Object catch (error) {
       if (isClosed) return;
       emit(SplashFailed('${AppStrings.bootstrapFailed} $error'));

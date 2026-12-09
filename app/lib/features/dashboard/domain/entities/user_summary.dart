@@ -7,15 +7,16 @@ enum ReadinessBand { needsWork, developing, interviewReady }
 enum InterviewMode { quickCheck, topic }
 
 enum Level {
-  junior('easy', 'Junior', '0–2 years'),
-  mid('medium', 'Mid-level', '2–5 years'),
-  senior('hard', 'Senior', '5+ years');
+  junior('easy', 'Junior', '0–2 years', '0–2 yrs'),
+  mid('medium', 'Mid-level', '2–5 years', '2–5 yrs'),
+  senior('hard', 'Senior', '5+ years', '5+ yrs');
 
-  const Level(this.id, this.label, this.years);
+  const Level(this.id, this.label, this.years, this.shortYears);
 
   final String id;
   final String label;
   final String years;
+  final String shortYears;
 
   static const fallback = Level.mid;
 
@@ -110,6 +111,7 @@ class UserSummary {
     this.proPrice,
     this.nextFreeInterviewAt,
     this.referralAvailable = false,
+    this.firstInterviewFree = false,
   });
 
   const UserSummary.empty()
@@ -127,7 +129,8 @@ class UserSummary {
       progress = null,
       proPrice = null,
       nextFreeInterviewAt = null,
-      referralAvailable = false;
+      referralAvailable = false,
+      firstInterviewFree = false;
 
   final String firstName;
   final Plan plan;
@@ -144,6 +147,7 @@ class UserSummary {
   final String? proPrice;
   final DateTime? nextFreeInterviewAt;
   final bool referralAvailable;
+  final bool firstInterviewFree;
 
   bool get isFirstVisit => completedInterviews == 0;
   bool get isExhausted => freeRemaining == 0;

@@ -73,7 +73,7 @@ class _ScoreRing extends StatelessWidget {
         duration: duration,
         curve: Curves.easeOutCubic,
         builder: (context, sweep, _) => CustomPaint(
-          painter: _ArcPainter(
+          painter: ScoreArcPainter(
             sweep: sweep,
             track: colors.borderDefault,
             progress: colors.accent,
@@ -104,8 +104,8 @@ class _ScoreRing extends StatelessWidget {
   }
 }
 
-class _ArcPainter extends CustomPainter {
-  const _ArcPainter({
+class ScoreArcPainter extends CustomPainter {
+  const ScoreArcPainter({
     required this.sweep,
     required this.track,
     required this.progress,
@@ -153,7 +153,7 @@ class _ArcPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArcPainter old) =>
+  bool shouldRepaint(ScoreArcPainter old) =>
       old.sweep != sweep || old.track != track || old.progress != progress;
 }
 

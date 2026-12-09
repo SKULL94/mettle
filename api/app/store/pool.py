@@ -205,6 +205,10 @@ create table if not exists public.credit_grants (
 
 alter table public.credit_grants enable row level security;
 
+create unique index if not exists credit_grants_one_welcome_idx
+  on public.credit_grants (user_id)
+  where reason = 'welcome';
+
 create table if not exists public.shares (
   id           text primary key,
   user_id      uuid not null references auth.users on delete cascade,

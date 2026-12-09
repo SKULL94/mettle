@@ -30,6 +30,7 @@ abstract final class UserSummaryModel {
         json['next_free_interview_at'] as String? ?? '',
       )?.toLocal(),
       referralAvailable: json['referral_available'] as bool? ?? false,
+      firstInterviewFree: json['first_interview_free'] as bool? ?? false,
     );
   }
 

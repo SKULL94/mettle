@@ -62,6 +62,7 @@ async def build(user_id: str) -> dict[str, Any]:
         "free_remaining": allowance.remaining,
         "bonus_credits": allowance.bonus,
     }
+    first_interview_free = allowance.welcome
 
     empty = {
         "plan": "free",
@@ -73,6 +74,7 @@ async def build(user_id: str) -> dict[str, Any]:
         "recent": [],
         "next": None,
         "progress": None,
+        "first_interview_free": first_interview_free,
     }
 
     if not pool.enabled():
