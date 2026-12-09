@@ -6,10 +6,7 @@ import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/theme/size_class.dart';
-import '../../../../core/widgets/mettle/boxes.dart';
 import '../../../../core/widgets/mettle/buttons.dart';
-
-import '../../../../core/widgets/mettle/pills.dart';
 import '../../../../core/widgets/mettle/segmented_tabs.dart';
 import '../../../../core/widgets/mettle/surface_card.dart';
 import '../../domain/entities/user_summary.dart';
@@ -31,7 +28,6 @@ class StartInterviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final styles = context.text;
     final compact = context.sizeClass.isCompact;
     final gap = compact ? MettleSpace.s5 : MettleSpace.s6;
     final cubit = context.read<InterviewSetupCubit>();
@@ -43,54 +39,16 @@ class StartInterviewCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const CardTitle(text: AppStrings.startTitle, large: true),
-          const SizedBox(height: MettleSpace.s2),
-          Text(
-            AppStrings.startSubtitle(summary.freeRemaining),
-            style: styles.bodyMedium,
-          ),
           SizedBox(height: gap),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final tabWidth = constraints.maxWidth / 2;
-              final badgeInTab = tabWidth >= SegmentedTabs.badgeMinWidth;
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SegmentedTabs(
-                    selected: setup.isQuickCheck ? 0 : 1,
-                    onSelected: (index) => cubit.setMode(
-                      index == 0
-                          ? InterviewMode.quickCheck
-                          : InterviewMode.topic,
-                    ),
-                    options: const [
-                      SegmentedOption(
-                        label: AppStrings.startModeQuick,
-                        badge: AppStrings.startRecommended,
-                      ),
-                      SegmentedOption(label: AppStrings.startModeTopic),
-                    ],
-                  ),
-                  if (setup.isQuickCheck) ...[
-                    SizedBox(height: gap),
-                    if (!badgeInTab) ...[
-                      const RecommendedBadge(
-                        label: AppStrings.startRecommended,
-                      ),
-                      const SizedBox(height: MettleSpace.s2),
-                    ],
-                    InfoBox(
-                      icon: Icons.track_changes_rounded,
-                      title: AppStrings.startQuickInfoTitle,
-                      body: AppStrings.startQuickInfoBody(
-                        summary.freeRemaining - 1,
-                      ),
-                    ),
-                  ],
-                ],
-              );
-            },
+          SegmentedTabs(
+            selected: setup.isQuickCheck ? 0 : 1,
+            onSelected: (index) => cubit.setMode(
+              index == 0 ? InterviewMode.quickCheck : InterviewMode.topic,
+            ),
+            options: const [
+              SegmentedOption(label: AppStrings.startModeQuick),
+              SegmentedOption(label: AppStrings.startModeTopic),
+            ],
           ),
           SizedBox(height: gap),
           _Field(
@@ -188,20 +146,9 @@ class _Footer extends StatelessWidget {
           runSpacing: MettleSpace.s4,
           spacing: MettleSpace.s4,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  summaryLine(context, summary, setup),
-                  style: styles.labelMedium,
-                ),
-                const SizedBox(height: MettleSpace.s1),
-                Text(
-                  AppStrings.startUses(summary.freeRemaining),
-                  style: styles.caption,
-                ),
-              ],
+            Text(
+              summaryLine(context, summary, setup),
+              style: styles.labelMedium,
             ),
             PrimaryButton(
               label: enabled

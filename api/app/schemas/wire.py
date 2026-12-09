@@ -134,6 +134,7 @@ class SummaryResponse(BaseModel):
     pro_price: str | None = None
     next_free_interview_at: str | None = None
     referral_available: bool = False
+    first_interview_free: bool = False
 
 
 class ShareResponse(BaseModel):

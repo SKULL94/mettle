@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
+import '../../../../core/theme/size_class.dart';
 import '../../domain/entities/key_point_result.dart';
 
 /// The answer-key checklist for one question: each key point marked covered,
@@ -29,16 +30,24 @@ class KeyPointsList extends StatelessWidget {
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: AppDimens.sm),
-        for (final point in points) _KeyPointRow(point: point),
+        for (final point in points) KeyPointRow(point: point),
       ],
     );
   }
 }
 
-class _KeyPointRow extends StatelessWidget {
-  const _KeyPointRow({required this.point});
+class KeyPointRow extends StatelessWidget {
+  const KeyPointRow({
+    required this.point,
+    this.showStatusLabel = false,
+    super.key,
+  });
+
+  static const statusLabelWidth = 104.0;
+  static const compactStatusLabelWidth = 72.0;
 
   final KeyPointResult point;
+  final bool showStatusLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +81,18 @@ class _KeyPointRow extends StatelessWidget {
           children: [
             Icon(icon, size: AppDimens.iconMd, color: color),
             const SizedBox(width: AppDimens.sm),
+            if (showStatusLabel) ...[
+              SizedBox(
+                width: context.sizeClass.isCompact
+                    ? compactStatusLabelWidth
+                    : statusLabelWidth,
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelMedium?.copyWith(color: color),
+                ),
+              ),
+              const SizedBox(width: AppDimens.sm),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

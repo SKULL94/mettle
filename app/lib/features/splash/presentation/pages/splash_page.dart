@@ -20,11 +20,16 @@ import '../cubit/splash_state.dart';
 const _markSize = 96.0;
 const _taglineMaxWidth = 280.0;
 
-String? _noticeFor(LaunchLink link, bool signedIn) => switch (link) {
+String? _noticeFor(LaunchLink link, SplashReady state) => switch (link) {
   LaunchLink.none => null,
+  _ when state.viaGoogle && !state.signedIn => AppStrings.authFailed,
+  _ when state.viaGoogle && state.newAccount => AppStrings.authGoogleWelcome,
+  _ when state.viaGoogle => AppStrings.authGoogleSignedIn,
   LaunchLink.expired => AppStrings.authLinkExpired,
   LaunchLink.verified =>
-    signedIn ? AppStrings.authVerifiedSignedIn : AppStrings.authVerifiedSignIn,
+    state.signedIn
+        ? AppStrings.authVerifiedSignedIn
+        : AppStrings.authVerifiedSignIn,
 };
 
 const _overlay = SystemUiOverlayStyle(
@@ -65,7 +70,7 @@ class SplashView extends StatelessWidget {
             if (state is! SplashReady) return;
 
             final overlay = Overlay.maybeOf(context, rootOverlay: true);
-            final notice = _noticeFor(LaunchLinkReader.take(), state.signedIn);
+            final notice = _noticeFor(LaunchLinkReader.take(), state);
 
             context.go(state.signedIn ? AppRoutes.dashboard : AppRoutes.signIn);
             WidgetsBinding.instance.addPostFrameCallback((_) {

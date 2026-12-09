@@ -28,6 +28,9 @@ final class InterviewRepositoryImpl implements InterviewRepository {
         NetworkFailure(error.detail ?? AppStrings.serverUnreachable),
       );
     } on ServerException catch (error) {
+      if (error.statusCode == 503) {
+        return const Failed(ServerFailure(AppStrings.interviewsUnavailable));
+      }
       return Failed(ServerFailure(error.detail ?? AppStrings.serverError));
     } on Object {
       return const Failed(UnknownFailure());

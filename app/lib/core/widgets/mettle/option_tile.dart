@@ -72,18 +72,16 @@ class OptionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(MettleSpace.rMd),
             border: Border.all(color: border, width: MettleSpace.border),
           ),
-          child: Row(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
                       title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: mono
                           ? styles.monoLarge
                           : styles.labelLarge.copyWith(
@@ -92,25 +90,20 @@ class OptionTile extends StatelessWidget {
                                   : colors.textPrimary,
                             ),
                     ),
-                    if (statusSlot != null) ...[
-                      const SizedBox(height: MettleSpace.s2),
-                      statusSlot!,
-                    ],
-                    if (caption != null) ...[
-                      const SizedBox(height: MettleSpace.s1),
-                      Text(
-                        caption,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: styles.bodySmall,
-                      ),
-                    ],
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: MettleSpace.s2),
+                    trailing!,
                   ],
-                ),
+                ],
               ),
-              if (trailing != null) ...[
-                const SizedBox(width: MettleSpace.s2),
-                trailing!,
+              if (statusSlot != null) ...[
+                const SizedBox(height: MettleSpace.s2),
+                statusSlot!,
+              ],
+              if (caption != null) ...[
+                const SizedBox(height: MettleSpace.s1),
+                Text(caption, style: styles.bodySmall),
               ],
             ],
           ),

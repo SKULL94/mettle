@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/storage/app_preferences.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/size_class.dart';
 import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/widgets/mettle/buttons.dart';
 import '../../../../core/widgets/shell/app_scaffold.dart';
 import '../../../../core/widgets/shell/shell_host.dart';
+import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../pro/presentation/pages/pro_page.dart';
 import '../../../share/domain/entities/referral_claim_outcome.dart';
 import '../../../share/presentation/cubit/referral_claim_cubit.dart';
@@ -21,6 +21,9 @@ import '../../domain/entities/user_summary.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
 import '../cubit/interview_setup_cubit.dart';
+import '../cubit/quick_start_cubit.dart';
+import '../cubit/quick_start_state.dart';
+import '../widgets/dashboard_skeleton.dart';
 import '../widgets/first_visit_view.dart';
 import '../widgets/returning_view.dart';
 import '../widgets/start_interview_card.dart';
@@ -35,71 +38,87 @@ class DashboardPage extends StatelessWidget {
       providers: [
         BlocProvider.value(value: sl<DashboardCubit>()..load()),
         BlocProvider(create: (_) => InterviewSetupCubit()),
+        BlocProvider(create: (_) => QuickStartCubit(sl())),
         BlocProvider(create: (_) => ReferralClaimCubit(sl())..claim()),
       ],
-      child: const DashboardView(),
+      child: DashboardView(
+        greetingName: sl<AuthRepository>().currentUser?.greetingName,
+      ),
     );
   }
 }
 
-class DashboardView extends StatefulWidget {
-  const DashboardView({super.key});
+class DashboardView extends StatelessWidget {
+  const DashboardView({required this.greetingName, super.key});
 
-  @override
-  State<DashboardView> createState() => _DashboardViewState();
-}
-
-class _DashboardViewState extends State<DashboardView> {
-  late bool _howItWorksDismissed = sl<AppPreferences>().howItWorksDismissed();
-
-  Future<void> _setHowItWorks(bool dismissed) async {
-    setState(() => _howItWorksDismissed = dismissed);
-    await sl<AppPreferences>().setHowItWorksDismissed(dismissed);
-  }
+  final String? greetingName;
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ReferralClaimCubit, ReferralClaimOutcome?>(
-      listenWhen: (_, outcome) => outcome == ReferralClaimOutcome.claimed,
-      listener: (context, _) =>
-          showMettleSnackBar(context, AppStrings.invitedClaimed),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ReferralClaimCubit, ReferralClaimOutcome?>(
+          listenWhen: (_, outcome) => outcome == ReferralClaimOutcome.claimed,
+          listener: (context, _) =>
+              showMettleSnackBar(context, AppStrings.invitedClaimed),
+        ),
+        BlocListener<QuickStartCubit, QuickStartState>(listener: _onQuickStart),
+      ],
       child: BlocBuilder<DashboardCubit, DashboardState>(
         builder: (context, state) => switch (state) {
           DashboardLoading() => const _Busy(),
           DashboardError(:final message) => _Failed(message: message),
           DashboardLoaded(:final summary) => _Loaded(
             summary: summary,
-            howItWorksDismissed: _howItWorksDismissed,
-            onHowItWorks: _setHowItWorks,
+            greetingName: greetingName,
           ),
         },
       ),
     );
   }
+
+  void _onQuickStart(BuildContext context, QuickStartState state) {
+    switch (state) {
+      case QuickStartReady(:final sessionId):
+        context.read<QuickStartCubit>().reset();
+        context.pushNamed(
+          AppRoutes.sessionName,
+          pathParameters: {AppRoutes.idParam: sessionId},
+        );
+      case QuickStartFailed(:final message):
+        showMettleSnackBar(context, message);
+      case QuickStartIdle() || QuickStartStarting():
+        break;
+    }
+  }
 }
 
 class _Loaded extends StatelessWidget {
-  const _Loaded({
-    required this.summary,
-    required this.howItWorksDismissed,
-    required this.onHowItWorks,
-  });
+  const _Loaded({required this.summary, required this.greetingName});
 
   final UserSummary summary;
-  final bool howItWorksDismissed;
-  final ValueChanged<bool> onHowItWorks;
+  final String? greetingName;
 
   @override
   Widget build(BuildContext context) {
+    final starting = context.select<QuickStartCubit, bool>(
+      (cubit) => cubit.state is QuickStartStarting,
+    );
+
     return BlocBuilder<InterviewSetupCubit, InterviewSetup>(
       builder: (context, setup) {
         final canContinue = setup.canContinue && !summary.isExhausted;
         final next = summary.next;
+        final firstVisit = summary.isFirstVisit;
         final followRecommendation =
-            !summary.isFirstVisit &&
+            !firstVisit &&
             !summary.isExhausted &&
             setup.topicId == null &&
             next != null;
+        final showSticky =
+            context.sizeClass.hasStickyCta &&
+            !summary.isExhausted &&
+            !(firstVisit && setup.isQuickCheck);
 
         return AppScaffold(
           tab: ShellTab.dashboard,
@@ -108,7 +127,7 @@ class _Loaded extends StatelessWidget {
           onAccount: (action) => onAccountAction(context, action),
           onSeePlans: () => openPro(context),
           onUpgrade: () => openPro(context),
-          bottomBar: context.sizeClass.hasStickyCta && !summary.isExhausted
+          bottomBar: showSticky
               ? StickyCtaBar(
                   summaryLine: followRecommendation
                       ? '${next.topicName} · '
@@ -116,9 +135,15 @@ class _Loaded extends StatelessWidget {
                             '· ${AppStrings.briefAbout(next.minutes)}'
                       : summaryLine(context, summary, setup),
                   freeRemaining: summary.freeRemaining,
-                  label: followRecommendation
-                      ? AppStrings.recPractise(next.topicName)
-                      : null,
+                  label: switch (true) {
+                    _ when followRecommendation => AppStrings.recPractise(
+                      next.topicName,
+                    ),
+                    _ when firstVisit && canContinue =>
+                      AppStrings.startContinue,
+                    _ when firstVisit => AppStrings.startContinueDisabled,
+                    _ => null,
+                  },
                   onContinue: followRecommendation
                       ? () => _practise(context, next)
                       : canContinue
@@ -126,19 +151,23 @@ class _Loaded extends StatelessWidget {
                       : null,
                 )
               : null,
-          body: summary.isFirstVisit
+          body: firstVisit
               ? FirstVisitView(
                   summary: summary,
                   setup: setup,
-                  howItWorksDismissed: howItWorksDismissed,
-                  onDismissHowItWorks: () => onHowItWorks(true),
-                  onReopenHowItWorks: () => onHowItWorks(false),
+                  starting: starting,
+                  onStart: () =>
+                      context.read<QuickStartCubit>().start(setup.level),
+                  onTopic: () => context.read<InterviewSetupCubit>().setMode(
+                    InterviewMode.topic,
+                  ),
                   onContinue: canContinue
                       ? () => _toBrief(context, setup)
                       : null,
                 )
               : ReturningView(
                   summary: summary,
+                  greetingName: greetingName,
                   setup: setup,
                   onPractise: (item) => _practise(context, item),
                   onContinue: canContinue
@@ -190,11 +219,12 @@ class _Busy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Scaffold(
-      backgroundColor: colors.bgPage,
-      body: Center(child: CircularProgressIndicator(color: colors.accent)),
+    return AppScaffold(
+      tab: ShellTab.dashboard,
+      state: shellStateFor(const UserSummary.empty()),
+      onSelect: (destination) => context.go(destination.path),
+      onAccount: (action) => onAccountAction(context, action),
+      body: const DashboardSkeleton(),
     );
   }
 }

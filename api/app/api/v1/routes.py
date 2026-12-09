@@ -55,6 +55,7 @@ async def meta() -> MetaResponse:
 @router.get("/me/summary", response_model=SummaryResponse)
 async def me_summary(principal: CurrentPrincipal) -> SummaryResponse:
     await referrals.settle_quietly(principal.id)
+    await quota.grant_welcome_quietly(principal.id)
     built = await summary.build(principal.id)
     return SummaryResponse.model_validate(
         {**built, "first_name": principal.first_name}

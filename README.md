@@ -19,22 +19,23 @@ from the same codebase and still compile, but are paused until the web experienc
 
 ## 🚧 Status
 
-**In active development — M1 complete, M2 (Phase 2) started.** The sections below mark what is
-implemented versus planned, so nothing here overstates what you'll find if you clone it.
+**In active development — M1 complete; M2 (Phase 2) has answer keys ✅ and share & referrals ✅,
+with the debug round next.** The sections below mark what is implemented versus planned, so nothing
+here overstates what you'll find if you clone it.
 
 | Milestone | Scope | Status |
 |---|---|---|
 | **M1** | Splash · Home · Interview · Scorecard · Progress (basic) · Settings (basic). Text only, difficulty-tiered topics, end to end · Auth (Google + email) · Supabase-backed session history · Supabase Postgres store · redesigned dashboard + web shell · verbatim question bank | ✅ Complete |
-| **M2** | Phase 2, in this order: **A** answer keys ✅ · **B** shareable scorecard & referral credits ✅ · **C** debug round | 🚧 Started |
+| **M2** | Phase 2, in this order: **A** answer keys ✅ · **B** shareable scorecard & referral credits ✅ · **C** debug round | 🚧 In progress — A ✅ · B ✅ · C not started |
 | **M3** | Multi-stack catalogues · onboarding (stack · experience · focus) · JD-targeted questions · progress filters · checkpointer resume · human-in-the-loop · voice answers + waveform · Pro plan · **deployed web build ✅** | 🚧 Started |
 
 ### M2 — Phase 2
 
 | Order | Feature | What ships | Depends on |
 |---|---|---|---|
-| **A** | **Answer keys & strong answers** | Reviewed key points and a model answer per bank question. Correctness is computed from key-point coverage instead of judged; the scorecard shows each point as covered / partial / missed, with evidence, plus a collapsible strong answer. Old sessions keep their scores (`scoring_version`) | — |
+| **A** ✅ | **Answer keys & strong answers** | Reviewed key points and a model answer per bank question. Correctness is computed from key-point coverage instead of judged; the scorecard shows each point as covered / partial / missed, with evidence, plus a collapsible strong answer. Old sessions keep the scores they were saved with | — |
 | **B** ✅ | **Shareable scorecard & referral credits** | A public share link with a rich preview card (topic, level, scores out of 5, never answers), plus an always-available invite link in Settings. When a new user joins through either and finishes a first interview, the sharer earns one free interview, at most 3 a month. The new user keeps the normal free allowance | — (after A for priority) |
-| **C** | **Debug round** | A new mode: read a hand-verified Flutter snippet with one bug, tap the buggy line(s), explain what's wrong, why, and the fix. Line-finding is scored exactly, without AI; diagnosis and fix use A's grader. 3 snippets per round, no follow-ups | A |
+| **C** ⏳ | **Debug round** | A new mode: read a hand-verified Flutter snippet with one bug, tap the buggy line(s), explain what's wrong, why, and the fix. Line-finding is scored exactly, without AI; diagnosis and fix use A's grader. 3 snippets per round, no follow-ups | A |
 
 Out of scope for M2: voice answers · Pro plan payments · other stacks · retry button · daily
 question · timer mode · percentile comparisons · notifications.
@@ -95,10 +96,10 @@ account, so an interview without one has nothing to attach to.
 | **Dashboard** | Three states from `GET /v1/me/summary`: first visit, returning (recommended topic, readiness ring, recent interviews), and free-limit-reached. Free credits include referral bonuses, e.g. *3 of 4 free interviews left (includes 1 bonus)* |
 | **Brief** | Pre-interview confirmation — topic, level, question count, duration |
 | **Interview** | The core loop: streaming questions, `Q 3 of 5` progress, and a **`↳ FOLLOW-UP`** badge when the agent probes deeper instead of advancing |
-| **Scorecard** | Rubric scores (correctness · depth · clarity · structure), overall ring, what was missing. **Share** opens a sheet with a preview card and LinkedIn · X · copy link · system share, and can turn the link off |
+| **Scorecard** | Rubric scores (correctness · depth · clarity · structure), overall ring, a covered / partial / missed checklist per answer with a collapsible strong answer, and a *was this helpful?* rating. **Share** opens a sheet with a preview card and LinkedIn · X · copy link · system share, and can turn the link off |
 | **History** | Finished interviews grouped by month; any row opens its scorecard |
 | **Progress** | Score trend across the last 10 sessions, topic mastery rows |
-| **Settings** | Invite a friend (earn a free interview), clear stored data, app version. Reached from the account menu |
+| **Settings** | Invite a friend (earn a free interview), privacy policy, clear stored data, delete account, send feedback (bug · idea · other), app version. Reached from the account menu |
 
 Every screen implements all four states — loading, empty, error, loaded — not just the happy path.
 Skeletons, never centered spinners.
@@ -178,6 +179,9 @@ GET    /v1/sessions/{id}/scorecard      final scorecard
 DELETE /v1/sessions/{id}                delete a session
 GET    /v1/me/summary                   dashboard payload — plan · free credits · readiness ·
                                         topic statuses · recent interviews · recommended next
+DELETE /v1/me                           delete the account and all of its data
+POST   /v1/feedback                     app feedback — bug · idea · other (20 a day)
+POST   /v1/sessions/{id}/feedback       rate a scorecard — helpful or not, optional comment
 POST   /v1/sessions/{id}/share          share link for a finished session (idempotent)
 POST   /v1/me/invite                    the caller's invite link (no score attached)
 DELETE /v1/shares/{share_id}            turn a share or invite link off
@@ -215,6 +219,9 @@ share → /s/{id} → app/?ref={id} → ref saved in prefs → sign in → POST 
 **Free credits are spent on first submission, not on session create** — answering or skipping the
 first question books the credit, so abandoning a brief costs you no interviews. The monthly spend
 estimate is reserved up front at create, though, so an abandoned brief still counts against the cap.
+Create also writes the `sessions` row with `answered_count = 0`, so interviews that were started but
+never answered can be counted. The dashboard lists only sessions with an answer, and Progress only
+finished ones.
 
 Answer submission and streaming are **separate calls** on purpose: a POST returning
 `text/event-stream` is more elegant, but `EventSource` on the web is GET-only, and web is a primary

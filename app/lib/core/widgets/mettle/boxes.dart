@@ -59,44 +59,6 @@ class InfoBox extends StatelessWidget {
   }
 }
 
-class TipBox extends StatelessWidget {
-  const TipBox({required this.lead, required this.body, super.key});
-
-  final String lead;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final styles = context.text;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: MettleSpace.s4,
-        vertical: MettleSpace.s3,
-      ),
-      decoration: BoxDecoration(
-        color: colors.surfaceRaised,
-        borderRadius: BorderRadius.circular(MettleSpace.rMd),
-      ),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: lead,
-              style: styles.bodySmall.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.textPrimary,
-              ),
-            ),
-            TextSpan(text: ' $body', style: styles.bodySmall),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class StepNumber extends StatelessWidget {
   const StepNumber({required this.value, super.key});
 

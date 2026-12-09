@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     referral_reward_referrer: int = 1
     referral_monthly_cap: int = 3
     referral_new_account_days: int = 7
+    welcome_grant_amount: int = 1
+    welcome_grant_since: str = "2026-12-09"
 
     cors_origins: str = "http://localhost:8080"
     log_level: str = "INFO"

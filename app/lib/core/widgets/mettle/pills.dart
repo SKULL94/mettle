@@ -134,28 +134,6 @@ class StatusLabel extends StatelessWidget {
   }
 }
 
-class RecommendedBadge extends StatelessWidget {
-  const RecommendedBadge({required this.label, super.key});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Container(
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: MettleSpace.s2),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: colors.accent,
-        borderRadius: BorderRadius.circular(MettleSpace.rFull),
-      ),
-      child: Text(label.toUpperCase(), style: context.text.badge),
-    );
-  }
-}
-
 class ProBadge extends StatelessWidget {
   const ProBadge({required this.label, this.iconOnly = false, super.key});
 

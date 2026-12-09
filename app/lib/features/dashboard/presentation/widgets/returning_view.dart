@@ -15,6 +15,7 @@ import 'setup_own_card.dart';
 class ReturningView extends StatefulWidget {
   const ReturningView({
     required this.summary,
+    required this.greetingName,
     required this.setup,
     required this.onPractise,
     required this.onContinue,
@@ -27,6 +28,7 @@ class ReturningView extends StatefulWidget {
   });
 
   final UserSummary summary;
+  final String? greetingName;
   final InterviewSetup setup;
   final ValueChanged<Recommendation> onPractise;
   final VoidCallback? onContinue;
@@ -79,7 +81,11 @@ class _ReturningViewState extends State<ReturningView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Header(summary: summary, exhausted: exhausted),
+                  _Header(
+                    summary: summary,
+                    greetingName: widget.greetingName ?? '',
+                    exhausted: exhausted,
+                  ),
                   SizedBox(height: gap),
                   if (twoColumn)
                     ..._twoColumn(exhausted, gap)
@@ -178,9 +184,14 @@ class _ReturningViewState extends State<ReturningView> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.summary, required this.exhausted});
+  const _Header({
+    required this.summary,
+    required this.greetingName,
+    required this.exhausted,
+  });
 
   final UserSummary summary;
+  final String greetingName;
   final bool exhausted;
 
   @override
@@ -196,8 +207,8 @@ class _Header extends StatelessWidget {
       children: [
         Text(
           exhausted
-              ? AppStrings.limitHeadline(summary.firstName, summary.freeTotal)
-              : AppStrings.dashWelcomeBack(summary.firstName),
+              ? AppStrings.limitHeadline(greetingName, summary.freeTotal)
+              : AppStrings.dashWelcomeBack(greetingName),
           style: styles.display,
         ),
         const SizedBox(height: MettleSpace.s2),

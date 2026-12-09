@@ -6,7 +6,7 @@ import '../../theme/mettle_text.dart';
 import '../../theme/size_class.dart';
 import 'focus_ring.dart';
 
-enum ButtonSize { large, medium }
+enum ButtonSize { hero, large, medium }
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -33,8 +33,19 @@ class PrimaryButton extends StatelessWidget {
     final colors = context.colors;
     final styles = context.text;
     final enabled = onPressed != null && !busy;
-    final height = size == ButtonSize.large ? 48.0 : 44.0;
-    final padding = size == ButtonSize.large ? MettleSpace.s6 : MettleSpace.s4;
+    final height = switch (size) {
+      ButtonSize.hero => 56.0,
+      ButtonSize.large => 48.0,
+      ButtonSize.medium => 44.0,
+    };
+    final padding = switch (size) {
+      ButtonSize.hero => MettleSpace.s7,
+      ButtonSize.large => MettleSpace.s6,
+      ButtonSize.medium => MettleSpace.s4,
+    };
+    final labelStyle = size == ButtonSize.hero
+        ? styles.buttonLarge.copyWith(fontSize: 17, fontWeight: FontWeight.w700)
+        : styles.buttonLarge;
 
     return FocusRing(
       radius: MettleSpace.rMd,
@@ -88,8 +99,8 @@ class PrimaryButton extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: enabled
-                            ? styles.buttonLarge
-                            : styles.buttonLarge.copyWith(
+                            ? labelStyle
+                            : labelStyle.copyWith(
                                 color: colors.textTertiary,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -129,8 +140,12 @@ class SecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final enabled = onPressed != null;
-    final height = size == ButtonSize.large ? 48.0 : 44.0;
-    final padding = size == ButtonSize.large ? MettleSpace.s5 : MettleSpace.s4;
+    final height = switch (size) {
+      ButtonSize.hero => 56.0,
+      ButtonSize.large => 48.0,
+      ButtonSize.medium => 44.0,
+    };
+    final padding = size == ButtonSize.medium ? MettleSpace.s4 : MettleSpace.s5;
 
     return FocusRing(
       radius: MettleSpace.rMd,
