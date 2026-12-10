@@ -1,3 +1,5 @@
+import 'session_round.dart';
+
 class SessionSummary {
   const SessionSummary({
     required this.id,
@@ -6,6 +8,7 @@ class SessionSummary {
     required this.completedAt,
     required this.questionCount,
     this.skippedCount = 0,
+    this.round = SessionRound.interview,
   });
 
   final String id;
@@ -15,6 +18,9 @@ class SessionSummary {
   final DateTime completedAt;
   final int questionCount;
   final int skippedCount;
+  final SessionRound round;
+
+  bool get isCoding => round == SessionRound.coding;
 
   int get answeredCount => questionCount - skippedCount;
 }

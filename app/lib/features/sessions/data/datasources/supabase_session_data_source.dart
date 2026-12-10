@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../../../core/error/exceptions.dart';
+import '../../../interview/data/models/question_codec.dart';
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
 import '../../../interview/domain/entities/key_point_result.dart';
@@ -19,11 +20,9 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
 
   static const _sessions = 'sessions';
 
-  static const _columns =
-      'id, topic, completed_at, '
-      'turns(position, question_id, question, total, kind, reason, answer, '
-      'correctness, depth, clarity, structure, missing, key_points, '
-      'strong_answer)';
+  // Naming a column the database doesn't have yet fails the whole query, so
+  // History would break whenever the app is deployed before the server.
+  static const _columns = '*, turns(*)';
 
   @override
   Stream<void> get changes => _changes.stream;
@@ -94,9 +93,11 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
 
       return SessionRecordModel(
         id: row['id'] as String,
-        topic: row['topic'] as String,
+        topic: row['topic'] as String? ?? '',
         completedAt: DateTime.parse(row['completed_at'] as String),
         turns: [for (final turn in turns) _toTurn(turn)],
+        round: SessionRecordModel.roundFrom(row['round']),
+        savedOverall: row['overall'] as int?,
       );
     } on Object catch (error) {
       throw CacheException('malformed session row: $error');
@@ -105,7 +106,6 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
 
   static InterviewTurn _toTurn(Map<String, dynamic> row) {
     final correctness = row['correctness'] as int?;
-    final reason = row['reason'] as String?;
 
     return InterviewTurn(
       question: Question(
@@ -113,8 +113,8 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
         text: row['question'] as String,
         index: row['position'] as int,
         total: row['total'] as int,
-        kind: QuestionKind.values.byName(row['kind'] as String),
-        reason: reason == null ? null : FollowUpReason.values.byName(reason),
+        kind: QuestionCodec.kind(row['kind']),
+        reason: QuestionCodec.reason(row['reason']),
       ),
       answer: row['answer'] as String?,
       score: correctness == null

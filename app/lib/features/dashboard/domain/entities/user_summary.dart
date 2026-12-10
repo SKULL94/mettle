@@ -101,6 +101,7 @@ class UserSummary {
     required this.freeTotal,
     required this.freeRemaining,
     required this.completedInterviews,
+    this.interviewCount = 0,
     this.bonusCredits = 0,
     required this.topics,
     required this.recent,
@@ -121,6 +122,7 @@ class UserSummary {
       freeRemaining = 3,
       bonusCredits = 0,
       completedInterviews = 0,
+      interviewCount = 0,
       topics = const [],
       recent = const [],
       readiness = null,
@@ -137,7 +139,12 @@ class UserSummary {
   final int freeTotal;
   final int freeRemaining;
   final int bonusCredits;
+
+  /// Every session, coding rounds included.
   final int completedInterviews;
+
+  /// Interviews only, which is what readiness is based on.
+  final int interviewCount;
   final List<TopicProgress> topics;
   final List<InterviewSummary> recent;
   final int? readiness;

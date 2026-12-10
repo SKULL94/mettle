@@ -360,6 +360,8 @@ abstract final class AppStrings {
       'Run your first interview and Mettle will score each answer against a '
       'rubric, then track how you improve.';
 
+  static const codingRound = 'Coding round';
+
   static const emptyValue = '—';
   static const outOfHundred = '/ 100';
   static const noScoreYet = 'No score yet';

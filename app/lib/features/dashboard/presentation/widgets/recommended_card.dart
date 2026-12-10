@@ -149,7 +149,7 @@ class ReadinessScoreCard extends StatelessWidget {
                     ),
                     const SizedBox(height: MettleSpace.s2),
                     Text(
-                      AppStrings.basedOn(summary.completedInterviews),
+                      AppStrings.basedOn(summary.interviewCount),
                       style: styles.bodySmall,
                     ),
                   ],

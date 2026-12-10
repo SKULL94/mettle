@@ -1,7 +1,9 @@
+import '../../../interview/data/models/question_codec.dart';
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
 import '../../../interview/domain/entities/key_point_result.dart';
 import '../../../interview/domain/entities/turn_score.dart';
+import '../../domain/entities/session_round.dart';
 import '../../domain/entities/session_summary.dart';
 
 class SessionRecordModel {
@@ -10,6 +12,8 @@ class SessionRecordModel {
     required this.topic,
     required this.completedAt,
     required this.turns,
+    this.round = SessionRound.interview,
+    this.savedOverall,
   });
 
   factory SessionRecordModel.fromJson(Map<String, dynamic> json) {
@@ -21,6 +25,8 @@ class SessionRecordModel {
         for (final turn in json['turns'] as List<dynamic>)
           _turnFromJson(turn as Map<String, dynamic>),
       ],
+      round: roundFrom(json['round']),
+      savedOverall: json['overall'] as int?,
     );
   }
 
@@ -28,6 +34,15 @@ class SessionRecordModel {
   final String topic;
   final DateTime completedAt;
   final List<InterviewTurn> turns;
+  final SessionRound round;
+
+  /// The server's score, needed because coding turns carry no interview scores.
+  final int? savedOverall;
+
+  int get overallScore => switch (round) {
+    SessionRound.interview => dimensions.overall,
+    SessionRound.coding => savedOverall ?? 0,
+  };
 
   int get questionCount =>
       turns.where((turn) => !turn.question.isFollowUp).length;
@@ -55,16 +70,22 @@ class SessionRecordModel {
     'topic': topic,
     'completed_at': completedAt.toIso8601String(),
     'turns': [for (final turn in turns) _turnToJson(turn)],
+    'round': round.name,
+    'overall': savedOverall,
   };
 
   SessionSummary toSummary() => SessionSummary(
     id: id,
     topic: topic,
-    overallScore: dimensions.overall,
+    overallScore: overallScore,
     skippedCount: skippedCount,
     completedAt: completedAt,
     questionCount: questionCount,
+    round: round,
   );
+
+  static SessionRound roundFrom(Object? value) =>
+      value == 'coding' ? SessionRound.coding : SessionRound.interview;
 
   static int _mean(Iterable<int> values) {
     final list = values.toList();
@@ -81,10 +102,8 @@ class SessionRecordModel {
         text: json['question'] as String,
         index: json['index'] as int,
         total: json['total'] as int,
-        kind: QuestionKind.values.byName(json['kind'] as String),
-        reason: json['reason'] == null
-            ? null
-            : FollowUpReason.values.byName(json['reason'] as String),
+        kind: QuestionCodec.kind(json['kind']),
+        reason: QuestionCodec.reason(json['reason']),
       ),
       answer: json['answer'] as String?,
       score: score == null

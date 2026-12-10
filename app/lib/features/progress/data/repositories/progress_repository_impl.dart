@@ -40,6 +40,7 @@ final class ProgressRepositoryImpl implements ProgressRepository {
   }
 
   static List<int> _trend(List<SessionSummary> sessions) => sessions
+      .where((session) => !session.isCoding)
       .map((session) => session.overallScore)
       .toList()
       .reversed

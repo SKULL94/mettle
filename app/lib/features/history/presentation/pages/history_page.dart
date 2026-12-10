@@ -224,7 +224,9 @@ class _Group extends StatelessWidget {
           for (final (index, session) in sessions.indexed) ...[
             if (index > 0) const SizedBox(height: MettleSpace.s3),
             InterviewRow(
-              title: _topicName(session.topic),
+              title: session.isCoding
+                  ? AppStrings.codingRound
+                  : _topicName(session.topic),
               questions: session.questionCount,
               date: session.completedAt,
               score: session.overallScore,

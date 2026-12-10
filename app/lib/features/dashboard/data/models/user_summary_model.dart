@@ -9,6 +9,10 @@ abstract final class UserSummaryModel {
       freeRemaining: json['free_remaining'] as int? ?? 0,
       bonusCredits: json['bonus_credits'] as int? ?? 0,
       completedInterviews: json['completed_interviews'] as int? ?? 0,
+      interviewCount:
+          json['interview_count'] as int? ??
+          json['completed_interviews'] as int? ??
+          0,
       readiness: json['readiness'] as int?,
       readinessBand: _band(json['readiness_band'] as String?),
       topics: [

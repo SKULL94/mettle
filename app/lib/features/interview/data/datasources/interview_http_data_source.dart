@@ -9,6 +9,7 @@ import '../../domain/entities/session_config.dart';
 import '../../domain/entities/turn_event.dart';
 import '../../domain/entities/key_point_result.dart';
 import '../../domain/entities/turn_score.dart';
+import '../models/question_codec.dart';
 import 'interview_remote_data_source.dart';
 
 final class InterviewHttpDataSource implements InterviewRemoteDataSource {
@@ -119,8 +120,8 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
         return TurnStarted(
           index: _int(data['index'], 1),
           total: _int(data['total'], session.config.questionCount),
-          kind: _kind(data['kind']),
-          reason: _reason(data['reason']),
+          kind: QuestionCodec.kind(data['kind']),
+          reason: QuestionCodec.reason(data['reason']),
         );
 
       case 'question.delta':
@@ -132,8 +133,8 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
           text: data['text'] as String? ?? '',
           index: _int(data['index'], 1),
           total: _int(data['total'], session.config.questionCount),
-          kind: _kind(data['kind']),
-          reason: _reason(data['reason']),
+          kind: QuestionCodec.kind(data['kind']),
+          reason: QuestionCodec.reason(data['reason']),
         );
         session.pending = question;
         return QuestionDone(question);
@@ -183,17 +184,6 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
   static List<String> _strings(Object? value) => value is List
       ? value.whereType<String>().toList(growable: false)
       : const <String>[];
-
-  static QuestionKind _kind(Object? value) =>
-      value == 'follow_up' ? QuestionKind.followUp : QuestionKind.initial;
-
-  static FollowUpReason? _reason(Object? value) => switch (value) {
-    'depth' => FollowUpReason.depth,
-    'correctness' => FollowUpReason.correctness,
-    'clarity' => FollowUpReason.clarity,
-    'structure' => FollowUpReason.structure,
-    _ => null,
-  };
 }
 
 final class _HttpSession {
