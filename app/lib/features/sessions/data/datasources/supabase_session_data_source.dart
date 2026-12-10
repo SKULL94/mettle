@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../../../core/error/exceptions.dart';
+import '../../../coding/data/models/coding_review_model.dart';
 import '../../../interview/data/models/question_codec.dart';
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
 import '../../../interview/domain/entities/key_point_result.dart';
 import '../../../interview/domain/entities/turn_score.dart';
+import '../../domain/entities/session_round.dart';
 import '../models/session_record_model.dart';
 import 'session_local_data_source.dart';
 
@@ -81,22 +83,26 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
     }
   }
 
+  // A question and its follow-ups share a position, so ordinal decides.
+  static int _order(Map<String, dynamic> turn) =>
+      turn['ordinal'] as int? ?? turn['position'] as int;
+
   static SessionRecordModel _toModel(Map<String, dynamic> row) {
     try {
+      final round = SessionRecordModel.roundFrom(row['round']);
       final turns =
           (row['turns'] as List<dynamic>? ?? const <dynamic>[])
               .cast<Map<String, dynamic>>()
               .toList()
-            ..sort(
-              (a, b) => (a['position'] as int).compareTo(b['position'] as int),
-            );
+            ..sort((a, b) => _order(a).compareTo(_order(b)));
 
       return SessionRecordModel(
         id: row['id'] as String,
         topic: row['topic'] as String? ?? '',
         completedAt: DateTime.parse(row['completed_at'] as String),
-        turns: [for (final turn in turns) _toTurn(turn)],
-        round: SessionRecordModel.roundFrom(row['round']),
+        turns: [for (final turn in turns) _toTurn(turn, round)],
+        round: round,
+        codingScores: CodingReviewModel.scores(row['scores']),
         savedOverall: row['overall'] as int?,
       );
     } on Object catch (error) {
@@ -104,7 +110,7 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
     }
   }
 
-  static InterviewTurn _toTurn(Map<String, dynamic> row) {
+  static InterviewTurn _toTurn(Map<String, dynamic> row, SessionRound round) {
     final correctness = row['correctness'] as int?;
 
     return InterviewTurn(
@@ -117,6 +123,9 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
         reason: QuestionCodec.reason(row['reason']),
       ),
       answer: row['answer'] as String?,
+      review: round == SessionRound.coding
+          ? CodingReviewModel.fromRow(row)
+          : null,
       score: correctness == null
           ? null
           : TurnScore(

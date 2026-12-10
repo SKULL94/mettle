@@ -15,6 +15,13 @@ abstract final class UserSummaryModel {
           0,
       readiness: json['readiness'] as int?,
       readinessBand: _band(json['readiness_band'] as String?),
+      theoryScore: json['theory_score'] as int?,
+      codingScore: json['coding_score'] as int?,
+      codingLevels: [
+        for (final id in json['coding_levels'] as List<dynamic>? ?? const [])
+          for (final level in Level.values)
+            if (level.id == id) level,
+      ],
       topics: [
         for (final item in json['topics'] as List<dynamic>? ?? const [])
           _topic(item as Map<String, dynamic>),

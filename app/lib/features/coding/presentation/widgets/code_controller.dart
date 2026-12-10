@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../domain/code/code_token.dart';
 import '../../domain/code/dart_tokenizer.dart';
+import 'code_colors.dart';
 
 class CodeController extends TextEditingController {
   CodeController({String code = ''})
@@ -68,24 +69,9 @@ class CodeController extends TextEditingController {
         for (final token in _tokens)
           TextSpan(
             text: code.substring(token.start, token.end),
-            style: _styleFor(token.kind, colors),
+            style: codeTokenStyle(token.kind, colors),
           ),
       ],
     );
   }
-
-  static TextStyle? _styleFor(CodeTokenKind kind, MettleColors colors) =>
-      switch (kind) {
-        CodeTokenKind.keyword => TextStyle(color: colors.accentText),
-        CodeTokenKind.type => TextStyle(color: colors.codeType),
-        CodeTokenKind.string => TextStyle(color: colors.success),
-        CodeTokenKind.method ||
-        CodeTokenKind.number ||
-        CodeTokenKind.annotation => TextStyle(color: colors.warning),
-        CodeTokenKind.comment => TextStyle(
-          color: colors.textTertiary,
-          fontStyle: FontStyle.italic,
-        ),
-        CodeTokenKind.plain => null,
-      };
 }

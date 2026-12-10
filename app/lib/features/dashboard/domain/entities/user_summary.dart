@@ -107,6 +107,9 @@ class UserSummary {
     required this.recent,
     this.readiness,
     this.readinessBand,
+    this.theoryScore,
+    this.codingScore,
+    this.codingLevels = const [],
     this.next,
     this.progress,
     this.proPrice,
@@ -127,6 +130,9 @@ class UserSummary {
       recent = const [],
       readiness = null,
       readinessBand = null,
+      theoryScore = null,
+      codingScore = null,
+      codingLevels = const [],
       next = null,
       progress = null,
       proPrice = null,
@@ -143,18 +149,27 @@ class UserSummary {
   /// Every session, coding rounds included.
   final int completedInterviews;
 
-  /// Interviews only, which is what readiness is based on.
   final int interviewCount;
   final List<TopicProgress> topics;
   final List<InterviewSummary> recent;
   final int? readiness;
   final ReadinessBand? readinessBand;
+  final int? theoryScore;
+  final int? codingScore;
+
+  /// Levels that have enough coding questions for a round.
+  final List<Level> codingLevels;
   final Recommendation? next;
   final ProgressSummary? progress;
   final String? proPrice;
   final DateTime? nextFreeInterviewAt;
   final bool referralAvailable;
   final bool firstInterviewFree;
+
+  int get codingCount => completedInterviews - interviewCount;
+
+  /// Coding rounds stay hidden until the server has questions for them.
+  bool get offersCoding => codingLevels.isNotEmpty;
 
   bool get isFirstVisit => completedInterviews == 0;
   bool get isExhausted => freeRemaining == 0;

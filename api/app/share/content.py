@@ -2,11 +2,16 @@ import html
 import json
 from dataclasses import dataclass
 
+from ..graph.state import Round
+
 DIMENSION_LABELS = (
     ("correctness", "Correctness"),
     ("depth", "Depth"),
     ("clarity", "Clarity"),
     ("structure", "Structure"),
+    ("edge_cases", "Edge cases"),
+    ("readability", "Readability"),
+    ("flutter_idioms", "Flutter idioms"),
 )
 
 GENERIC_TITLE = "Mettle · Flutter mock interviews"
@@ -26,6 +31,17 @@ class ScoreCard:
     overall: int
     dimensions: tuple[tuple[str, int], ...]
     questions: int
+    round: Round = "interview"
+
+    @property
+    def kind(self) -> str:
+        return "coding round" if self.round == "coding" else "mock interview"
+
+    @property
+    def scores(self) -> list[tuple[str, int]]:
+        """Each score with the name to show for it."""
+        labels = dict(DIMENSION_LABELS)
+        return [(labels[name], value) for name, value in self.dimensions]
 
 
 def out_of_five(overall: int) -> str:
@@ -37,8 +53,7 @@ def questions_label(count: int) -> str:
 
 
 def dimensions_line(card: ScoreCard) -> str:
-    values = dict(card.dimensions)
-    return " · ".join(f"{label} {values.get(key, 0)}/5" for key, label in DIMENSION_LABELS)
+    return " · ".join(f"{label} {value}/5" for label, value in card.scores)
 
 
 def title(card: ScoreCard) -> str:
@@ -47,7 +62,7 @@ def title(card: ScoreCard) -> str:
 
 def description(card: ScoreCard) -> str:
     return (
-        f"{card.level} mock interview, {questions_label(card.questions)}. "
+        f"{card.level} {card.kind}, {questions_label(card.questions)}. "
         "Practise real Flutter interview questions on Mettle."
     )
 
@@ -60,7 +75,7 @@ def share_text(card: ScoreCard | None) -> str:
         )
     return (
         f"Just scored {out_of_five(card.overall)}/5 on {card.topic} ({card.level}) "
-        "in a mock interview on Mettle. Practising with real Flutter interview questions 👉"
+        f"in a {card.kind} on Mettle. Practising with real Flutter interview questions 👉"
     )
 
 

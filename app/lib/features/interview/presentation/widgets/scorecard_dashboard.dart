@@ -5,6 +5,7 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/page_frame.dart';
+import '../../../coding/presentation/widgets/coding_report.dart';
 import '../../domain/entities/scorecard.dart';
 import 'overall_score_card.dart';
 import 'question_audit.dart';
@@ -27,7 +28,7 @@ class ScorecardDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final topic = topicLabel(scorecard.topic);
+    final topic = scorecardTitle(scorecard);
 
     return PageFrame(
       children: [
@@ -64,7 +65,7 @@ class ScorecardDashboard extends StatelessWidget {
                 minimumSize: const Size(0, AppDimens.controlHeight),
               ),
               icon: const Icon(Icons.replay_rounded, size: AppDimens.iconMd),
-              label: Text(AppStrings.practiceTopic(topic)),
+              label: Text(practiceLabel(scorecard)),
             ),
           ],
         ),
@@ -74,7 +75,7 @@ class ScorecardDashboard extends StatelessWidget {
               flex: 4,
               child: OverallScoreCard(
                 overall: scorecard.overall,
-                dimensions: scorecard.dimensions,
+                dimensions: scorecardDimensions(scorecard),
               ),
             ),
             (
@@ -89,7 +90,7 @@ class ScorecardDashboard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimens.lg),
                     RubricBars(
-                      score: scorecard.dimensions,
+                      dimensions: scorecardDimensions(scorecard),
                       showDescriptions: true,
                     ),
                   ],
@@ -121,7 +122,10 @@ class ScorecardDashboard extends StatelessWidget {
           ),
           const SizedBox(height: AppDimens.md),
         ],
-        QuestionAudit(turns: scorecard.turns),
+        if (scorecard.isCoding)
+          CodingReport(turns: scorecard.turns)
+        else
+          QuestionAudit(turns: scorecard.turns),
       ],
     );
   }

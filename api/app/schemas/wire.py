@@ -143,6 +143,8 @@ class SummaryResponse(BaseModel):
     bonus_credits: int = 0
     completed_interviews: int
     interview_count: int = 0
+    theory_score: int | None = None
+    coding_score: int | None = None
     readiness: int | None = None
     readiness_band: str | None = None
     topics: list[TopicProgressOut] = Field(default_factory=list)

@@ -33,7 +33,7 @@ abstract final class AppStrings {
       'Every answer scored on correctness, depth, clarity and structure, '
       'with notes on what to improve.';
 
-  static const briefLastFreeTitle = 'This is your last free interview';
+  static const briefLastFreeTitle = 'This is your last free session';
   static const briefLastFreeBody =
       'It only counts once you submit your first answer.';
 
@@ -45,14 +45,14 @@ abstract final class AppStrings {
   static String briefTitle(String subject, String level) => '$subject · $level';
 
   static String briefCreditTitle(int remaining) =>
-      'This uses 1 of your $remaining free interviews';
+      'This uses 1 of your $remaining free sessions';
 
   static String briefCreditBody(int remaining) =>
       'It only counts once you submit your first answer. If you leave '
       'before that, you keep all $remaining.';
 
   static const recOverline = 'RECOMMENDED NEXT';
-  static const recOverlineLast = 'YOUR LAST FREE INTERVIEW';
+  static const recOverlineLast = 'YOUR LAST FREE SESSION';
   static const recOverlineNone = 'NEXT INTERVIEW';
   static const recPickNext = 'Pick your next topic';
   static const recChooseElse = 'Choose something else';
@@ -79,15 +79,25 @@ abstract final class AppStrings {
   static String recPractise(String topic) => 'Practise $topic';
 
   static String recUses(int remaining) =>
-      'Uses 1 of your $remaining remaining free interviews';
+      'Uses 1 of your $remaining remaining free sessions';
 
   static const recLastFreeCaption =
-      'This is your last free interview. It counts once you submit your '
+      'This is your last free session. It counts once you submit your '
       'first answer.';
 
-  static String basedOn(int count) => count == 1
-      ? 'Based on 1 interview. It gets more accurate with each one.'
-      : 'Based on $count interviews. It gets more accurate with each one.';
+  static String basedOn(int interviews, int codingRounds) {
+    final parts = [
+      if (interviews > 0)
+        interviews == 1 ? '1 interview' : '$interviews interviews',
+      if (codingRounds > 0)
+        codingRounds == 1 ? '1 coding round' : '$codingRounds coding rounds',
+    ];
+    return 'Based on ${parts.isEmpty ? 'no sessions yet' : parts.join(' and ')}. '
+        'It gets more accurate with each one.';
+  }
+
+  static String readinessParts(int theory, int coding) =>
+      'Theory $theory · Coding $coding';
 
   static const limitSubtitle =
       "Here's how far you've come, and how to keep going.";
@@ -103,7 +113,7 @@ abstract final class AppStrings {
       'Mettle is free while it is being built. Pro is not on sale yet, so '
       'there is nothing to buy and nothing to cancel.';
   static const proComingWhat = 'What Pro will include';
-  static const proComingFreeTitle = 'Your free interviews keep working';
+  static const proComingFreeTitle = 'Your free sessions keep working';
   static const proComingFreeBody =
       'Scorecards, progress and history stay free to view, always.';
   static const proComingBack = 'Back to dashboard';
@@ -120,10 +130,10 @@ abstract final class AppStrings {
       'Your scorecards and progress stay free to view, always.';
 
   static String limitHeadline(String name, int total) => name.isEmpty
-      ? "Nice work. You've used all $total free interviews."
-      : "Nice work, $name. You've used all $total free interviews.";
+      ? "Nice work. You've used all $total free sessions."
+      : "Nice work, $name. You've used all $total free sessions.";
 
-  static String limitInterviews(int count) => 'Your $count interviews';
+  static String limitInterviews(int count) => 'Your $count sessions';
 
   static String limitDelta(int delta, String band) => switch (delta) {
     > 0 => '+$delta points · $band',
@@ -232,7 +242,7 @@ abstract final class AppStrings {
   static const startNoTopic = 'No topic picked yet';
 
   static String startUses(int remaining) =>
-      'Uses 1 of your $remaining free interviews';
+      'Uses 1 of your $remaining free sessions';
 
   static String startStickyContinue(int remaining) =>
       'Continue · uses 1 of $remaining free';
@@ -295,17 +305,17 @@ abstract final class AppStrings {
   static const planOverline = 'FREE PLAN';
   static const planSeePlans = 'See plans';
   static const planUpgrade = 'Upgrade to Pro';
-  static const planLastFree = 'Last free interview';
+  static const planLastFree = 'Last free session';
   static const planFirstRunNote =
-      'An interview only counts once you answer the first question.';
+      'A session only counts once you answer the first question.';
   static const planLastFreeNote =
       'Make it count. We suggest your weakest topic.';
 
   static String planRemaining(int remaining, int total) =>
-      '$remaining of $total free interviews left';
+      '$remaining of $total free sessions left';
 
   static String planCreditsSemantics(int remaining, int total) =>
-      '$remaining of $total free interviews left';
+      '$remaining of $total free sessions left';
 
   static String planChip(int remaining) => '$remaining free left';
 
@@ -361,6 +371,51 @@ abstract final class AppStrings {
       'rubric, then track how you improve.';
 
   static const codingRound = 'Coding round';
+  static const roundLabel = 'What do you want to practise?';
+  static const roundInterview = 'Interview';
+  static const roundInterviewBody =
+      '3 real questions. Answer in words, handle follow-ups.';
+  static const roundCoding = 'Coding & debug';
+  static const roundCodingBody =
+      'Write a snippet and fix a broken screen in a real code editor.';
+  static const newBadge = 'NEW';
+  static const startCodingRound = 'Start coding round';
+  static const codingHint = 'Best on a laptop. Works on a phone.';
+  static const codingLevelMissing =
+      'No coding rounds at this level yet. Try another level.';
+
+  static String codingMeta(String level) =>
+      '$level · 2 write-code + 1 find-the-bug';
+
+  static const practiseAgain = 'Practise again';
+  static const edgeCases = 'Edge cases';
+  static const readability = 'Readability';
+  static const flutterIdioms = 'Flutter idioms';
+  static const codeCorrectnessRubric = 'Does the code do what was asked?';
+  static const edgeCasesRubric =
+      'Does it still work when things go wrong or data is missing?';
+  static const readabilityRubric =
+      'Could a teammate follow it and change it easily?';
+  static const flutterIdiomsRubric =
+      'Is it written the way Flutter and Dart are meant to be used?';
+  static const scores = 'Scores';
+  static const strongAnswerCovers = 'What a strong answer covers';
+  static const fromFollowUp = '(from the follow-up)';
+  static const codeReview = 'Code review';
+  static const sideBySide = 'Side by side';
+  static const yourCode = 'Your code';
+  static const strongAnswerTab = 'Strong answer';
+  static const originalCode = 'Original';
+  static const commentGood = 'Good:';
+  static const commentMissed = 'Missed:';
+  static const commentSyntax = 'Syntax:';
+  static const yourExplanation = 'Your explanation';
+  static const noExplanation = 'None given, which lowered the score.';
+  static const followUpTitle = 'Follow-up';
+  static const outOfFive = '/ 5';
+
+  static String reportKicker(int position, String topic) =>
+      'Q$position · CODING ROUND · ${topic.toUpperCase()}';
 
   static const emptyValue = '—';
   static const outOfHundred = '/ 100';
@@ -561,6 +616,7 @@ abstract final class AppStrings {
       'Covered $covered of $total key points';
   static const keyPointCovered = 'Covered';
   static const keyPointPartial = 'Partly covered';
+  static const keyPointPartly = 'Partly';
   static const keyPointMissed = 'Missed';
   static const showStrongAnswer = 'Show strong answer';
   static const hideStrongAnswer = 'Hide strong answer';
@@ -793,14 +849,14 @@ abstract final class AppStrings {
       'Your answers stay private. Only the topic, level and scores are shown.';
   static const shareReward =
       'When a friend joins through your link and finishes an interview, '
-      'you get a free interview.';
+      'you get a free session.';
   static const inviteBody =
       'Share your link. When a friend joins and finishes their first '
       'interview, you get one free session.';
   static const inviteSection = 'Invite';
   static const inviteRow = 'Invite a friend and get one free session';
   static const inviteRowBody =
-      'You get a free interview when they finish their first one.';
+      'You get a free session when they finish their first one.';
   static const invitedBanner =
       'A friend invited you to Mettle. Sign in to start practising.';
   static const invitedClaimed =

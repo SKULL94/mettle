@@ -71,7 +71,7 @@ async def reserve(user_id: str, question_count: int, round: Round = "interview")
     estimate = estimate_cents(question_count, round)
 
     if await remaining(user_id) == 0:
-        raise QuotaExceeded("you have used all of your free interviews")
+        raise QuotaExceeded("you have used all of your free sessions")
 
     async with pool.connection() as handle, handle.transaction():
         spend = await handle.execute(
@@ -115,7 +115,7 @@ async def consume(user_id: str) -> None:
             (user_id, settings.free_sessions_per_user, user_id),
         )
         if await claimed.fetchone() is None:
-            raise QuotaExceeded("you have used all of your free interviews")
+            raise QuotaExceeded("you have used all of your free sessions")
 
 
 async def allowance(user_id: str) -> Allowance | None:

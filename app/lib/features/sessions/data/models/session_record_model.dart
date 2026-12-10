@@ -1,3 +1,4 @@
+import '../../../coding/domain/entities/coding_review.dart';
 import '../../../interview/data/models/question_codec.dart';
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
@@ -14,6 +15,7 @@ class SessionRecordModel {
     required this.turns,
     this.round = SessionRound.interview,
     this.savedOverall,
+    this.codingScores,
   });
 
   factory SessionRecordModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,7 @@ class SessionRecordModel {
 
   /// The server's score, needed because coding turns carry no interview scores.
   final int? savedOverall;
+  final CodingScores? codingScores;
 
   int get overallScore => switch (round) {
     SessionRound.interview => dimensions.overall,

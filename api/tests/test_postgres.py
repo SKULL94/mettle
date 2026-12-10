@@ -17,7 +17,8 @@ from app.graph import nodes
 from app.graph.state import initial_state
 from app.providers.base import DIMENSIONS
 from app.schemas.wire import SummaryResponse
-from app.store import pool, progress, results, summary
+from app.share import content, image
+from app.store import pool, progress, results, shares, summary
 from app.store.checkpointer import open_checkpointer
 
 SERVER_URL = os.environ.get("TEST_DATABASE_URL", "")
@@ -225,7 +226,7 @@ async def test_interview_scores_stay_in_their_own_columns(user_id: str) -> None:
         assert [row[name] for name in DIMENSIONS] == [4, 3, 4, 3]
 
 
-async def test_a_coding_round_does_not_change_the_interview_summary(user_id: str) -> None:
+async def test_a_coding_round_only_moves_the_coding_and_overall_scores(user_id: str) -> None:
     await _finish_interview("sesn_1", user_id)
     await _finish_interview("sesn_2", user_id)
     before = await summary.build(user_id)
@@ -234,7 +235,15 @@ async def test_a_coding_round_does_not_change_the_interview_summary(user_id: str
     after = await summary.build(user_id)
 
     changed = {key for key in after if after[key] != before[key]}
-    assert changed == {"completed_interviews", "recent"}
+    assert changed == {
+        "completed_interviews",
+        "recent",
+        "coding_score",
+        "readiness",
+        "readiness_band",
+    }
+    assert (after["theory_score"], after["coding_score"]) == (70, 10)
+    assert after["readiness"] == 40
     assert after["completed_interviews"] == 3
     assert after["interview_count"] == 2
     assert after["recent"][0]["title"] == "Coding round · Junior"
@@ -248,7 +257,8 @@ async def test_the_dashboard_works_with_only_coding_rounds(user_id: str) -> None
 
     SummaryResponse.model_validate(built)
     assert built["completed_interviews"] == 1
-    assert built["readiness"] is None
+    assert (built["theory_score"], built["coding_score"]) == (None, 10)
+    assert built["readiness"] == 10
     assert built["progress"] is None
     assert {topic["status"] for topic in built["topics"]} == {"notTried"}
 
@@ -267,3 +277,22 @@ async def test_coding_questions_already_asked_are_remembered(user_id: str) -> No
     assert await results.seen_coding_questions(str(uuid.uuid4())) == set()
     saved = await _query("select details from public.turns where session_id = 'sesn_code'")
     assert saved[0]["details"]["summary"] == "Good."
+
+
+async def test_a_shared_coding_round_shows_its_own_scores(user_id: str) -> None:
+    await _finish_coding_round("sesn_code", user_id)
+    await _finish_interview("sesn_1", user_id)
+
+    coding = (await shares.share_session(user_id, "sesn_code")).card
+    interview = (await shares.share_session(user_id, "sesn_1")).card
+
+    assert coding and interview
+    assert content.dimensions_line(coding) == (
+        "Correctness 5/5 · Edge cases 4/5 · Readability 4/5 · Flutter idioms 3/5"
+    )
+    assert "coding round" in content.description(coding)
+    assert content.dimensions_line(interview) == (
+        "Correctness 4/5 · Depth 3/5 · Clarity 4/5 · Structure 3/5"
+    )
+    assert "mock interview" in content.share_text(interview)
+    assert image.render_card(coding) != image.render_card(interview)

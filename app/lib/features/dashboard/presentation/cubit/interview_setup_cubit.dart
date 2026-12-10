@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/storage/app_preferences.dart';
+import '../../../sessions/domain/entities/session_round.dart';
 import '../../domain/entities/user_summary.dart';
 
 const questionCounts = <int>[3, 5, 10];
@@ -25,12 +26,14 @@ final class InterviewSetup {
     this.level = Level.mid,
     this.topicId,
     this.questionCount = freeQuestionCount,
+    this.round = SessionRound.interview,
   });
 
   final InterviewMode mode;
   final Level level;
   final String? topicId;
   final int questionCount;
+  final SessionRound round;
 
   bool get isQuickCheck => mode == InterviewMode.quickCheck;
 
@@ -47,21 +50,34 @@ final class InterviewSetup {
     Level? level,
     String? topicId,
     int? questionCount,
+    SessionRound? round,
   }) {
     return InterviewSetup(
       mode: mode ?? this.mode,
       level: level ?? this.level,
       topicId: topicId ?? this.topicId,
       questionCount: questionCount ?? this.questionCount,
+      round: round ?? this.round,
     );
   }
 }
 
 final class InterviewSetupCubit extends Cubit<InterviewSetup> {
-  InterviewSetupCubit() : super(InterviewSetup(level: _storedLevel()));
+  InterviewSetupCubit()
+    : super(InterviewSetup(level: _storedLevel(), round: _storedRound()));
 
   static Level _storedLevel() =>
       Level.fromId(sl<AppPreferences>().level() ?? Level.fallback.id);
+
+  static SessionRound _storedRound() =>
+      sl<AppPreferences>().round() == SessionRound.coding.name
+      ? SessionRound.coding
+      : SessionRound.interview;
+
+  void setRound(SessionRound round) {
+    emit(state.copyWith(round: round));
+    unawaited(sl<AppPreferences>().setRound(round.name));
+  }
 
   void setMode(InterviewMode mode) => emit(state.copyWith(mode: mode));
 

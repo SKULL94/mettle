@@ -115,6 +115,72 @@ void main() {
     expect(summary.questionCount, 1);
   });
 
+  test('follow-ups stay right after their question', () async {
+    final source = _sourceReturning([
+      {..._turn(position: 2), 'ordinal': 2},
+      {..._turn(position: 1, kind: 'follow_up'), 'ordinal': 1},
+      {..._turn(position: 1), 'ordinal': 0},
+    ]);
+
+    final session = (await source.recentSessions()).single;
+
+    expect(
+      [for (final turn in session.turns) turn.question.id],
+      ['q-1-initial', 'q-1-follow_up', 'q-2-initial'],
+    );
+  });
+
+  test('loads what the coding scorecard shows', () async {
+    final source = _sourceReturning(
+      [
+        {
+          ..._turn(position: 1),
+          'correctness': null,
+          'answer': 'void main() {}',
+          'scores': {
+            'correctness': 5,
+            'edge_cases': 3,
+            'readability': 4,
+            'flutter_idioms': 2,
+          },
+          'strong_answer': 'the answer',
+          'key_points': [
+            {'text': 'Loads', 'status': 'covered', 'from_follow_up': true},
+          ],
+          'details': {
+            'question': {
+              'title': 'Fix it',
+              'topic': 'State',
+              'type': 'find_bug',
+              'starter_code': 'broken',
+            },
+            'explanation': 'It leaked.',
+            'is_code': true,
+            'summary': 'Good fix.',
+            'comments': [
+              {'line': 2, 'kind': 'good', 'text': 'Nice.'},
+              {'line': 'x', 'text': 'ignored'},
+            ],
+          },
+        },
+        {..._turn(position: 1, kind: 'follow_up'), 'correctness': null},
+      ],
+      session: {'round': 'coding'},
+    );
+
+    final turns = (await source.recentSessions()).single.turns;
+    final review = turns.first.review!;
+
+    expect(review.scores!.average, 3.5);
+    expect(review.title, 'Fix it');
+    expect(review.isBug, isTrue);
+    expect(review.starterCode, 'broken');
+    expect(review.explanation, 'It leaked.');
+    expect(review.keyPoints.single.fromFollowUp, isTrue);
+    expect(review.comments.single.text, 'Nice.');
+    expect(turns.last.review!.scores, isNull);
+  });
+
   test('an interview score still comes from its turns', () async {
     final source = _sourceReturning(
       [_turn(position: 1)],
