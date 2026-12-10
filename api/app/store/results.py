@@ -91,8 +91,8 @@ async def save(
                 insert into public.turns
                   (session_id, ordinal, position, question_id, question, total,
                    kind, reason, answer, correctness, depth, clarity, structure,
-                   missing, topic, key_points, strong_answer, scores)
-                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                   missing, topic, key_points, strong_answer, scores, details)
+                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     scorecard["session_id"],
@@ -110,7 +110,25 @@ async def save(
                     Json(score["key_points"]) if score.get("key_points") else None,
                     score.get("strong_answer") or None,
                     _score_map(score, round),
+                    Json(turn["details"]) if turn.get("details") else None,
                 ),
             )
 
     log.info("persisted session=%s turns=%s", scorecard["session_id"], len(turns))
+
+
+async def seen_coding_questions(user_id: str) -> set[str]:
+    if not pool.enabled():
+        return set()
+
+    async with pool.connection() as handle:
+        found = await handle.execute(
+            """
+            select distinct t.details #>> '{question,id}' as id
+              from public.turns t
+              join public.sessions s on s.id = t.session_id
+             where s.user_id = %s and s.round = 'coding'
+            """,
+            (user_id,),
+        )
+        return {str(row["id"]) for row in await found.fetchall() if row["id"]}

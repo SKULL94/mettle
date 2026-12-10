@@ -47,13 +47,13 @@ async def test_session_hides_the_answer_key_until_answered(client: httpx.AsyncCl
 
     for secret in (*KEY_POINTS, STRONG_ANSWER):
         assert secret not in before.text
-    assert set(before.json()["pending"]) == {
+    shown = {key for key, value in before.json()["pending"].items() if value is not None}
+    assert shown == {
         "question_id",
         "text",
         "index",
         "total",
         "kind",
-        "reason",
         "topic",
     }
 

@@ -1,4 +1,4 @@
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 
 Round = Literal["interview", "coding"]
 
@@ -12,6 +12,7 @@ class Turn(TypedDict):
     reason: str | None
     score: dict[str, Any]
     topic: str
+    details: NotRequired[dict[str, Any]]
 
 
 class PendingQuestion(TypedDict):
@@ -24,6 +25,22 @@ class PendingQuestion(TypedDict):
     topic: str
     must_cover: list[str]
     strong_answer: str
+    coding: NotRequired[dict[str, Any]]
+
+
+def question_event(pending: PendingQuestion) -> dict[str, Any]:
+    """The question as it is sent to the app, without its answer key."""
+    event: dict[str, Any] = {
+        "question_id": pending["question_id"],
+        "text": pending["text"],
+        "index": pending["index"],
+        "total": pending["total"],
+        "kind": pending["kind"],
+        "reason": pending["reason"],
+    }
+    if "coding" in pending:
+        event["coding"] = pending["coding"]
+    return event
 
 
 class InterviewState(TypedDict, total=False):
@@ -32,6 +49,7 @@ class InterviewState(TypedDict, total=False):
     round: Round
     topic: str
     topic_plan: list[str]
+    coding_questions: list[dict[str, Any]]
     difficulty: str
     question_total: int
     questions_remaining: int
@@ -39,8 +57,11 @@ class InterviewState(TypedDict, total=False):
     follow_up_depth: int
     follow_up_reason: str | None
     follow_up_points: list[str]
+    follow_up_lines: list[int] | None
     probe: bool
     last_answer: str
+    last_explanation: str
+    last_is_code: bool
     history: list[Turn]
     pending: PendingQuestion | None
     scorecard: dict[str, Any] | None
@@ -54,6 +75,7 @@ def initial_state(
     question_total: int,
     topic_plan: list[str] | None = None,
     round: Round = "interview",
+    coding_questions: list[dict[str, Any]] | None = None,
 ) -> InterviewState:
     return InterviewState(
         session_id=session_id,
@@ -61,6 +83,7 @@ def initial_state(
         round=round,
         topic=topic,
         topic_plan=list(topic_plan or []),
+        coding_questions=list(coding_questions or []),
         difficulty=difficulty,
         question_total=question_total,
         questions_remaining=question_total,
@@ -68,8 +91,11 @@ def initial_state(
         follow_up_depth=0,
         follow_up_reason=None,
         follow_up_points=[],
+        follow_up_lines=None,
         probe=False,
         last_answer="",
+        last_explanation="",
+        last_is_code=False,
         history=[],
         pending=None,
         scorecard=None,

@@ -7,6 +7,8 @@ from app.auth.deps import LOCAL_USER
 from app.graph.state import Round, initial_state
 from app.session import registry
 
+from .conftest import coding_question
+
 
 async def test_new_sessions_are_interviews(client: httpx.AsyncClient) -> None:
     created = await client.post("/v1/sessions", json={"topic": "fundamentals"})
@@ -42,6 +44,7 @@ async def test_the_round_survives_a_restart(client: httpx.AsyncClient, round: Ro
         question_count=3,
         user_id=LOCAL_USER,
         round=round,
+        coding_questions=[coding_question(1).for_session()],
     )
     await started.attach()
     async with asyncio.timeout(5):

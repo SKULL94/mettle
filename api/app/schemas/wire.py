@@ -4,7 +4,8 @@ from pydantic import BaseModel, Field
 
 
 class CreateSessionRequest(BaseModel):
-    topic: str
+    round: Literal["interview", "coding"] = "interview"
+    topic: str = ""
     difficulty: str | None = None
     question_count: int = Field(default=5, ge=1, le=10)
 
@@ -15,11 +16,14 @@ class CreateSessionResponse(BaseModel):
 
 
 MAX_ANSWER_CHARS = 8000
+MAX_EXPLANATION_CHARS = 1000
 
 
 class AnswerRequest(BaseModel):
     turn_id: str
     answer: str = Field(default="", max_length=MAX_ANSWER_CHARS)
+    explanation: str = Field(default="", max_length=MAX_EXPLANATION_CHARS)
+    is_code: bool = False
 
 
 class SkipRequest(BaseModel):
@@ -73,6 +77,7 @@ class PendingQuestionOut(BaseModel):
     kind: str
     reason: str | None
     topic: str
+    coding: dict[str, Any] | None = None
 
 
 class SessionStateResponse(BaseModel):
@@ -148,6 +153,7 @@ class SummaryResponse(BaseModel):
     next_free_interview_at: str | None = None
     referral_available: bool = False
     first_interview_free: bool = False
+    coding_levels: list[str] = Field(default_factory=list)
 
 
 class ShareResponse(BaseModel):

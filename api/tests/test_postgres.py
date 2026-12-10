@@ -251,3 +251,19 @@ async def test_the_dashboard_works_with_only_coding_rounds(user_id: str) -> None
     assert built["readiness"] is None
     assert built["progress"] is None
     assert {topic["status"] for topic in built["topics"]} == {"notTried"}
+
+
+async def test_coding_questions_already_asked_are_remembered(user_id: str) -> None:
+    await _finish_interview("sesn_1", user_id)
+    assert await results.seen_coding_questions(user_id) == set()
+
+    card = _scorecard("sesn_code")
+    card["dimensions"] = CODING_SCORES
+    card["turns"][0]["score"] = CODING_SCORES
+    card["turns"][0]["details"] = {"question": {"id": "easy-write-01"}, "summary": "Good."}
+    await results.save(card, user_id=user_id, question_total=3, round="coding")
+
+    assert await results.seen_coding_questions(user_id) == {"easy-write-01"}
+    assert await results.seen_coding_questions(str(uuid.uuid4())) == set()
+    saved = await _query("select details from public.turns where session_id = 'sesn_code'")
+    assert saved[0]["details"]["summary"] == "Good."

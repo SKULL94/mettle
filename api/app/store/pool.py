@@ -140,7 +140,8 @@ alter table public.turns
 alter table public.turns
   add column if not exists key_points    jsonb,
   add column if not exists strong_answer text,
-  add column if not exists scores        jsonb;
+  add column if not exists scores        jsonb,
+  add column if not exists details       jsonb;
 
 create index if not exists sessions_user_completed_idx
   on public.sessions (user_id, completed_at desc);
