@@ -17,6 +17,7 @@ import '../../features/pro/presentation/pages/pro_page.dart';
 import '../../features/progress/presentation/pages/progress_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../features/sessions/domain/entities/session_round.dart';
 import '../di/injection.dart';
 import '../widgets/not_found_view.dart';
 import '../widgets/shell/shell_destination.dart';
@@ -105,7 +106,14 @@ GoRouter createRouter() {
         path: AppRoutes.session,
         name: AppRoutes.sessionName,
         builder: (context, state) =>
-            InterviewPage(sessionId: state.pathParameters[AppRoutes.idParam]!),
+            InterviewPage(
+              sessionId: state.pathParameters[AppRoutes.idParam]!,
+              round:
+                  state.uri.queryParameters[AppRoutes.roundParam] ==
+                      SessionRound.coding.name
+                  ? SessionRound.coding
+                  : SessionRound.interview,
+            ),
         routes: [
           GoRoute(
             path: 'result',

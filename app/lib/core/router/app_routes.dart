@@ -34,4 +34,5 @@ abstract final class AppRoutes {
   static const scorecardName = 'scorecard';
 
   static const idParam = 'id';
+  static const roundParam = 'round';
 }

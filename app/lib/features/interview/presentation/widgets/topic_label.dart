@@ -9,4 +9,7 @@ String followUpReasonLabel(FollowUpReason reason) => switch (reason) {
   FollowUpReason.correctness => AppStrings.reasonCorrectness,
   FollowUpReason.clarity => AppStrings.reasonClarity,
   FollowUpReason.structure => AppStrings.reasonStructure,
+  FollowUpReason.edgeCases => AppStrings.reasonEdgeCases,
+  FollowUpReason.readability => AppStrings.reasonReadability,
+  FollowUpReason.flutterIdioms => AppStrings.reasonFlutterIdioms,
 };

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/page_frame.dart';
 import '../../../../core/widgets/status_dot.dart';
@@ -12,6 +10,7 @@ import '../bloc/interview_bloc.dart';
 import '../bloc/interview_event.dart';
 import '../bloc/interview_state.dart';
 import 'answer_composer.dart';
+import 'end_session.dart';
 import 'previous_answer.dart';
 import 'question_card.dart';
 
@@ -39,7 +38,7 @@ class InterviewWorkspace extends StatelessWidget {
                   Expanded(child: _SessionStatus(state: state)),
                   const SizedBox(width: AppDimens.md),
                   OutlinedButton.icon(
-                    onPressed: () => context.go(AppRoutes.dashboard),
+                    onPressed: () => confirmEndSession(context),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, AppDimens.controlHeight),
                     ),

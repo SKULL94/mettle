@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/mettle_colors.dart';
@@ -9,10 +8,15 @@ import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/widgets/no_clipboard.dart';
 import 'code_controller.dart';
+import 'code_lines.dart';
 import 'indent_formatter.dart';
 
-const _tab = '  ';
+const codeIndent = '  ';
 const _lineHeightFactor = 22 / 14;
+const maxCodeLength = 8000;
+
+double codeLineHeight(double fontSize) =>
+    (fontSize * _lineHeightFactor).roundToDouble();
 
 /// A Dart editor on top of Flutter's own text field, so that typing behaves
 /// like any other field on phones and in Safari.
@@ -25,6 +29,8 @@ class CodeEditor extends StatefulWidget {
     this.gutterWidth = 44,
     this.issueLines = const {},
     this.editedLines = const {},
+    this.highlightLines = const {},
+    this.firstLine = 1,
     super.key,
   });
 
@@ -34,16 +40,23 @@ class CodeEditor extends StatefulWidget {
   final double fontSize;
   final double gutterWidth;
 
-  /// Both are line numbers counted from 1.
+  /// These are line numbers counted from 1.
   final Set<int> issueLines;
   final Set<int> editedLines;
+  final Set<int> highlightLines;
+
+  /// The line to open at.
+  final int firstLine;
 
   @override
   State<CodeEditor> createState() => _CodeEditorState();
 }
 
 class _CodeEditorState extends State<CodeEditor> {
-  final _vertical = ScrollController();
+  late final _vertical = ScrollController(
+    initialScrollOffset:
+        (widget.firstLine - 1) * codeLineHeight(widget.fontSize),
+  );
   final _horizontal = ScrollController();
 
   @override
@@ -55,7 +68,7 @@ class _CodeEditorState extends State<CodeEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final lineHeight = (widget.fontSize * _lineHeightFactor).roundToDouble();
+    final lineHeight = codeLineHeight(widget.fontSize);
     final style = TextStyle(
       fontFamily: MettleText.mono,
       fontSize: widget.fontSize,
@@ -89,7 +102,7 @@ class _CodeEditorState extends State<CodeEditor> {
                   box.maxHeight,
                 ),
                 child: CustomPaint(
-                  painter: _LinePainter(
+                  painter: CodeLinePainter(
                     colors: context.colors,
                     lineHeight: lineHeight,
                     currentLine: widget.readOnly
@@ -97,15 +110,17 @@ class _CodeEditorState extends State<CodeEditor> {
                         : widget.controller.line,
                     issueLines: widget.issueLines,
                     editedLines: widget.editedLines,
+                    highlightLines: widget.highlightLines,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(
                         width: widget.gutterWidth,
-                        child: _LineNumbers(
+                        child: CodeLineNumbers(
                           lines: lines,
                           issueLines: widget.issueLines,
+                          highlightLines: widget.highlightLines,
                           style: style,
                         ),
                       ),
@@ -148,9 +163,9 @@ class _CodeEditorState extends State<CodeEditor> {
       shortcuts: noClipboardShortcuts,
       child: CallbackShortcuts(
         bindings: {
-          const SingleActivator(LogicalKeyboardKey.tab): () {
-            if (!widget.readOnly) widget.controller.insert(_tab);
-          },
+          if (!widget.readOnly)
+            const SingleActivator(LogicalKeyboardKey.tab): () =>
+                widget.controller.insert(codeIndent),
         },
         child: Padding(
           padding: const EdgeInsets.all(MettleSpace.s3),
@@ -172,100 +187,13 @@ class _CodeEditorState extends State<CodeEditor> {
             smartQuotesType: SmartQuotesType.disabled,
             scrollPhysics: const NeverScrollableScrollPhysics(),
             contextMenuBuilder: (_, _) => const SizedBox.shrink(),
-            inputFormatters: const [IndentFormatter()],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LineNumbers extends StatelessWidget {
-  const _LineNumbers({
-    required this.lines,
-    required this.issueLines,
-    required this.style,
-  });
-
-  final int lines;
-  final Set<int> issueLines;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.only(
-          top: MettleSpace.s3,
-          right: MettleSpace.s1,
-        ),
-        child: Text.rich(
-          TextSpan(
-            style: style.copyWith(color: colors.textTertiary),
-            children: [
-              for (var line = 1; line <= lines; line++)
-                TextSpan(
-                  text: line == lines ? '$line' : '$line\n',
-                  style: issueLines.contains(line)
-                      ? TextStyle(color: colors.danger)
-                      : null,
-                ),
+            inputFormatters: [
+              const IndentFormatter(),
+              LengthLimitingTextInputFormatter(maxCodeLength),
             ],
           ),
-          strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
-          textAlign: TextAlign.right,
         ),
       ),
     );
   }
-}
-
-class _LinePainter extends CustomPainter {
-  const _LinePainter({
-    required this.colors,
-    required this.lineHeight,
-    required this.currentLine,
-    required this.issueLines,
-    required this.editedLines,
-  });
-
-  final MettleColors colors;
-  final double lineHeight;
-  final int? currentLine;
-  final Set<int> issueLines;
-  final Set<int> editedLines;
-
-  static const _editedBarWidth = 3.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    void fill(int line, Color color, {double? width}) => canvas.drawRect(
-      Rect.fromLTWH(
-        0,
-        MettleSpace.s3 + (line - 1) * lineHeight,
-        width ?? size.width,
-        lineHeight,
-      ),
-      Paint()..color = color,
-    );
-
-    if (currentLine case final line?) fill(line, colors.surfaceRaised);
-    for (final line in editedLines) {
-      fill(line, colors.accentTint8);
-      fill(line, colors.accent, width: _editedBarWidth);
-    }
-    for (final line in issueLines) {
-      fill(line, colors.danger.withValues(alpha: 0.08));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LinePainter old) =>
-      old.currentLine != currentLine ||
-      old.lineHeight != lineHeight ||
-      old.colors != colors ||
-      !setEquals(old.issueLines, issueLines) ||
-      !setEquals(old.editedLines, editedLines);
 }

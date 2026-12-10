@@ -15,6 +15,9 @@ abstract final class QuestionCodec {
     'correctness' => FollowUpReason.correctness,
     'clarity' => FollowUpReason.clarity,
     'structure' => FollowUpReason.structure,
+    'edge_cases' || 'edgeCases' => FollowUpReason.edgeCases,
+    'readability' => FollowUpReason.readability,
+    'flutter_idioms' || 'flutterIdioms' => FollowUpReason.flutterIdioms,
     _ => null,
   };
 }

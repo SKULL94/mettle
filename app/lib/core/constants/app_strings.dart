@@ -489,6 +489,66 @@ abstract final class AppStrings {
       'Every answer scored against the same four-dimension rubric.';
   static const backToDashboard = 'Back to dashboard';
   static const endSession = 'End session';
+  static const endSessionTitle = 'End this session?';
+  static const endSessionBody =
+      "You won't get a scorecard. If you've already submitted or skipped a "
+      'question, this still counts as one of your sessions.';
+  static const keepGoing = 'Keep going';
+
+  static const codingPill = 'CODING';
+  static const codingRoundPill = 'CODING ROUND';
+  static const writeCode = 'WRITE CODE';
+  static const findTheBug = 'FIND THE BUG';
+  static const alreadyInProject = 'ALREADY IN THE PROJECT';
+  static const howScored = 'How this is scored';
+  static const howScoredBody =
+      'The AI reads your code like an interviewer: the approach, the edge '
+      "cases and how clean it is. It doesn't have to compile. A small typo "
+      'costs a little, wrong logic costs a lot.';
+  static const whatUserSees = 'WHAT THE USER SEES';
+  static const whatWasWrong = 'What was wrong?';
+  static const oneOrTwoLines = 'One or two lines';
+  static const whatWasWrongHelp =
+      'Interviewers care that you can say why, not only that you fixed it.';
+  static const languageDart = 'Dart';
+  static const resetToStarter = 'Reset to starter code';
+  static const reset = 'Reset';
+  static const resetTitle = 'Reset your code?';
+  static const resetBody = 'Your changes will be lost.';
+  static const edit = 'Edit';
+  static const showChanges = 'Show changes';
+  static const editedLines = 'Edited lines';
+  static const indentSize = 'Spaces: 2';
+  static const noIssues = 'No issues';
+  static const pasteOff = 'Paste is off, type it like a whiteboard';
+  static const submitCode = 'Submit code';
+  static const submitFix = 'Submit fix';
+  static const followUpHint =
+      "Answer in words, or switch to code if it's easier to show.";
+  static const submittedCode = 'Your submitted code';
+  static const readOnly = 'read-only';
+  static const expand = 'Expand';
+  static const collapse = 'Collapse';
+  static const questionTab = 'Question';
+  static const codeTab = 'Code';
+  static const answerTab = 'Answer';
+  static const textTab = 'Text';
+  static const tabKey = 'Tab';
+  static const symbolKeys = ['{', '}', '(', ')', ';', '=>'];
+
+  static String cursorAt(int line, int column) => 'Ln $line, Col $column';
+
+  static String issueCount(int count) =>
+      count == 1 ? '1 issue' : '$count issues';
+
+  static String unmatchedBracket(int line, String bracket) =>
+      'Line $line: unmatched $bracket';
+
+  static String linesChanged(int count) =>
+      count == 1 ? '1 line changed' : '$count lines changed';
+
+  static String taskProgress(int current, int total) =>
+      'Question $current of $total';
   static const answerPane = 'Your answer';
   static const interviewPane = 'Interviewer';
   static const correctness = 'Correctness';
@@ -694,6 +754,9 @@ abstract final class AppStrings {
   static const reasonCorrectness = 'correctness';
   static const reasonClarity = 'clarity';
   static const reasonStructure = 'structure';
+  static const reasonEdgeCases = 'edge cases';
+  static const reasonReadability = 'readability';
+  static const reasonFlutterIdioms = 'flutter idioms';
 
   static const grading = 'Scoring your answer…';
   static const sessionComplete = 'Session complete';

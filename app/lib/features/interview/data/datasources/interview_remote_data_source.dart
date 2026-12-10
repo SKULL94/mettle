@@ -11,6 +11,8 @@ abstract interface class InterviewRemoteDataSource {
     required String sessionId,
     required String turnId,
     required String answer,
+    String explanation = '',
+    bool isCode = false,
   });
 
   Future<void> skipQuestion({

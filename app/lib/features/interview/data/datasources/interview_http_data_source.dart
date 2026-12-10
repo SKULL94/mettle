@@ -3,6 +3,8 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/sse_client.dart';
+import '../../../coding/data/models/coding_task_model.dart';
+import '../../../sessions/domain/entities/session_round.dart';
 import '../../domain/entities/interview_turn.dart';
 import '../../domain/entities/question.dart';
 import '../../domain/entities/session_config.dart';
@@ -23,7 +25,10 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
   @override
   Future<String> startSession(SessionConfig config) async {
     final body = await _api.postJson(ApiConstants.sessions, {
-      'topic': config.topic.id,
+      if (config.round == SessionRound.coding)
+        'round': config.round.name
+      else
+        'topic': config.topic.id,
       'question_count': config.questionCount,
       if (config.difficulty != null) 'difficulty': config.difficulty!.id,
     });
@@ -63,11 +68,15 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
     required String sessionId,
     required String turnId,
     required String answer,
+    String explanation = '',
+    bool isCode = false,
   }) async {
     _require(sessionId).lastAnswer = answer;
     await _api.post(ApiConstants.answer(sessionId), {
       'turn_id': turnId,
       'answer': answer,
+      if (explanation.isNotEmpty) 'explanation': explanation,
+      if (isCode) 'is_code': true,
     });
   }
 
@@ -135,6 +144,7 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
           total: _int(data['total'], session.config.questionCount),
           kind: QuestionCodec.kind(data['kind']),
           reason: QuestionCodec.reason(data['reason']),
+          task: CodingTaskModel.fromJson(data['coding']),
         );
         session.pending = question;
         return QuestionDone(question);
@@ -143,6 +153,9 @@ final class InterviewHttpDataSource implements InterviewRemoteDataSource {
         return const GradeStarted();
 
       case 'grade.done':
+        // Coding scores stay on the server until the round is over.
+        if (!data.containsKey('correctness')) return null;
+
         final score = TurnScore(
           correctness: _int(data['correctness'], 1),
           depth: _int(data['depth'], 1),

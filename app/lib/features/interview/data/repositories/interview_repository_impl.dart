@@ -49,12 +49,16 @@ final class InterviewRepositoryImpl implements InterviewRepository {
     required String sessionId,
     required String turnId,
     required String answer,
+    String explanation = '',
+    bool isCode = false,
   }) async {
     try {
       await _remote.submitAnswer(
         sessionId: sessionId,
         turnId: turnId,
         answer: answer,
+        explanation: explanation,
+        isCode: isCode,
       );
       return const Success(null);
     } on NetworkException catch (error) {
