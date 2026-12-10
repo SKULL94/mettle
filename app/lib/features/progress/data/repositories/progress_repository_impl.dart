@@ -1,7 +1,6 @@
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
-import '../../../coding/domain/entities/coding_review.dart';
 import '../../../sessions/data/datasources/session_local_data_source.dart';
 import '../../../sessions/domain/entities/session_round.dart';
 import '../../../sessions/domain/entities/session_summary.dart';
@@ -14,7 +13,9 @@ final class ProgressRepositoryImpl implements ProgressRepository {
 
   final SessionLocalDataSource _local;
 
-  static const _historyLimit = 10;
+  // History adds up every session, so it needs all of them.
+  static const _historyLimit = 500;
+  static const _trendLength = 10;
 
   @override
   Stream<void> watchSessions() => _local.changes;
@@ -33,9 +34,6 @@ final class ProgressRepositoryImpl implements ProgressRepository {
           mastery: TopicMastery.fromSessions(sessions),
           history: sessions,
           codingTrend: _trend(sessions, SessionRound.coding),
-          codingScores: CodingScores.averageOf([
-            for (final record in models) ?record.codingScores,
-          ]),
         ),
       );
     } on CacheException {
@@ -47,7 +45,8 @@ final class ProgressRepositoryImpl implements ProgressRepository {
 
   static List<int> _trend(List<SessionSummary> sessions, SessionRound round) =>
       sessions
-          .where((session) => session.round == round)
+          .where((session) => session.round == round && !session.allSkipped)
+          .take(_trendLength)
           .map((session) => session.overallScore)
           .toList()
           .reversed

@@ -145,10 +145,11 @@ class ReadinessScoreCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    StatusPill(
-                      label: _bandWord(band),
-                      color: bandColor(context, band),
-                    ),
+                    if (summary.readiness != null)
+                      StatusPill(
+                        label: _bandWord(band),
+                        color: bandColor(context, band),
+                      ),
                     if (theory != null && coding != null) ...[
                       const SizedBox(height: MettleSpace.s2),
                       Text(
@@ -159,8 +160,8 @@ class ReadinessScoreCard extends StatelessWidget {
                     const SizedBox(height: MettleSpace.s2),
                     Text(
                       AppStrings.basedOn(
-                        summary.interviewCount,
-                        summary.codingCount,
+                        summary.theory.counted,
+                        summary.coding.counted,
                       ),
                       style: styles.bodySmall,
                     ),

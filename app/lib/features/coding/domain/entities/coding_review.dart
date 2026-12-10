@@ -4,6 +4,8 @@ enum CommentKind { good, missed, syntax }
 
 typedef LineComment = ({int line, CommentKind kind, String text});
 
+enum CodingSkill { correctness, edgeCases, readability, flutterIdioms }
+
 class CodingScores {
   const CodingScores({
     required this.correctness,
@@ -12,25 +14,20 @@ class CodingScores {
     required this.flutterIdioms,
   });
 
-  /// The mean of several rounds, or null when there are none.
-  static CodingScores? averageOf(List<CodingScores> rounds) {
-    if (rounds.isEmpty) return null;
-
-    int mean(int Function(CodingScores) score) =>
-        (rounds.map(score).reduce((a, b) => a + b) / rounds.length).round();
-
-    return CodingScores(
-      correctness: mean((round) => round.correctness),
-      edgeCases: mean((round) => round.edgeCases),
-      readability: mean((round) => round.readability),
-      flutterIdioms: mean((round) => round.flutterIdioms),
-    );
-  }
-
   final int correctness;
   final int edgeCases;
   final int readability;
   final int flutterIdioms;
+
+  int operator [](CodingSkill skill) => switch (skill) {
+    CodingSkill.correctness => correctness,
+    CodingSkill.edgeCases => edgeCases,
+    CodingSkill.readability => readability,
+    CodingSkill.flutterIdioms => flutterIdioms,
+  };
+
+  CodingSkill get weakest =>
+      CodingSkill.values.reduce((a, b) => this[b] < this[a] ? b : a);
 
   double get average =>
       (correctness + edgeCases + readability + flutterIdioms) / 4;

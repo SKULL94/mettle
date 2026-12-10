@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import '../../../coding/domain/entities/coding_review.dart';
+
 enum Plan { free, pro }
 
 enum TopicStatus { notTried, needsWork, developing, strong }
@@ -94,6 +98,21 @@ class ProgressSummary {
   int get delta => latestScore - firstScore;
 }
 
+/// How many sessions are behind a Theory or Coding score.
+class RoundStats {
+  const RoundStats({this.scored = 0, this.skipped = 0, this.change});
+
+  /// Sessions an average is taken over, so it shows where someone is now.
+  static const window = 3;
+
+  final int scored;
+  final int skipped;
+  final int? change;
+
+  int get total => scored + skipped;
+  int get counted => min(scored, window);
+}
+
 class UserSummary {
   const UserSummary({
     required this.firstName,
@@ -109,6 +128,9 @@ class UserSummary {
     this.readinessBand,
     this.theoryScore,
     this.codingScore,
+    this.theory = const RoundStats(),
+    this.coding = const RoundStats(),
+    this.codingSkills = const {},
     this.codingLevels = const [],
     this.next,
     this.progress,
@@ -132,6 +154,9 @@ class UserSummary {
       readinessBand = null,
       theoryScore = null,
       codingScore = null,
+      theory = const RoundStats(),
+      coding = const RoundStats(),
+      codingSkills = const {},
       codingLevels = const [],
       next = null,
       progress = null,
@@ -156,6 +181,11 @@ class UserSummary {
   final ReadinessBand? readinessBand;
   final int? theoryScore;
   final int? codingScore;
+  final RoundStats theory;
+  final RoundStats coding;
+
+  /// The average of each coding score, out of 5.
+  final Map<CodingSkill, double> codingSkills;
 
   /// Levels that have enough coding questions for a round.
   final List<Level> codingLevels;
@@ -170,6 +200,10 @@ class UserSummary {
 
   /// Coding rounds stay hidden until the server has questions for them.
   bool get offersCoding => codingLevels.isNotEmpty;
+
+  CodingSkill? get weakestSkill => codingSkills.isEmpty
+      ? null
+      : codingSkills.entries.reduce((a, b) => b.value < a.value ? b : a).key;
 
   bool get isFirstVisit => completedInterviews == 0;
   bool get isExhausted => freeRemaining == 0;

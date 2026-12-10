@@ -16,7 +16,7 @@ class TopicMastery {
   static List<TopicMastery> fromSessions(List<SessionSummary> sessions) {
     final byTopic = <String, List<int>>{};
     for (final session in sessions) {
-      if (session.isCoding) continue;
+      if (session.isCoding || session.allSkipped) continue;
       if (session.topic == InterviewTopic.mixed.id) continue;
       byTopic
           .putIfAbsent(session.topic, () => <int>[])

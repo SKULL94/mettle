@@ -6,21 +6,20 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/size_class.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/page_frame.dart';
-import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/window_size.dart';
+import '../../../dashboard/domain/entities/user_summary.dart';
 import '../../../dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../../dashboard/presentation/cubit/dashboard_state.dart';
 import '../../../interview/presentation/widgets/session_setup_sheet.dart';
 import '../../../sessions/presentation/widgets/session_list.dart';
-import '../../domain/entities/progress_overview.dart';
 import '../cubit/progress_cubit.dart';
 import '../cubit/progress_state.dart';
-import '../widgets/progress_dashboard.dart';
-import '../widgets/round_progress.dart';
-import '../widgets/topic_mastery_list.dart';
-import '../widgets/trend_card.dart';
+import '../widgets/progress_body.dart';
+import '../widgets/topic_mastery_skeleton.dart';
+import '../widgets/trend_card_skeleton.dart';
 
 class ProgressPage extends StatelessWidget {
   const ProgressPage({super.key});
@@ -29,41 +28,36 @@ class ProgressPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: sl<ProgressCubit>()..load(),
-      child: BlocSelector<DashboardCubit, DashboardState, bool>(
-        selector: (state) =>
-            state is DashboardLoaded && state.summary.offersCoding,
-        builder: (context, offersCoding) =>
-            ProgressView(offersCoding: offersCoding),
+      child: BlocSelector<DashboardCubit, DashboardState, UserSummary?>(
+        selector: (state) => state is DashboardLoaded ? state.summary : null,
+        builder: (context, summary) => ProgressView(
+          summary: summary,
+          onRefresh: context.read<DashboardCubit>().load,
+        ),
       ),
     );
   }
 }
 
 class ProgressView extends StatelessWidget {
-  const ProgressView({this.offersCoding = false, super.key});
+  const ProgressView({this.summary, this.onRefresh, super.key});
 
-  /// Coding stays hidden until it is offered or the user has done a round.
-  final bool offersCoding;
-
-  bool _showsCoding(ProgressOverview overview) =>
-      offersCoding || overview.codingTrend.isNotEmpty;
+  final UserSummary? summary;
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    final isWide = context.isWideWindow;
-
     return SafeArea(
       child: BlocBuilder<ProgressCubit, ProgressState>(
         builder: (context, state) => switch (state) {
           ProgressLoading() => const _ProgressSkeleton(),
           ProgressEmpty() => const _ProgressEmpty(),
-          ProgressLoaded(:final overview) when isWide => ProgressDashboard(
-            overview: overview,
-            showCoding: _showsCoding(overview),
-          ),
-          ProgressLoaded(:final overview) => _ProgressBody(
-            overview: overview,
-            showCoding: _showsCoding(overview),
+          ProgressLoaded(:final overview) => _ProgressFrame(
+            onRefresh: () => Future.wait([
+              context.read<ProgressCubit>().refresh(),
+              ?onRefresh?.call(),
+            ]),
+            child: ProgressBody(overview: overview, summary: summary),
           ),
           ProgressError(:final message) => _ProgressError(message: message),
         },
@@ -72,45 +66,45 @@ class ProgressView extends StatelessWidget {
   }
 }
 
-class _ProgressBody extends StatelessWidget {
-  const _ProgressBody({required this.overview, required this.showCoding});
+class _ProgressFrame extends StatelessWidget {
+  const _ProgressFrame({required this.onRefresh, required this.child});
 
-  final ProgressOverview overview;
-  final bool showCoding;
+  final Future<void> Function() onRefresh;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: () => context.read<ProgressCubit>().refresh(),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppDimens.md,
-          AppDimens.md,
-          AppDimens.md,
-          AppDimens.xl,
+    if (!context.isWideWindow) {
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: context.pagePadding,
+          child: child,
         ),
-        children: [
-          if (showCoding)
-            RoundProgress(overview: overview)
-          else ...[
-            TrendCard(trend: overview.trend),
-            const SizedBox(height: AppDimens.xl),
-            const SectionHeader(title: AppStrings.topicMastery),
-            const SizedBox(height: AppDimens.md),
-            TopicMasteryList(mastery: overview.mastery),
-          ],
-          const SizedBox(height: AppDimens.xl),
-          const SectionHeader(title: AppStrings.history),
-          const SizedBox(height: AppDimens.md),
-          SessionList(
-            sessions: overview.history,
-            onSelected: (session) => context.pushNamed(
-              AppRoutes.scorecardName,
-              pathParameters: {AppRoutes.idParam: session.id},
+      );
+    }
+
+    return PageFrame(
+      onRefresh: onRefresh,
+      children: [
+        PageHeader(
+          eyebrow: AppStrings.navAnalytics,
+          title: AppStrings.progressTitle,
+          subtitle: AppStrings.progressSubtitle,
+          actions: [
+            OutlinedButton.icon(
+              onPressed: onRefresh,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, AppDimens.controlHeight),
+              ),
+              icon: const Icon(Icons.refresh_rounded, size: AppDimens.iconMd),
+              label: const Text(AppStrings.refresh),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+        child,
+      ],
     );
   }
 }

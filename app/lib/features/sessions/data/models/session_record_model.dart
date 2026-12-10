@@ -1,5 +1,6 @@
 import '../../../coding/domain/entities/coding_review.dart';
 import '../../../interview/data/models/question_codec.dart';
+import '../../../interview/domain/entities/difficulty.dart';
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
 import '../../../interview/domain/entities/key_point_result.dart';
@@ -16,6 +17,7 @@ class SessionRecordModel {
     this.round = SessionRound.interview,
     this.savedOverall,
     this.codingScores,
+    this.level,
   });
 
   factory SessionRecordModel.fromJson(Map<String, dynamic> json) {
@@ -41,6 +43,7 @@ class SessionRecordModel {
   /// The server's score, needed because coding turns carry no interview scores.
   final int? savedOverall;
   final CodingScores? codingScores;
+  final Difficulty? level;
 
   int get overallScore => switch (round) {
     SessionRound.interview => dimensions.overall,
@@ -51,11 +54,11 @@ class SessionRecordModel {
       turns.where((turn) => !turn.question.isFollowUp).length;
 
   int get skippedCount => turns
-      .where(
-        (turn) =>
-            !turn.question.isFollowUp && (turn.answer ?? '').trim().isEmpty,
-      )
+      .where((turn) => !turn.question.isFollowUp && !_answered(turn))
       .length;
+
+  static bool _answered(InterviewTurn turn) =>
+      (turn.answer ?? '').trim().isNotEmpty;
 
   TurnScore get dimensions {
     final scores = turns.map((turn) => turn.score).whereType<TurnScore>();
@@ -85,6 +88,17 @@ class SessionRecordModel {
     completedAt: completedAt,
     questionCount: questionCount,
     round: round,
+    level: level,
+    followUpCount: turns
+        .where((turn) => turn.question.isFollowUp && _answered(turn))
+        .length,
+    bugCount: turns
+        .where(
+          (turn) => !turn.question.isFollowUp && (turn.review?.isBug ?? false),
+        )
+        .length,
+    codingScores: codingScores,
+    allSkipped: turns.isNotEmpty && !turns.any(_answered),
   );
 
   static SessionRound roundFrom(Object? value) =>

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/score_pill.dart';
+import '../../../../core/theme/mettle_text.dart';
+import '../../../../core/widgets/mettle/interview_row.dart';
+import '../../../../core/widgets/mettle/pills.dart';
 import '../../../../core/widgets/skeleton_box.dart';
 import '../../domain/entities/session_summary.dart';
+import 'round_chip.dart';
 import 'session_title.dart';
 
 class SessionRow extends StatelessWidget {
@@ -39,11 +42,21 @@ class SessionRow extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimens.xs),
                     Text(_subtitle(session), style: theme.textTheme.bodySmall),
+                    const SizedBox(height: AppDimens.sm),
+                    RoundChip(round: session.round, muted: session.allSkipped),
                   ],
                 ),
               ),
               const SizedBox(width: AppDimens.sm),
-              ScorePill(score: session.overallScore),
+              if (session.allSkipped)
+                Text(AppStrings.allSkipped, style: theme.textTheme.bodySmall)
+              else
+                Text(
+                  '${session.overallScore}',
+                  style: context.text.monoLarge.copyWith(
+                    color: bandColor(context, bandOf(session.overallScore)),
+                  ),
+                ),
               Icon(
                 Icons.chevron_right_rounded,
                 size: AppDimens.iconMd,
@@ -57,21 +70,8 @@ class SessionRow extends StatelessWidget {
   }
 
   static String _subtitle(SessionSummary session) =>
-      '${sessionDateLabel(session.completedAt)}${AppStrings.metaSeparator}'
+      '${interviewDateLabel(session.completedAt.toLocal())}${AppStrings.metaSeparator}'
       '${AppStrings.questionCount(session.questionCount)}';
-}
-
-String sessionDateLabel(DateTime when) {
-  final local = when.toLocal();
-  final days = DateUtils.dateOnly(DateTime.now())
-      .difference(DateUtils.dateOnly(local))
-      .inDays;
-
-  return switch (days) {
-    <= 0 => AppStrings.today,
-    1 => AppStrings.yesterday,
-    _ => '${AppStrings.monthsShort[local.month - 1]} ${local.day}',
-  };
 }
 
 class SessionRowSkeleton extends StatelessWidget {

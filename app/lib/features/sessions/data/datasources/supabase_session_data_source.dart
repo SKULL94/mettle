@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../../../../core/error/exceptions.dart';
 import '../../../coding/data/models/coding_review_model.dart';
 import '../../../interview/data/models/question_codec.dart';
+import '../../../interview/domain/entities/difficulty.dart';
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
 import '../../../interview/domain/entities/key_point_result.dart';
@@ -104,6 +105,10 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
         round: round,
         codingScores: CodingReviewModel.scores(row['scores']),
         savedOverall: row['overall'] as int?,
+        level: switch (row['difficulty']) {
+          final String id => Difficulty.fromId(id),
+          _ => null,
+        },
       );
     } on Object catch (error) {
       throw CacheException('malformed session row: $error');

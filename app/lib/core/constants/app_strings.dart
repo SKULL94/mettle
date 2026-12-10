@@ -354,6 +354,7 @@ abstract final class AppStrings {
   static const practice = 'Practice';
   static const colDate = 'Date';
   static const colTopic = 'Topic';
+  static const colType = 'Type';
   static const colQuestions = 'Questions';
   static const colScore = 'Score';
   static const colScorecard = 'Scorecard';
@@ -427,20 +428,36 @@ abstract final class AppStrings {
   static const metaSeparator = ' · ';
   static const today = 'Today';
   static const yesterday = 'Yesterday';
-  static const historyTitle = 'Interview history';
+  static const historyTitle = 'History';
   static const historySubtitle =
-      'Every interview you have finished, newest first.';
+      "Every interview and coding round you've finished, newest first.";
+  static const historyTheoryAverage = 'Theory average';
+  static const historyCodingAverage = 'Coding average';
+  static const historyNoTheory = 'No interviews yet.';
+  static const historyNoCoding = 'No coding rounds yet.';
+
+  static String historySplit(int theory, int coding) =>
+      '$theory theory · $coding coding';
+
+  static String historyBestOf(int score) => 'best $score';
+
+  static String historyAllSkipped(int count) => '$count all skipped';
+
+  static String historyFollowUps(int count) => '+ ${followUpCount(count)}';
+
+  static String historySkippedInOne(int count, {required bool coding}) =>
+      '$count in one ${coding ? 'coding round' : 'interview'}';
   static const historyThisMonth = 'This month';
   static const historyCompleted = 'Completed';
   static const historyAverage = 'Average score';
   static const historyBest = 'Best score';
   static const historyAnswered = 'Questions answered';
   static const historySkipped = 'Questions skipped';
-  static const historyEmptyTitle = 'No interviews yet';
+  static const historyEmptyTitle = 'Nothing here yet';
   static const historyEmptyBody =
-      'Finish your first interview and it will show up here with its '
+      'Finish your first session and it will show up here with its '
       'scorecard.';
-  static const historyEmptyCta = 'Start an interview';
+  static const historyEmptyCta = 'Go to the dashboard';
   static const historyFailedTitle = 'History could not load';
 
   static String historyCount(int count) => sessionCount(count);
@@ -505,20 +522,108 @@ abstract final class AppStrings {
 
   static const progressTitle = 'Progress';
   static const progressSubtitle =
-      'Score trend, topic mastery and session history.';
-  static const topicMastery = 'Topic mastery';
-  static const history = 'History';
+      "How you're doing on theory and on code, and where to focus next.";
   static const progressEmptyTitle = 'Nothing to chart yet';
   static const progressEmptyBody = 'Complete a session to see your progress.';
 
-  static const latestScore = 'LATEST SCORE';
-  static const trendNeedsMore = 'Complete one more to see your trend.';
-  static const progressNoInterviews =
-      'No interviews yet. Start one from the dashboard.';
-  static const progressNoCoding =
-      'No coding rounds yet. Start one from the dashboard.';
+  static const theory = 'Theory';
+  static const coding = 'Coding';
+  static const all = 'All';
 
-  static String trendOldest(int score) => 'Oldest $score';
+  static const overallReadiness = 'OVERALL READINESS';
+  static const outOf100 = 'of 100';
+  static const noScore = '—';
+  static const readinessBoth = 'Combines your Theory and Coding scores.';
+  static const readinessTheoryOnly =
+      'Based on Theory only. A coding round completes the picture.';
+  static const readinessCodingOnly =
+      'Based on Coding only. An interview completes the picture.';
+  static const readinessInterviews = 'Based on your interviews.';
+  static const readinessNone = 'Answer at least one question to get a score.';
+
+  static String holdingBack(String type) => '$type is holding it back.';
+
+  static const theoryCard = 'THEORY · INTERVIEWS';
+  static const codingCard = 'CODING · CODE ROUNDS';
+
+  static String changeOnPrevious(int change) =>
+      '${signed(change)} vs previous 3';
+
+  static String changeOnLastRound(int change) =>
+      '${signed(change)} since last round';
+
+  static String signed(int value) => value > 0 ? '+$value' : '$value';
+
+  static String averageOfLast(int count) => 'Average of your last $count';
+
+  static String interviewCount(int count) =>
+      count == 1 ? '1 interview' : '$count interviews';
+
+  static String scoredRounds(int scored, int skipped) {
+    final rounds = scored == 1 ? '1 scored round' : '$scored scored rounds';
+    return skipped == 0 ? rounds : '$rounds, $skipped skipped';
+  }
+
+  static String weakestSkill(String skill) => 'Weakest: $skill';
+
+  static const notTriedYet = 'Not tried yet';
+  static const tryCoding =
+      'Write real Flutter code and fix a broken screen. About 15 minutes.';
+  static const tryTheory =
+      'Answer real interview questions in your own words. About 10 minutes.';
+  static const startACodingRound = 'Start a coding round';
+  static const startAnInterview = 'Start an interview';
+
+  static const filterNote = 'Filters the trend and the session list';
+  static const scoreTrend = 'Score trend';
+  static const trendEmpty = 'No scored sessions yet.';
+
+  static String interviewReadyLine(int score) => 'interview ready $score+';
+
+  static String trendSemantics(String type, List<int> scores) =>
+      '$type scores, oldest first: ${scores.join(', ')}';
+
+  static const theoryMastery = 'Theory: topic mastery';
+  static const masteryEmpty =
+      'Practise a topic on its own and it will show up here.';
+  static const codingSkills = 'Coding: skills';
+
+  static String averageOfRounds(int count) =>
+      count == 1 ? 'FROM 1 ROUND' : 'AVERAGE OF $count ROUNDS';
+
+  static const focusNext = 'Focus next: ';
+  static const tipCorrectness =
+      'Re-read the task before you submit and check that every part is done.';
+  static const tipEdgeCases =
+      'Handle the loading, empty and error paths as well as the main one.';
+  static const tipReadability =
+      'Use clear names and keep each function short enough to read at once.';
+  static const tipFlutterIdioms =
+      'Look for the widget or pattern Flutter already has for the job.';
+
+  static String skillSemantics(String skill, double score) =>
+      '$skill, average $score out of 5';
+
+  static const sessions = 'Sessions';
+  static const seeAllInHistory = 'See all in History';
+  static const allSkipped = 'All skipped';
+
+  static String codingRoundAt(String level) => 'Coding round · $level';
+
+  static String followUpCount(int count) =>
+      count == 1 ? '1 follow-up' : '$count follow-ups';
+
+  static String codingMix(int write, int bugs) => [
+    if (write > 0) '$write write code',
+    if (bugs > 0) '$bugs find the bug',
+  ].join(', ');
+
+  static String weakestIn(String skill) => 'weakest: $skill';
+
+  static String allQuestionsSkipped(int count) =>
+      count == 1 ? 'the only question skipped' : 'all $count questions skipped';
+
+  static const notCounted = 'not counted in averages';
 
   static String masterySemantics(String topic, int score, String band) =>
       '$topic, average $score out of 100, $band';
@@ -823,7 +928,7 @@ abstract final class AppStrings {
 
   static const grading = 'Scoring your answer…';
   static const sessionComplete = 'Session complete';
-  static const viewScorecard = 'View scorecard';
+  static const viewScorecard = 'View';
   static const yourAnswer = 'YOUR ANSWER';
   static const skipped = 'Skipped';
   static const sessionNotFound =
