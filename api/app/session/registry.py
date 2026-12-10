@@ -9,7 +9,7 @@ from typing import Any
 
 from langgraph.types import Command
 
-from ..graph.state import initial_state
+from ..graph.state import Round, initial_state
 from . import bus
 from .emitter import SessionEmitter
 
@@ -61,6 +61,7 @@ class SessionHandle:
     consumed: set[str] = field(default_factory=set)
     worker: asyncio.Task[None] | None = None
     topic_plan: list[str] = field(default_factory=list)
+    round: Round = "interview"
     busy: bool = False
     last_active: float = field(default_factory=time.monotonic)
 
@@ -93,6 +94,7 @@ class SessionHandle:
                         difficulty=self.difficulty,
                         question_total=self.question_total,
                         topic_plan=self.topic_plan,
+                        round=self.round,
                     )
                 )
                 return
@@ -198,6 +200,7 @@ async def create(
     question_count: int,
     user_id: str,
     topic_plan: list[str] | None = None,
+    round: Round = "interview",
 ) -> SessionHandle:
     session_id = f"sesn_{uuid.uuid4().hex[:16]}"
     handle = SessionHandle(
@@ -208,6 +211,7 @@ async def create(
         user_id=user_id,
         emitter=bus.register(session_id),
         topic_plan=list(topic_plan or []),
+        round=round,
     )
     _handles[session_id] = handle
     return handle
@@ -241,6 +245,8 @@ async def get(session_id: str, user_id: str) -> SessionHandle:
         started=True,
         finished=finished,
         consumed={str(turn["question_id"]) for turn in history},
+        # Interviews already in progress when rounds were added have none saved.
+        round=values.get("round") or "interview",
     )
     if not finished:
         _handles[session_id] = handle

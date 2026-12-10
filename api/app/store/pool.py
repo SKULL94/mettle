@@ -119,7 +119,10 @@ alter table public.sessions
   add column if not exists missing        jsonb not null default '[]',
   add column if not exists mode           text not null default 'topic',
   add column if not exists answered_count int not null default 0,
-  add column if not exists started_at     timestamptz not null default now();
+  add column if not exists started_at     timestamptz not null default now(),
+  add column if not exists round          text not null default 'interview'
+    check (round in ('interview', 'coding')),
+  add column if not exists scores         jsonb;
 
 alter table public.sessions
   alter column topic        drop not null,
@@ -136,7 +139,8 @@ alter table public.turns
 
 alter table public.turns
   add column if not exists key_points    jsonb,
-  add column if not exists strong_answer text;
+  add column if not exists strong_answer text,
+  add column if not exists scores        jsonb;
 
 create index if not exists sessions_user_completed_idx
   on public.sessions (user_id, completed_at desc);
@@ -240,6 +244,22 @@ create index if not exists referrals_referrer_credited_idx
   where status = 'credited';
 
 alter table public.referrals enable row level security;
+
+-- LangGraph creates its own tables, which hold answers and answer keys.
+do $$
+declare
+  open_table text;
+begin
+  for open_table in
+    select relname from pg_class
+     where relnamespace = 'public'::regnamespace
+       and relkind = 'r'
+       and relname like 'checkpoint%'
+       and not relrowsecurity
+  loop
+    execute format('alter table public.%I enable row level security', open_table);
+  end loop;
+end $$;
 """
 
 

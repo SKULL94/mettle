@@ -4,6 +4,7 @@ from typing import Literal, Protocol
 from pydantic import BaseModel, Field
 
 DIMENSIONS = ("correctness", "depth", "clarity", "structure")
+CODING_DIMENSIONS = ("correctness", "edge_cases", "readability", "flutter_idioms")
 SUBSTANTIVE_DIMENSIONS = ("correctness", "depth")
 
 
@@ -59,7 +60,7 @@ class TurnScore(BaseModel):
 
     @property
     def weakest(self) -> int:
-        return min(getattr(self, name) for name in DIMENSIONS)
+        return min(int(getattr(self, name)) for name in DIMENSIONS)
 
     @property
     def weakest_dimension(self) -> str:
@@ -68,7 +69,7 @@ class TurnScore(BaseModel):
 
     @property
     def weakest_substantive(self) -> int:
-        return min(getattr(self, name) for name in SUBSTANTIVE_DIMENSIONS)
+        return min(int(getattr(self, name)) for name in SUBSTANTIVE_DIMENSIONS)
 
     @property
     def weakest_substantive_dimension(self) -> str:

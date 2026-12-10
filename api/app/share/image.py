@@ -113,7 +113,8 @@ def background() -> Image.Image:
 
 @lru_cache(maxsize=1)
 def icon() -> Image.Image:
-    return Image.open(ICON).convert("RGBA").resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
+    size = (ICON_SIZE, ICON_SIZE)
+    return Image.open(ICON).convert("RGBA").resize(size, Image.Resampling.LANCZOS)
 
 
 def draw_brand(image: Image.Image, draw: ImageDraw.ImageDraw) -> None:

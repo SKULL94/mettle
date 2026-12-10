@@ -4,22 +4,45 @@ from typing import Any
 from psycopg.types.json import Json
 
 from ..config import get_settings
+from ..graph.state import Round
+from ..providers.base import CODING_DIMENSIONS, DIMENSIONS
 from . import pool
 
 log = logging.getLogger("mettle.results")
 
 
-def _score(turn: dict[str, Any], key: str) -> int | None:
-    score = turn.get("score") or {}
+def _score(score: dict[str, Any], key: str) -> int | None:
     value = score.get(key)
     return int(value) if value is not None else None
 
 
-async def save(scorecard: dict[str, Any], user_id: str, question_total: int) -> None:
+def _score_columns(score: dict[str, Any], round: Round) -> tuple[int | None, ...]:
+    """Interview scores have a column each; a coding round leaves those empty.
+
+    Filling only `correctness`, which both rounds share, would make a coding
+    turn look like a broken interview turn.
+    """
+    if round == "coding":
+        return tuple(None for _ in DIMENSIONS)
+    return tuple(_score(score, name) for name in DIMENSIONS)
+
+
+def _score_map(score: dict[str, Any], round: Round) -> Json | None:
+    if round != "coding":
+        return None
+    return Json({name: int(score[name]) for name in CODING_DIMENSIONS if name in score})
+
+
+async def save(
+    scorecard: dict[str, Any],
+    user_id: str,
+    question_total: int,
+    round: Round = "interview",
+) -> None:
     if not pool.enabled():
         return
 
-    dimensions = scorecard.get("dimensions") or {}
+    dimensions = {name: 0 for name in DIMENSIONS} | (scorecard.get("dimensions") or {})
     turns = list(scorecard.get("turns") or [])
 
     async with pool.connection() as handle, handle.transaction():
@@ -27,8 +50,8 @@ async def save(scorecard: dict[str, Any], user_id: str, question_total: int) -> 
             """
             insert into public.sessions
               (id, user_id, topic, difficulty, model, overall,
-               correctness, depth, clarity, structure, missing)
-            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+               correctness, depth, clarity, structure, missing, round, scores)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             on conflict (id) do update
                set overall      = excluded.overall,
                    correctness  = excluded.correctness,
@@ -36,6 +59,7 @@ async def save(scorecard: dict[str, Any], user_id: str, question_total: int) -> 
                    clarity      = excluded.clarity,
                    structure    = excluded.structure,
                    missing      = excluded.missing,
+                   scores       = excluded.scores,
                    model        = excluded.model,
                    topic        = coalesce(public.sessions.topic, excluded.topic),
                    difficulty   = excluded.difficulty,
@@ -48,11 +72,10 @@ async def save(scorecard: dict[str, Any], user_id: str, question_total: int) -> 
                 scorecard["difficulty"],
                 get_settings().anthropic_model,
                 int(scorecard.get("overall") or 0),
-                int(dimensions.get("correctness") or 0),
-                int(dimensions.get("depth") or 0),
-                int(dimensions.get("clarity") or 0),
-                int(dimensions.get("structure") or 0),
+                *_score_columns(dimensions, round),
                 Json(scorecard.get("missing") or []),
+                round,
+                _score_map(dimensions, round),
             ),
         )
 
@@ -68,8 +91,8 @@ async def save(scorecard: dict[str, Any], user_id: str, question_total: int) -> 
                 insert into public.turns
                   (session_id, ordinal, position, question_id, question, total,
                    kind, reason, answer, correctness, depth, clarity, structure,
-                   missing, topic, key_points, strong_answer)
-                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                   missing, topic, key_points, strong_answer, scores)
+                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     scorecard["session_id"],
@@ -81,14 +104,12 @@ async def save(scorecard: dict[str, Any], user_id: str, question_total: int) -> 
                     turn.get("kind") or "initial",
                     turn.get("reason"),
                     turn.get("answer") or "",
-                    _score(turn, "correctness"),
-                    _score(turn, "depth"),
-                    _score(turn, "clarity"),
-                    _score(turn, "structure"),
+                    *_score_columns(score, round),
                     Json(score.get("missing") or []),
                     turn.get("topic") or scorecard.get("topic"),
                     Json(score["key_points"]) if score.get("key_points") else None,
                     score.get("strong_answer") or None,
+                    _score_map(score, round),
                 ),
             )
 

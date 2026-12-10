@@ -1,5 +1,6 @@
 import json
 from collections.abc import AsyncIterator
+from typing import Any
 
 from anthropic import AsyncAnthropic
 
@@ -89,12 +90,12 @@ class AnthropicProvider:
         self._model = model
         self._grade_effort = grade_effort
         self._question_effort = question_effort
-        self._fallbacks: dict[str, object] = (
+        self._fallbacks: dict[str, Any] = (
             {"betas": [FALLBACK_BETA], "fallbacks": "default"} if enable_fallbacks else {}
         )
         self._supports_tuning = not model.startswith(NO_TUNING_PREFIXES)
 
-    def _question_tuning(self) -> dict[str, object]:
+    def _question_tuning(self) -> dict[str, Any]:
         if not self._supports_tuning:
             return {"thinking": {"type": "disabled"}}
         return {
@@ -102,7 +103,7 @@ class AnthropicProvider:
             "output_config": {"effort": self._question_effort},
         }
 
-    def _grade_tuning(self) -> dict[str, object]:
+    def _grade_tuning(self) -> dict[str, Any]:
         schema = {"type": "json_schema", "schema": SCORE_SCHEMA}
         if not self._supports_tuning:
             return {"output_config": {"format": schema}}

@@ -1,5 +1,6 @@
 import logging
 
+from ..graph.state import Round
 from . import pool
 
 log = logging.getLogger("mettle.progress")
@@ -11,6 +12,7 @@ async def record_start(
     topic: str | None,
     difficulty: str,
     mode: str,
+    round: Round,
 ) -> None:
     if not pool.enabled():
         return
@@ -20,11 +22,11 @@ async def record_start(
             await handle.execute(
                 """
                 insert into public.sessions
-                  (id, user_id, topic, difficulty, mode, model, answered_count)
-                values (%s, %s, %s, %s, %s, '', 0)
+                  (id, user_id, topic, difficulty, mode, round, model, answered_count)
+                values (%s, %s, %s, %s, %s, %s, '', 0)
                 on conflict (id) do nothing
                 """,
-                (session_id, user_id, topic, difficulty, mode),
+                (session_id, user_id, topic, difficulty, mode, round),
             )
     except Exception:
         log.exception("could not record the start of session=%s", session_id)
@@ -36,6 +38,7 @@ async def record_answer(
     topic: str | None,
     difficulty: str,
     mode: str,
+    round: Round,
 ) -> bool:
     if not pool.enabled():
         return False
@@ -44,13 +47,13 @@ async def record_answer(
         found = await handle.execute(
             """
             insert into public.sessions
-              (id, user_id, topic, difficulty, mode, model, answered_count)
-            values (%s, %s, %s, %s, %s, '', 1)
+              (id, user_id, topic, difficulty, mode, round, model, answered_count)
+            values (%s, %s, %s, %s, %s, %s, '', 1)
             on conflict (id) do update
                set answered_count = public.sessions.answered_count + 1
             returning answered_count
             """,
-            (session_id, user_id, topic, difficulty, mode),
+            (session_id, user_id, topic, difficulty, mode, round),
         )
         row = await found.fetchone()
 

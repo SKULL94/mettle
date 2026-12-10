@@ -1,4 +1,6 @@
-from typing import Any, TypedDict
+from typing import Any, Literal, TypedDict
+
+Round = Literal["interview", "coding"]
 
 
 class Turn(TypedDict):
@@ -27,6 +29,7 @@ class PendingQuestion(TypedDict):
 class InterviewState(TypedDict, total=False):
     session_id: str
     user_id: str
+    round: Round
     topic: str
     topic_plan: list[str]
     difficulty: str
@@ -50,10 +53,12 @@ def initial_state(
     difficulty: str,
     question_total: int,
     topic_plan: list[str] | None = None,
+    round: Round = "interview",
 ) -> InterviewState:
     return InterviewState(
         session_id=session_id,
         user_id=user_id,
+        round=round,
         topic=topic,
         topic_plan=list(topic_plan or []),
         difficulty=difficulty,

@@ -158,6 +158,7 @@ async def create_session(
         topic=handle.topic,
         difficulty=handle.difficulty,
         mode="quick_check" if handle.topic == MIXED_TOPIC else "topic",
+        round=handle.round,
     )
     return CreateSessionResponse(
         session_id=handle.session_id,
@@ -246,6 +247,7 @@ async def _count_submission(
         topic=handle.topic,
         difficulty=handle.difficulty,
         mode="quick_check" if handle.topic == MIXED_TOPIC else "topic",
+        round=handle.round,
     )
     if not first:
         return

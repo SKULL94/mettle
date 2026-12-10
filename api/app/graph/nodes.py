@@ -302,6 +302,7 @@ async def _persist(scorecard: dict[str, Any], state: InterviewState) -> None:
             scorecard,
             user_id=state.get("user_id") or "",
             question_total=state["question_total"],
+            round=state.get("round") or "interview",
         )
     except Exception:
         log.exception("could not persist session=%s", state["session_id"])
