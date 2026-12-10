@@ -135,6 +135,12 @@ class ProgressSummaryOut(BaseModel):
     practise_next: str
 
 
+class RoundStatsOut(BaseModel):
+    scored: int
+    skipped: int
+    change: int | None = None
+
+
 class SummaryResponse(BaseModel):
     first_name: str = ""
     plan: str
@@ -145,6 +151,9 @@ class SummaryResponse(BaseModel):
     interview_count: int = 0
     theory_score: int | None = None
     coding_score: int | None = None
+    theory: RoundStatsOut | None = None
+    coding: RoundStatsOut | None = None
+    coding_skills: dict[str, float] = Field(default_factory=dict)
     readiness: int | None = None
     readiness_band: str | None = None
     topics: list[TopicProgressOut] = Field(default_factory=list)

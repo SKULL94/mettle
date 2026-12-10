@@ -307,6 +307,8 @@ async def test_a_coding_round_only_moves_the_coding_and_overall_scores(user_id: 
         "completed_interviews",
         "recent",
         "coding_score",
+        "coding",
+        "coding_skills",
         "readiness",
         "readiness_band",
     }
