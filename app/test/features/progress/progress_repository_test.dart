@@ -65,8 +65,6 @@ void main() {
       expect(after.history, hasLength(3));
       expect(after.trend, before.trend);
       expect(after.trend, [40, 80]);
-      expect(after.mastery.single.score, before.mastery.single.score);
-      expect(after.mastery.single.sessionCount, 2);
     },
   );
 
@@ -75,6 +73,5 @@ void main() {
 
     expect(overview.history, hasLength(1));
     expect(overview.trend, isEmpty);
-    expect(overview.mastery, isEmpty);
   });
 }

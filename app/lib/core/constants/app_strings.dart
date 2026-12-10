@@ -495,9 +495,6 @@ abstract final class AppStrings {
   static String sessionCount(int count) =>
       count == 1 ? '1 session' : '$count sessions';
 
-  static String topicCount(int count) =>
-      count == 1 ? '1 topic' : '$count topics';
-
   static String questionCount(int count) =>
       count == 1 ? '1 question' : '$count questions';
 
@@ -579,18 +576,7 @@ abstract final class AppStrings {
   static const startACodingRound = 'Start a coding round';
   static const startAnInterview = 'Start an interview';
 
-  static const filterNote = 'Filters the trend and the session list';
-  static const scoreTrend = 'Score trend';
-  static const trendEmpty = 'No scored sessions yet.';
 
-  static String interviewReadyLine(int score) => 'interview ready $score+';
-
-  static String trendSemantics(String type, List<int> scores) =>
-      '$type scores, oldest first: ${scores.join(', ')}';
-
-  static const theoryMastery = 'Theory: topic mastery';
-  static const masteryEmpty =
-      'Practise a topic on its own and it will show up here.';
   static const codingSkills = 'Coding: skills';
 
   static String averageOfRounds(int count) =>
@@ -629,9 +615,6 @@ abstract final class AppStrings {
       count == 1 ? 'the only question skipped' : 'all $count questions skipped';
 
   static const notCounted = 'not counted in averages';
-
-  static String masterySemantics(String topic, int score, String band) =>
-      '$topic, average $score out of 100, $band';
 
   static String needsAttention(int count) => 'Needs attention ($count)';
 

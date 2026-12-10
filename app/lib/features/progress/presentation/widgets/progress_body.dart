@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/mettle_space.dart';
-import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/widgets/mettle/buttons.dart';
 import '../../../../core/widgets/page_frame.dart';
 import '../../../../core/widgets/section_header.dart';
@@ -16,11 +15,10 @@ import '../../../sessions/presentation/widgets/session_filter_tabs.dart';
 import '../../../sessions/presentation/widgets/session_list.dart';
 import '../../../sessions/presentation/widgets/session_table.dart';
 import '../../domain/entities/progress_overview.dart';
-import 'mastery_cards.dart';
+import 'coding_skills_card.dart';
 import 'readiness_cards.dart';
-import 'score_trend_card.dart';
 
-class ProgressBody extends StatefulWidget {
+class ProgressBody extends StatelessWidget {
   const ProgressBody({required this.overview, this.summary, super.key});
 
   final ProgressOverview overview;
@@ -29,26 +27,8 @@ class ProgressBody extends StatefulWidget {
   final UserSummary? summary;
 
   @override
-  State<ProgressBody> createState() => _ProgressBodyState();
-}
-
-class _ProgressBodyState extends State<ProgressBody> {
-  SessionFilter _filter = SessionFilter.all;
-
-  /// Coding stays hidden until it is offered or the user has done a round.
-  bool get _showCoding =>
-      widget.overview.hasCoding || (widget.summary?.offersCoding ?? false);
-
-  List<SessionFilter> get _filters => [
-    SessionFilter.all,
-    SessionFilter.theory,
-    if (widget.overview.hasCoding) SessionFilter.coding,
-  ];
-
-  @override
   Widget build(BuildContext context) {
-    final summary = widget.summary;
-    final sessions = _filter.of(widget.overview.history);
+    final summary = this.summary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,62 +37,47 @@ class _ProgressBodyState extends State<ProgressBody> {
         if (summary != null)
           ReadinessCards(
             summary: summary,
-            overview: widget.overview,
-            showCoding: _showCoding,
+            overview: overview,
+            showCoding: overview.hasCoding || summary.offersCoding,
           ),
-        if (_showCoding)
-          Wrap(
-            spacing: MettleSpace.s4,
-            runSpacing: MettleSpace.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SessionFilterTabs(
-                filters: _filters,
-                selected: _filter,
-                onSelected: (filter) => setState(() => _filter = filter),
-              ),
-              Text(AppStrings.filterNote, style: context.text.bodySmall),
-            ],
+        if (summary?.weakestSkill case final weakest?)
+          CodingSkillsCard(
+            skills: summary!.codingSkills,
+            weakest: weakest,
+            rounds: summary.coding.scored,
           ),
-        ScoreTrendCard(sessions: sessions),
-        PaneRow(
-          stacked: !context.isWideWindow,
-          panes: [
-            (
-              flex: 1,
-              child: TopicMasteryCard(mastery: widget.overview.mastery),
-            ),
-            if (summary?.weakestSkill case final weakest?)
-              (
-                flex: 1,
-                child: CodingSkillsCard(
-                  skills: summary!.codingSkills,
-                  weakest: weakest,
-                  rounds: summary.coding.scored,
-                ),
-              ),
-          ],
-        ),
-        _Sessions(sessions: sessions),
+        _Sessions(overview: overview),
       ],
     );
   }
 }
 
-class _Sessions extends StatelessWidget {
-  const _Sessions({required this.sessions});
+class _Sessions extends StatefulWidget {
+  const _Sessions({required this.overview});
 
+  final ProgressOverview overview;
+
+  @override
+  State<_Sessions> createState() => _SessionsState();
+}
+
+class _SessionsState extends State<_Sessions> {
   static const _limit = 5;
 
-  final List<SessionSummary> sessions;
+  SessionFilter _filter = SessionFilter.all;
+
+  void _open(SessionSummary session) => context.pushNamed(
+    AppRoutes.scorecardName,
+    pathParameters: {AppRoutes.idParam: session.id},
+  );
 
   @override
   Widget build(BuildContext context) {
+    final overview = widget.overview;
+    final canFilter = overview.hasCoding && overview.hasTheory;
+    final filter = canFilter ? _filter : SessionFilter.all;
+    final sessions = filter.of(overview.history);
     final latest = sessions.take(_limit).toList();
-    void open(SessionSummary session) => context.pushNamed(
-      AppRoutes.scorecardName,
-      pathParameters: {AppRoutes.idParam: session.id},
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,10 +97,19 @@ class _Sessions extends StatelessWidget {
             ),
           ],
         ),
+        if (canFilter)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SessionFilterTabs(
+              filters: SessionFilter.values,
+              selected: filter,
+              onSelected: (filter) => setState(() => _filter = filter),
+            ),
+          ),
         if (context.isWideWindow)
-          SessionTable(sessions: latest, onSelected: open)
+          SessionTable(sessions: latest, onSelected: _open)
         else
-          SessionList(sessions: latest, onSelected: open),
+          SessionList(sessions: latest, onSelected: _open),
       ],
     );
   }

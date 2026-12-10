@@ -4,7 +4,6 @@ import '../../../../core/result/result.dart';
 import '../../../sessions/data/datasources/session_local_data_source.dart';
 import '../../../sessions/domain/entities/session_round.dart';
 import '../../../sessions/domain/entities/session_summary.dart';
-import '../../../sessions/domain/entities/topic_mastery.dart';
 import '../../domain/entities/progress_overview.dart';
 import '../../domain/repositories/progress_repository.dart';
 
@@ -31,7 +30,6 @@ final class ProgressRepositoryImpl implements ProgressRepository {
       return Success(
         ProgressOverview(
           trend: _trend(sessions, SessionRound.interview),
-          mastery: TopicMastery.fromSessions(sessions),
           history: sessions,
           codingTrend: _trend(sessions, SessionRound.coding),
         ),

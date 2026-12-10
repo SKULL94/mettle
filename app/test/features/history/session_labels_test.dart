@@ -50,7 +50,7 @@ void main() {
     when(repository.watchSessions).thenAnswer((_) => const Stream.empty());
     when(repository.getOverview).thenAnswer(
       (_) async => Success(
-        ProgressOverview(trend: const [], mastery: const [], history: sessions),
+        ProgressOverview(trend: const [], history: sessions),
       ),
     );
     final cubit = ProgressCubit(

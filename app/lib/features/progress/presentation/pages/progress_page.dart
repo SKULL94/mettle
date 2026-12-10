@@ -18,7 +18,6 @@ import '../../../sessions/presentation/widgets/session_list.dart';
 import '../cubit/progress_cubit.dart';
 import '../cubit/progress_state.dart';
 import '../widgets/progress_body.dart';
-import '../widgets/topic_mastery_skeleton.dart';
 import '../widgets/trend_card_skeleton.dart';
 
 class ProgressPage extends StatelessWidget {
@@ -118,8 +117,6 @@ class _ProgressSkeleton extends StatelessWidget {
       padding: const EdgeInsets.all(AppDimens.md),
       children: const [
         TrendCardSkeleton(),
-        SizedBox(height: AppDimens.xl),
-        TopicMasteryListSkeleton(),
         SizedBox(height: AppDimens.xl),
         SessionListSkeleton(),
       ],

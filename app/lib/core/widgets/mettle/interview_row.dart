@@ -22,11 +22,9 @@ String interviewDateLabel(DateTime? when) {
   };
 }
 
-const interviewReadyScore = 70;
-
 ReadinessBand bandOf(int score) {
   if (score < 40) return ReadinessBand.needsWork;
-  if (score < interviewReadyScore) return ReadinessBand.developing;
+  if (score < 70) return ReadinessBand.developing;
   return ReadinessBand.interviewReady;
 }
 
