@@ -295,7 +295,7 @@ abstract final class AppStrings {
   static const shellHistory = 'History';
   static const shellNewInterview = 'New interview';
   static const shellProgressLocked =
-      'Progress unlocks after your first interview.';
+      'Progress unlocks after your first session.';
   static const shellAccountMenu = 'Account menu';
   static const shellSettings = 'Settings';
   static const shellProfile = 'Profile';
@@ -510,6 +510,13 @@ abstract final class AppStrings {
   static const history = 'History';
   static const progressEmptyTitle = 'Nothing to chart yet';
   static const progressEmptyBody = 'Complete a session to see your progress.';
+
+  static const latestScore = 'LATEST SCORE';
+  static const trendNeedsMore = 'Complete one more to see your trend.';
+  static const progressNoInterviews =
+      'No interviews yet. Start one from the dashboard.';
+  static const progressNoCoding =
+      'No coding rounds yet. Start one from the dashboard.';
 
   static String trendOldest(int score) => 'Oldest $score';
 

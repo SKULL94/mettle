@@ -12,6 +12,21 @@ class CodingScores {
     required this.flutterIdioms,
   });
 
+  /// The mean of several rounds, or null when there are none.
+  static CodingScores? averageOf(List<CodingScores> rounds) {
+    if (rounds.isEmpty) return null;
+
+    int mean(int Function(CodingScores) score) =>
+        (rounds.map(score).reduce((a, b) => a + b) / rounds.length).round();
+
+    return CodingScores(
+      correctness: mean((round) => round.correctness),
+      edgeCases: mean((round) => round.edgeCases),
+      readability: mean((round) => round.readability),
+      flutterIdioms: mean((round) => round.flutterIdioms),
+    );
+  }
+
   final int correctness;
   final int edgeCases;
   final int readability;
