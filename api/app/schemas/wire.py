@@ -63,13 +63,25 @@ class CatalogResponse(BaseModel):
     difficulties: list[DifficultyOut]
 
 
+class PendingQuestionOut(BaseModel):
+    """The question as the candidate may see it, without its answer key."""
+
+    question_id: str
+    text: str
+    index: int
+    total: int
+    kind: str
+    reason: str | None
+    topic: str
+
+
 class SessionStateResponse(BaseModel):
     session_id: str
     topic: str
     question_total: int
     asked_count: int
     questions_remaining: int
-    pending: dict[str, Any] | None
+    pending: PendingQuestionOut | None
     history: list[dict[str, Any]]
     finished: bool
 
@@ -125,6 +137,7 @@ class SummaryResponse(BaseModel):
     free_remaining: int
     bonus_credits: int = 0
     completed_interviews: int
+    interview_count: int = 0
     readiness: int | None = None
     readiness_band: str | None = None
     topics: list[TopicProgressOut] = Field(default_factory=list)
