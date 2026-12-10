@@ -560,6 +560,11 @@ abstract final class AppStrings {
       count == 1 ? '1 interview' : '$count interviews';
 
   static String scoredRounds(int scored, int skipped) {
+    if (scored == 0) {
+      return skipped == 1
+          ? '1 round, all questions skipped'
+          : '$skipped rounds, all questions skipped';
+    }
     final rounds = scored == 1 ? '1 scored round' : '$scored scored rounds';
     return skipped == 0 ? rounds : '$rounds, $skipped skipped';
   }

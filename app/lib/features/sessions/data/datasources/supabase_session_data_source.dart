@@ -41,7 +41,11 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
           .limit(limit),
     );
 
-    return [for (final row in rows) _toModel(row)];
+    // A session gets its turns when it finishes, so one left early has none.
+    return [
+      for (final row in rows)
+        if (row case {'turns': [_, ...]}) _toModel(row),
+    ];
   }
 
   @override
