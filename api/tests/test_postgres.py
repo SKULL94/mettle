@@ -12,11 +12,14 @@ from urllib.parse import urlsplit
 import psycopg
 import pytest
 
+from app.api.v1.routes import _count_submission
 from app.config import Settings
 from app.graph import nodes
 from app.graph.state import initial_state
 from app.providers.base import DIMENSIONS
 from app.schemas.wire import SummaryResponse
+from app.session.emitter import SessionEmitter
+from app.session.registry import SessionHandle
 from app.share import content, image
 from app.store import pool, progress, results, shares, summary
 from app.store.checkpointer import open_checkpointer
@@ -169,6 +172,71 @@ async def test_a_coding_round_keeps_its_round(user_id: str) -> None:
         {"id": "sesn_finished", "round": "coding"},
         {"id": "sesn_started", "round": "coding"},
     ]
+
+
+async def test_a_database_set_up_by_hand_can_save_every_round(settings: Settings) -> None:
+    """The live database has older rules than the ones a new one gets."""
+    user = str(uuid.uuid4())
+    async with await psycopg.AsyncConnection.connect(
+        settings.postgres_dsn, autocommit=True
+    ) as old:
+        await old.execute(
+            """
+            create table public.sessions (
+              id text primary key,
+              user_id uuid not null references auth.users on delete cascade,
+              topic text,
+              completed_at timestamptz default now(),
+              mode text not null default 'topic',
+              constraint sessions_mode_check check (mode in ('quick_check', 'topic'))
+            )
+            """
+        )
+        await old.execute(
+            """
+            create table public.turns (
+              session_id text not null references public.sessions on delete cascade,
+              position int not null,
+              question_id text not null,
+              question text not null,
+              total int not null,
+              kind text not null,
+              reason text,
+              answer text,
+              correctness int,
+              depth int,
+              clarity int,
+              structure int,
+              missing jsonb not null default '[]',
+              primary key (session_id, position)
+            )
+            """
+        )
+        await old.execute("insert into auth.users (id) values (%s)", (user,))
+
+    await _start_up(settings)
+    await pool.close_pool()
+    await _start_up(settings)
+
+    for round in ("interview", "coding"):
+        handle = SessionHandle(
+            session_id=f"sesn_{round}",
+            user_id=user,
+            topic="fundamentals",
+            difficulty="easy",
+            question_total=3,
+            emitter=SessionEmitter(),
+            round=round,
+        )
+        await _count_submission(handle, user)
+
+    card = _scorecard("sesn_interview")
+    card["turns"].append({**card["turns"][0], "question_id": "q-0-f", "kind": "follow_up"})
+    await results.save(card, user_id=user, question_total=3)
+
+    saved = await _query("select kind from public.turns order by ordinal")
+    assert [row["kind"] for row in saved][-1] == "follow_up"
+    assert len(await _query("select id from public.sessions where answered_count = 1")) == 2
 
 
 async def test_an_unknown_round_is_refused(user_id: str) -> None:

@@ -143,6 +143,20 @@ alter table public.turns
   add column if not exists scores        jsonb,
   add column if not exists details       jsonb;
 
+-- Older databases keyed turns by position, which a follow-up shares with its
+-- question, so saving an interview that had a follow-up failed.
+do $$
+begin
+  if (select pg_get_constraintdef(oid) from pg_constraint
+       where conrelid = 'public.turns'::regclass and contype = 'p')
+     = 'PRIMARY KEY (session_id, "position")' then
+    alter table public.turns drop constraint turns_pkey;
+  end if;
+end $$;
+
+alter table public.turns
+  add column if not exists id bigint generated always as identity primary key;
+
 create index if not exists sessions_user_completed_idx
   on public.sessions (user_id, completed_at desc);
 

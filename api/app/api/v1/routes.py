@@ -173,8 +173,6 @@ async def create_session(
 
 
 def _mode(handle: registry.SessionHandle) -> str:
-    if handle.round == "coding":
-        return "coding"
     return "quick_check" if handle.topic == MIXED_TOPIC else "topic"
 
 
