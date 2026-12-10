@@ -380,7 +380,7 @@ abstract final class AppStrings {
       'Write a snippet and fix a broken screen in a real code editor.';
   static const newBadge = 'NEW';
   static const startCodingRound = 'Start coding round';
-  static const codingHint = 'Best on a laptop. Works on a phone.';
+  static const codingHint = 'Best on a laptop.';
   static const codingLevelMissing =
       'No coding rounds at this level yet. Try another level.';
 
