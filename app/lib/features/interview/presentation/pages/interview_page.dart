@@ -7,18 +7,26 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/window_size.dart';
+import '../../../coding/presentation/widgets/coding_workspace.dart';
+import '../../../sessions/domain/entities/session_round.dart';
 import '../bloc/interview_bloc.dart';
 import '../bloc/interview_event.dart';
 import '../bloc/interview_state.dart';
 import '../widgets/answer_composer.dart';
+import '../widgets/end_session.dart';
 import '../widgets/interview_workspace.dart';
 import '../widgets/previous_answer.dart';
 import '../widgets/question_card.dart';
 
 class InterviewPage extends StatelessWidget {
-  const InterviewPage({required this.sessionId, super.key});
+  const InterviewPage({
+    required this.sessionId,
+    this.round = SessionRound.interview,
+    super.key,
+  });
 
   final String sessionId;
+  final SessionRound round;
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +37,15 @@ class InterviewPage extends StatelessWidget {
         submitAnswer: sl(),
         skipQuestion: sl(),
       )..add(const InterviewStarted()),
-      child: const InterviewView(),
+      child: InterviewView(round: round),
     );
   }
 }
 
 class InterviewView extends StatelessWidget {
-  const InterviewView({super.key});
+  const InterviewView({this.round = SessionRound.interview, super.key});
+
+  final SessionRound round;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +59,9 @@ class InterviewView extends StatelessWidget {
       ),
       child: BlocBuilder<InterviewBloc, InterviewState>(
         builder: (context, state) {
+          if (round == SessionRound.coding) {
+            return CodingWorkspace(state: state);
+          }
           if (context.isWideWindow) return InterviewWorkspace(state: state);
 
           return Scaffold(
@@ -72,6 +85,11 @@ class _InterviewAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       centerTitle: true,
+      leading: IconButton(
+        onPressed: () => confirmEndSession(context),
+        tooltip: AppStrings.endSession,
+        icon: const Icon(Icons.close_rounded),
+      ),
       title: BlocBuilder<InterviewBloc, InterviewState>(
         buildWhen: (p, c) =>
             p.answeredCount != c.answeredCount ||

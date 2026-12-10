@@ -15,7 +15,7 @@ def route_after_grade(state: InterviewState) -> str:
 
 
 def build_graph(checkpointer: Any) -> Any:
-    graph: StateGraph = StateGraph(InterviewState)
+    graph: StateGraph[InterviewState] = StateGraph(InterviewState)
 
     graph.add_node("plan_interview", plan_interview)
     graph.add_node("ask_question", ask_question)

@@ -6,23 +6,18 @@ from typing import Any
 from langgraph.types import interrupt
 
 from ..data.catalog import BankQuestion, Seed, Topic, resolve
-from ..providers.base import DIMENSIONS, GradeRequest, QuestionRequest, TurnScore
+from ..providers.base import CODING_DIMENSIONS, DIMENSIONS, GradeRequest, QuestionRequest, TurnScore
 from ..providers.factory import get_provider
 from ..session import bus
 from ..store import referrals, results
+from . import coding
 from .rubric import MAX_FOLLOW_UP_DEPTH, WEAK_DIMENSION_THRESHOLD
 from .scoring import apply_answer_key, unanswered
-from .state import InterviewState, PendingQuestion, Turn
+from .state import InterviewState, PendingQuestion, Turn, question_event
 
 log = logging.getLogger("mettle.graph")
 
 SCRIPTED_WORD_DELAY = 0.02
-
-
-async def _emit(session_id: str, event: str, data: dict[str, Any]) -> None:
-    emitter = bus.emitter_for(session_id)
-    if emitter is not None:
-        await emitter.emit(event, data)
 
 
 Planned = BankQuestion | Seed
@@ -61,7 +56,7 @@ def planned_question(topic: Topic, session_id: str, asked_count: int) -> Planned
 
 async def _stream_scripted(session_id: str, text: str) -> str:
     for position, word in enumerate(text.split()):
-        await _emit(
+        await bus.emit(
             session_id,
             "question.delta",
             {"text": word if position == 0 else f" {word}"},
@@ -74,7 +69,7 @@ async def _stream_generated(session_id: str, request: QuestionRequest) -> str:
     pieces: list[str] = []
     async for piece in get_provider().stream_question(request):
         pieces.append(piece)
-        await _emit(session_id, "question.delta", {"text": piece})
+        await bus.emit(session_id, "question.delta", {"text": piece})
     return "".join(pieces)
 
 
@@ -116,6 +111,9 @@ async def plan_interview(state: InterviewState) -> dict[str, Any]:
 
 
 async def ask_question(state: InterviewState) -> dict[str, Any]:
+    if state.get("round") == "coding":
+        return await coding.ask_question(state)
+
     session_id = state["session_id"]
     is_follow_up = state["follow_up_depth"] > 0
     index = state["asked_count"] + 1
@@ -123,7 +121,7 @@ async def ask_question(state: InterviewState) -> dict[str, Any]:
     kind = "follow_up" if is_follow_up else "initial"
     reason = state["follow_up_reason"] if is_follow_up else None
 
-    await _emit(
+    await bus.emit(
         session_id,
         "turn.started",
         {
@@ -193,18 +191,7 @@ async def ask_question(state: InterviewState) -> dict[str, Any]:
         strong_answer=strong_answer,
     )
 
-    await _emit(
-        session_id,
-        "question.done",
-        {
-            "question_id": question_id,
-            "text": text,
-            "index": index,
-            "total": total,
-            "kind": kind,
-            "reason": reason,
-        },
-    )
+    await bus.emit(session_id, "question.done", question_event(pending))
 
     return {"pending": pending}
 
@@ -212,16 +199,29 @@ async def ask_question(state: InterviewState) -> dict[str, Any]:
 async def await_answer(state: InterviewState) -> dict[str, Any]:
     pending = state["pending"]
     answer = interrupt({"question_id": pending["question_id"] if pending else None})
-    return {"last_answer": answer if isinstance(answer, str) else ""}
+    if isinstance(answer, dict):
+        return {
+            "last_answer": str(answer.get("answer") or ""),
+            "last_explanation": str(answer.get("explanation") or ""),
+            "last_is_code": bool(answer.get("is_code")),
+        }
+    return {
+        "last_answer": answer if isinstance(answer, str) else "",
+        "last_explanation": "",
+        "last_is_code": False,
+    }
 
 
 async def grade_answer(state: InterviewState) -> dict[str, Any]:
+    if state.get("round") == "coding":
+        return await coding.grade_answer(state)
+
     session_id = state["session_id"]
     pending = state["pending"]
     if pending is None:
         return {}
 
-    await _emit(session_id, "grade.started", {})
+    await bus.emit(session_id, "grade.started", {})
 
     points = list(pending.get("must_cover") or [])
     if not state["last_answer"].strip():
@@ -241,7 +241,7 @@ async def grade_answer(state: InterviewState) -> dict[str, Any]:
         score = apply_answer_key(graded, points)
     score = score.model_copy(update={"strong_answer": pending.get("strong_answer") or ""})
 
-    await _emit(
+    await bus.emit(
         session_id,
         "grade.done",
         {
@@ -302,6 +302,7 @@ async def _persist(scorecard: dict[str, Any], state: InterviewState) -> None:
             scorecard,
             user_id=state.get("user_id") or "",
             question_total=state["question_total"],
+            round=state.get("round") or "interview",
         )
     except Exception:
         log.exception("could not persist session=%s", state["session_id"])
@@ -312,16 +313,22 @@ async def _persist(scorecard: dict[str, Any], state: InterviewState) -> None:
 
 async def summarize(state: InterviewState) -> dict[str, Any]:
     history = state["history"]
-    scored = [turn["score"] for turn in history if turn.get("score")]
+    is_coding = state.get("round") == "coding"
+    names = CODING_DIMENSIONS if is_coding else DIMENSIONS
+    scored = (
+        coding.scored_turns(history)
+        if is_coding
+        else [turn["score"] for turn in history if turn.get("score")]
+    )
 
     def mean(dimension: str) -> int:
         if not scored:
             return 0
         return round(sum(int(s[dimension]) for s in scored) / len(scored))
 
-    dimensions = {name: mean(name) for name in DIMENSIONS}
+    dimensions = {name: mean(name) for name in names}
     total = sum(dimensions.values())
-    overall = round(total / (len(DIMENSIONS) * 5) * 100)
+    overall = round(total / (len(names) * 5) * 100)
 
     missing: list[str] = []
     for item in scored:
@@ -341,7 +348,7 @@ async def summarize(state: InterviewState) -> dict[str, Any]:
 
     await _persist(scorecard, state)
 
-    await _emit(
+    await bus.emit(
         state["session_id"],
         "session.done",
         {"scorecard_url": f"/v1/sessions/{state['session_id']}/scorecard"},

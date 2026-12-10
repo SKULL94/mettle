@@ -13,6 +13,7 @@ import '../../../../core/widgets/shell/app_scaffold.dart';
 import '../../../../core/widgets/shell/shell_host.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../pro/presentation/pages/pro_page.dart';
+import '../../../sessions/domain/entities/session_round.dart';
 import '../../../share/domain/entities/referral_claim_outcome.dart';
 import '../../../share/presentation/cubit/referral_claim_cubit.dart';
 import '../../../../core/widgets/mettle_snack_bar.dart';
@@ -79,11 +80,14 @@ class DashboardView extends StatelessWidget {
 
   void _onQuickStart(BuildContext context, QuickStartState state) {
     switch (state) {
-      case QuickStartReady(:final sessionId):
+      case QuickStartReady(:final sessionId, :final round):
         context.read<QuickStartCubit>().reset();
         context.pushNamed(
           AppRoutes.sessionName,
           pathParameters: {AppRoutes.idParam: sessionId},
+          queryParameters: {
+            if (round == SessionRound.coding) AppRoutes.roundParam: round.name,
+          },
         );
       case QuickStartFailed(:final message):
         showMettleSnackBar(context, message);
@@ -156,8 +160,12 @@ class _Loaded extends StatelessWidget {
                   summary: summary,
                   setup: setup,
                   starting: starting,
-                  onStart: () =>
-                      context.read<QuickStartCubit>().start(setup.level),
+                  onStart: () => context.read<QuickStartCubit>().start(
+                    setup.level,
+                    round: summary.offersCoding
+                        ? setup.round
+                        : SessionRound.interview,
+                  ),
                   onTopic: () => context.read<InterviewSetupCubit>().setMode(
                     InterviewMode.topic,
                   ),
@@ -169,6 +177,11 @@ class _Loaded extends StatelessWidget {
                   summary: summary,
                   greetingName: greetingName,
                   setup: setup,
+                  starting: starting,
+                  onStartCoding: () => context.read<QuickStartCubit>().start(
+                    setup.level,
+                    round: SessionRound.coding,
+                  ),
                   onPractise: (item) => _practise(context, item),
                   onContinue: canContinue
                       ? () => _toBrief(context, setup)

@@ -10,13 +10,19 @@ import '../../../../core/widgets/section_header.dart';
 import '../../../sessions/presentation/widgets/session_table.dart';
 import '../../domain/entities/progress_overview.dart';
 import '../cubit/progress_cubit.dart';
+import 'round_progress.dart';
 import 'topic_mastery_list.dart';
 import 'trend_card.dart';
 
 class ProgressDashboard extends StatelessWidget {
-  const ProgressDashboard({required this.overview, super.key});
+  const ProgressDashboard({
+    required this.overview,
+    required this.showCoding,
+    super.key,
+  });
 
   final ProgressOverview overview;
+  final bool showCoding;
 
   @override
   Widget build(BuildContext context) {
@@ -38,24 +44,28 @@ class ProgressDashboard extends StatelessWidget {
             ),
           ],
         ),
-        TrendCard(trend: overview.trend),
-        const SizedBox(height: AppDimens.xl),
-        SectionHeader(
-          title: AppStrings.topicMastery,
-          trailing: MetaTag(
-            label: AppStrings.topicCount(overview.mastery.length),
-          ),
-        ),
-        const SizedBox(height: AppDimens.md),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppDimens.panelMaxWidth,
+        if (showCoding)
+          RoundProgress(overview: overview)
+        else ...[
+          TrendCard(trend: overview.trend),
+          const SizedBox(height: AppDimens.xl),
+          SectionHeader(
+            title: AppStrings.topicMastery,
+            trailing: MetaTag(
+              label: AppStrings.topicCount(overview.mastery.length),
             ),
-            child: TopicMasteryList(mastery: overview.mastery),
           ),
-        ),
+          const SizedBox(height: AppDimens.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppDimens.panelMaxWidth,
+              ),
+              child: TopicMasteryList(mastery: overview.mastery),
+            ),
+          ),
+        ],
         const SizedBox(height: AppDimens.xl),
         SectionHeader(
           title: AppStrings.history,

@@ -54,6 +54,7 @@ class FirstVisitView extends StatelessWidget {
                 children: [
                   if (setup.isQuickCheck)
                     FirstVisitHero(
+                      summary: summary,
                       setup: setup,
                       firstInterviewFree: summary.firstInterviewFree,
                       starting: starting,

@@ -3,8 +3,8 @@
 ### ▶ [Try it live](https://skull94.github.io/mettle/) · [API health](https://mettle-api-jd5q.onrender.com/healthz)
 
 **AI mock interviews for mobile/Flutter engineers.** Pick a topic, get interviewed by an agent that
-probes deeper when an answer is thin, and get a rubric-scored breakdown with your progress tracked
-over time.
+probes deeper when an answer is thin, or write and fix real code in a coding round. Either way you
+get a rubric-scored breakdown with your progress tracked over time.
 
 Flutter app (Web · Android · iOS) + FastAPI/LangGraph backend in one repo.
 
@@ -19,14 +19,14 @@ from the same codebase and still compile, but are paused until the web experienc
 
 ## 🚧 Status
 
-**In active development — M1 complete; M2 (Phase 2) has answer keys ✅ and share & referrals ✅,
-with the debug round next.** The sections below mark what is implemented versus planned, so nothing
+**In active development — M1 complete; M2 (Phase 2) is built, with the coding round waiting on its
+reviewed questions before users see it.** The sections below mark what is implemented versus planned, so nothing
 here overstates what you'll find if you clone it.
 
 | Milestone | Scope | Status |
 |---|---|---|
 | **M1** | Splash · Home · Interview · Scorecard · Progress (basic) · Settings (basic). Text only, difficulty-tiered topics, end to end · Auth (Google + email) · Supabase-backed session history · Supabase Postgres store · redesigned dashboard + web shell · verbatim question bank | ✅ Complete |
-| **M2** | Phase 2, in this order: **A** answer keys ✅ · **B** shareable scorecard & referral credits ✅ · **C** debug round | 🚧 In progress — A ✅ · B ✅ · C not started |
+| **M2** | Phase 2, in this order: **A** answer keys ✅ · **B** shareable scorecard & referral credits ✅ · **C** coding & debug round ✅ | 🚧 Built — C goes live with its questions |
 | **M3** | Multi-stack catalogues · onboarding (stack · experience · focus) · JD-targeted questions · progress filters · checkpointer resume · human-in-the-loop · voice answers + waveform · Pro plan · **deployed web build ✅** | 🚧 Started |
 
 ### M2 — Phase 2
@@ -35,7 +35,7 @@ here overstates what you'll find if you clone it.
 |---|---|---|---|
 | **A** ✅ | **Answer keys & strong answers** | Reviewed key points and a model answer per bank question. Correctness is computed from key-point coverage instead of judged; the scorecard shows each point as covered / partial / missed, with evidence, plus a collapsible strong answer. Old sessions keep the scores they were saved with | — |
 | **B** ✅ | **Shareable scorecard & referral credits** | A public share link with a rich preview card (topic, level, scores out of 5, never answers), plus an always-available invite link in Settings. When a new user joins through either and finishes a first interview, the sharer earns one free interview, at most 3 a month. The new user keeps the normal free allowance | — (after A for priority) |
-| **C** ⏳ | **Debug round** | A new mode: read a hand-verified Flutter snippet with one bug, tap the buggy line(s), explain what's wrong, why, and the fix. Line-finding is scored exactly, without AI; diagnosis and fix use A's grader. 3 snippets per round, no follow-ups | A |
+| **C** ✅ | **Coding & debug round** | A second kind of session, in a built-in code editor: write two snippets and fix one broken screen. The AI grades the code, comments on specific lines, asks follow-ups, and the scorecard compares it with a strong answer. Hidden until enough questions are reviewed | A |
 
 Out of scope for M2: voice answers · Pro plan payments · other stacks · retry button · daily
 question · timer mode · percentile comparisons · notifications.
@@ -54,7 +54,7 @@ against a live model. Verified on an Android device over Wi-Fi driving the conta
 | **`app/`** | Splash → Dashboard → Interview → Scorecard, plus basic Progress and Settings. Text only, responsive, all four states on every screen. |
 | **`api/`** | The versioned SSE event protocol, the five-node graph with the conditional follow-up edge, the checkpointer, the topic catalogue and the provider adapter. |
 | **The seam** | The SSE protocol is the contract; the Dart `TurnEvent` sealed class is its client-side shape. Both halves live in one repo, so a protocol change is one commit. |
-| **CI/CD** | One workflow: analyze, build the web bundle, publish to Pages on every push to `main`. The API deploys from the same push via `render.yaml`. |
+| **CI/CD** | Checks on every pull request; the web bundle is built and published to Pages on every push to `main`. The API deploys from the same push via `render.yaml`. |
 
 **Out of scope:** voice input · question coverage · progress filters · notifications · role/JD
 onboarding · iOS device testing · running without an API key.
@@ -93,12 +93,13 @@ account, so an interview without one has nothing to attach to.
 |---|---|
 | **Splash** | Async bootstrap — DI, Supabase, prefs, device id — then routes to Sign-in or Dashboard |
 | **Sign-in** | Google and email/password, sign-up, password reset, remember-this-device. Shows an invite banner when the visitor arrived through a share link |
-| **Dashboard** | Three states from `GET /v1/me/summary`: first visit, returning (recommended topic, readiness ring, recent interviews), and free-limit-reached. Free credits include referral bonuses, e.g. *3 of 4 free interviews left (includes 1 bonus)* |
+| **Dashboard** | Choose an interview or a coding round. Three states from `GET /v1/me/summary`: first visit, returning (recommended topic, readiness ring, recent interviews), and free-limit-reached. Free credits include referral bonuses, e.g. *3 of 4 free sessions left (includes 1 bonus)* |
 | **Brief** | Pre-interview confirmation — topic, level, question count, duration |
 | **Interview** | The core loop: streaming questions, `Q 3 of 5` progress, and a **`↳ FOLLOW-UP`** badge when the agent probes deeper instead of advancing |
+| **Coding round** | A code editor with Dart highlighting, bracket checks and, on bug questions, a view of what you changed. Follow-ups can be answered in words or code |
 | **Scorecard** | Rubric scores (correctness · depth · clarity · structure), overall ring, a covered / partial / missed checklist per answer with a collapsible strong answer, and a *was this helpful?* rating. **Share** opens a sheet with a preview card and LinkedIn · X · copy link · system share, and can turn the link off |
-| **History** | Finished interviews grouped by month; any row opens its scorecard |
-| **Progress** | Score trend across the last 10 sessions, topic mastery rows |
+| **History** | Finished sessions grouped by month; any row opens its scorecard |
+| **Progress** | Interview and coding progress side by side: score trends, topic mastery and coding skills |
 | **Settings** | Invite a friend (earn a free interview), privacy policy, clear stored data, delete account, send feedback (bug · idea · other), app version. Reached from the account menu |
 
 Every screen implements all four states — loading, empty, error, loaded — not just the happy path.
@@ -170,7 +171,7 @@ That routing decision travels to the client as a first-class SSE event, which is
 ### HTTP surface
 
 ```
-POST   /v1/sessions                     create a session
+POST   /v1/sessions                     create a session (interview or coding round)
 GET    /v1/sessions/{id}                current session state
 GET    /v1/sessions/{id}/turns/stream   SSE — question tokens + grade events
 POST   /v1/sessions/{id}/answer         submit an answer (idempotent on turn_id)
@@ -291,6 +292,15 @@ development, then in `/etc/secrets/`, where Render mounts them as secret files. 
 question is generated from `topics.yaml` — the app still works, just with less curated questions. The
 startup log reports how many questions and seeds were loaded and where from.
 
+**Coding questions** live in `coding_seeds.yaml`, kept out of the repo the same way. Only entries
+marked `reviewed: true` are used, and a level is offered once it has two to write and one to fix.
+Setting `CODING_SEEDS_PATH` reads the file from a private Supabase Storage bucket instead and checks
+it every few minutes, so questions can change without a deploy.
+
+A coding round is scored on **correctness · edge cases · readability · Flutter idioms**. Correctness
+comes from the answer key as above, and a bug fixed without an explanation loses a point. The code
+doesn't have to compile: a missing bracket costs nothing, wrong logic does.
+
 ---
 
 ## Deployment
@@ -306,7 +316,8 @@ Three free services, no card on file anywhere. Full runbook in [`docs/deploy.md`
 
 `git push` to `main` deploys both halves. `.github/workflows/web.yml` analyzes, builds and publishes
 to Pages; `render.yaml` describes the API as a Docker service with `/healthz` as its health check,
-and Render rebuilds on the same commit.
+and Render rebuilds on the same commit. Every pull request runs `checks.yml` first: the app and API
+are analyzed and tested, including against a real Postgres.
 
 Two things the deployment forces that are worth knowing before reading the code:
 
@@ -385,11 +396,11 @@ Android still runs, though it is on hold: use `dart_defines/emulator.json` (host
 ```
 ├── app/              Flutter application          ✅ in place
 │   ├── lib/core/         constants · di · error · network · platform · result · router · storage · theme · usecase · widgets
-│   └── lib/features/     splash · auth · dashboard · history · interview · sessions · progress · pro · settings · share
+│   └── lib/features/     splash · auth · dashboard · history · interview · coding · sessions · progress · pro · settings · share
 ├── api/              FastAPI + LangGraph service  ✅ in place
 │   └── assets/           share-card fonts (OFL) · default share image
 ├── docs/             product plan · backend plan · auth plan · deployment runbook · architecture/
-├── .github/workflows/  web build + GitHub Pages deploy
+├── .github/workflows/  pull request checks · web build + GitHub Pages deploy
 ├── render.yaml       Render blueprint for the API   ✅ deployed
 ├── CONVENTIONS.md    Flutter conventions (binding, enforced in review)
 └── docker-compose.yml                             ✅ in place

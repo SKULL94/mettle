@@ -32,7 +32,9 @@ def topic_status(score: int | None) -> str:
     return "strong"
 
 
-def session_title(mode: str, topic: str | None, difficulty: str) -> str:
+def session_title(mode: str, topic: str | None, difficulty: str, round: str) -> str:
+    if round == "coding":
+        return f"Coding round · {level_label(difficulty)}"
     return f"{topic_name(mode, topic)} · {level_label(difficulty)}"
 
 
@@ -68,6 +70,9 @@ async def build(user_id: str) -> dict[str, Any]:
         "plan": "free",
         **credits,
         "completed_interviews": 0,
+        "interview_count": 0,
+        "theory_score": None,
+        "coding_score": None,
         "readiness": None,
         "readiness_band": None,
         "topics": _all_topics({}),
@@ -84,7 +89,7 @@ async def build(user_id: str) -> dict[str, Any]:
         sessions = await _rows(
             handle,
             """
-            select id, mode, topic, difficulty, overall, answered_count,
+            select id, mode, round, topic, difficulty, overall, answered_count,
                    completed_at, started_at
               from public.sessions
              where user_id = %s and answered_count > 0
@@ -108,6 +113,7 @@ async def build(user_id: str) -> dict[str, Any]:
               from public.turns t
               join public.sessions s on s.id = t.session_id
              where s.user_id = %s
+               and s.round = 'interview'
                and t.topic is not null
                and t.correctness is not null
              group by t.topic
@@ -115,12 +121,13 @@ async def build(user_id: str) -> dict[str, Any]:
             (user_id,),
         )
 
-    scored = [row for row in sessions if row["overall"] is not None]
-    readiness = (
-        round(sum(int(row["overall"]) for row in scored) / len(scored))
-        if scored
-        else None
-    )
+    # Topic scores and the trend describe interviews only.
+    interviews = [row for row in sessions if row["round"] == "interview"]
+    coding_rounds = [row for row in sessions if row["round"] == "coding"]
+    scored = [row for row in interviews if row["overall"] is not None]
+    theory = _average(scored)
+    coding = _average(coding_rounds)
+    readiness = overall_readiness(theory, coding)
 
     topics = {
         str(row["topic"]): {
@@ -134,6 +141,9 @@ async def build(user_id: str) -> dict[str, Any]:
         "plan": "free",
         **credits,
         "completed_interviews": len(sessions),
+        "interview_count": len(interviews),
+        "theory_score": theory,
+        "coding_score": coding,
         "readiness": readiness,
         "readiness_band": band(readiness) if readiness is not None else None,
         "topics": _all_topics(topics),
@@ -141,6 +151,17 @@ async def build(user_id: str) -> dict[str, Any]:
         "next": _recommendation(topics, sessions),
         "progress": _progress(scored, topics),
     }
+
+
+def _average(sessions: list[dict[str, Any]]) -> int | None:
+    scores = [int(row["overall"]) for row in sessions if row["overall"] is not None]
+    return round(sum(scores) / len(scores)) if scores else None
+
+
+def overall_readiness(theory: int | None, coding: int | None) -> int | None:
+    """Theory and coding count equally once the user has tried both."""
+    scores = [score for score in (theory, coding) if score is not None]
+    return round(sum(scores) / len(scores)) if scores else None
 
 
 def _progress(
@@ -201,7 +222,7 @@ def _recent(row: dict[str, Any]) -> dict[str, Any]:
     return {
         "session_id": row["id"],
         "title": session_title(
-            str(row["mode"]), row["topic"], str(row["difficulty"])
+            str(row["mode"]), row["topic"], str(row["difficulty"]), str(row["round"])
         ),
         "date": when.isoformat() if when is not None else None,
         "questions": int(row["answered_count"]),

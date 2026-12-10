@@ -101,11 +101,15 @@ class UserSummary {
     required this.freeTotal,
     required this.freeRemaining,
     required this.completedInterviews,
+    this.interviewCount = 0,
     this.bonusCredits = 0,
     required this.topics,
     required this.recent,
     this.readiness,
     this.readinessBand,
+    this.theoryScore,
+    this.codingScore,
+    this.codingLevels = const [],
     this.next,
     this.progress,
     this.proPrice,
@@ -121,10 +125,14 @@ class UserSummary {
       freeRemaining = 3,
       bonusCredits = 0,
       completedInterviews = 0,
+      interviewCount = 0,
       topics = const [],
       recent = const [],
       readiness = null,
       readinessBand = null,
+      theoryScore = null,
+      codingScore = null,
+      codingLevels = const [],
       next = null,
       progress = null,
       proPrice = null,
@@ -137,17 +145,31 @@ class UserSummary {
   final int freeTotal;
   final int freeRemaining;
   final int bonusCredits;
+
+  /// Every session, coding rounds included.
   final int completedInterviews;
+
+  final int interviewCount;
   final List<TopicProgress> topics;
   final List<InterviewSummary> recent;
   final int? readiness;
   final ReadinessBand? readinessBand;
+  final int? theoryScore;
+  final int? codingScore;
+
+  /// Levels that have enough coding questions for a round.
+  final List<Level> codingLevels;
   final Recommendation? next;
   final ProgressSummary? progress;
   final String? proPrice;
   final DateTime? nextFreeInterviewAt;
   final bool referralAvailable;
   final bool firstInterviewFree;
+
+  int get codingCount => completedInterviews - interviewCount;
+
+  /// Coding rounds stay hidden until the server has questions for them.
+  bool get offersCoding => codingLevels.isNotEmpty;
 
   bool get isFirstVisit => completedInterviews == 0;
   bool get isExhausted => freeRemaining == 0;

@@ -4,9 +4,8 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/score_pill.dart';
 import '../../../../core/widgets/skeleton_box.dart';
-import '../../../interview/domain/entities/interview_topic.dart';
-import '../../../interview/presentation/widgets/topic_label.dart';
 import '../../domain/entities/session_summary.dart';
+import 'session_title.dart';
 
 class SessionRow extends StatelessWidget {
   const SessionRow({required this.session, required this.onTap, super.key});
@@ -35,7 +34,7 @@ class SessionRow extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      topicLabel(InterviewTopic.fromId(session.topic)),
+                      sessionTitle(session),
                       style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(height: AppDimens.xs),

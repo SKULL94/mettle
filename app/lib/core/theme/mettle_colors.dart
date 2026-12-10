@@ -30,6 +30,7 @@ final class MettleColors extends ThemeExtension<MettleColors> {
     required this.success,
     required this.warning,
     required this.danger,
+    required this.codeType,
   });
 
   const MettleColors.dark()
@@ -59,7 +60,8 @@ final class MettleColors extends ThemeExtension<MettleColors> {
       avatarBg = const Color(0xFF2E2645),
       success = const Color(0xFF86EFAC),
       warning = const Color(0xFFFCD34D),
-      danger = const Color(0xFFFDBA74);
+      danger = const Color(0xFFFDBA74),
+      codeType = const Color(0xFF93C5FD);
 
   final Color bgPage;
   final Color bgSidebar;
@@ -88,6 +90,7 @@ final class MettleColors extends ThemeExtension<MettleColors> {
   final Color success;
   final Color warning;
   final Color danger;
+  final Color codeType;
 
   @override
   MettleColors copyWith({
@@ -118,6 +121,7 @@ final class MettleColors extends ThemeExtension<MettleColors> {
     Color? success,
     Color? warning,
     Color? danger,
+    Color? codeType,
   }) {
     return MettleColors(
       bgPage: bgPage ?? this.bgPage,
@@ -147,6 +151,7 @@ final class MettleColors extends ThemeExtension<MettleColors> {
       success: success ?? this.success,
       warning: warning ?? this.warning,
       danger: danger ?? this.danger,
+      codeType: codeType ?? this.codeType,
     );
   }
 
@@ -181,6 +186,7 @@ final class MettleColors extends ThemeExtension<MettleColors> {
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
+      codeType: Color.lerp(codeType, other.codeType, t)!,
     );
   }
 }

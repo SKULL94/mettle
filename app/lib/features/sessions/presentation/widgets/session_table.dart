@@ -5,10 +5,9 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/score_colors.dart';
 import '../../../../core/widgets/status_dot.dart';
-import '../../../interview/domain/entities/interview_topic.dart';
-import '../../../interview/presentation/widgets/topic_label.dart';
 import '../../domain/entities/session_summary.dart';
 import 'session_row.dart';
+import 'session_title.dart';
 
 class SessionTable extends StatelessWidget {
   const SessionTable({
@@ -112,7 +111,6 @@ class _TableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final topic = InterviewTopic.fromId(session.topic);
     final colour = context.scoreColors.forScore(session.overallScore);
     final mono = AppTheme.code(context).copyWith(fontSize: 13);
 
@@ -137,7 +135,7 @@ class _TableRow extends StatelessWidget {
             Expanded(
               flex: 6,
               child: Text(
-                topicLabel(topic),
+                sessionTitle(session),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium,

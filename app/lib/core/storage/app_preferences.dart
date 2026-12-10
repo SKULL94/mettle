@@ -15,6 +15,7 @@ final class AppPreferences {
   static const _kApiBaseUrl = 'api_base_url';
   static const _kRememberDevice = 'remember_device';
   static const _kLevel = 'interview_level';
+  static const _kRound = 'session_round';
   static const _kPendingRef = 'pending_ref';
   static const _kPendingRefSavedAt = 'pending_ref_saved_at';
   static const _kGoogleRedirect = 'google_redirect_pending';
@@ -35,6 +36,10 @@ final class AppPreferences {
   String? level() => _prefs.getString(_kLevel);
 
   Future<void> setLevel(String id) => _prefs.setString(_kLevel, id);
+
+  String? round() => _prefs.getString(_kRound);
+
+  Future<void> setRound(String name) => _prefs.setString(_kRound, name);
 
   String? pendingRef() => _prefs.getString(_kPendingRef);
 

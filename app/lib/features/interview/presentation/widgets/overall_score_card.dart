@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/score_ring.dart';
-import '../../domain/entities/turn_score.dart';
 import 'rubric_bars.dart';
 
 class OverallScoreCard extends StatelessWidget {
@@ -14,7 +13,7 @@ class OverallScoreCard extends StatelessWidget {
   });
 
   final int overall;
-  final TurnScore dimensions;
+  final List<RubricDimension> dimensions;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +43,8 @@ class OverallScoreCard extends StatelessWidget {
     );
   }
 
-  static String _note(TurnScore dimensions) {
-    final ranked = rubricDimensions(dimensions).toList()
+  static String _note(List<RubricDimension> dimensions) {
+    final ranked = dimensions.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
     final strongest = ranked.first;
