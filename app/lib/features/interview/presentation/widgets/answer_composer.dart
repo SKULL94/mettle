@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/widgets/no_clipboard.dart';
 
 class AnswerComposer extends StatefulWidget {
   const AnswerComposer({
@@ -23,21 +24,6 @@ class AnswerComposer extends StatefulWidget {
   @override
   State<AnswerComposer> createState() => _AnswerComposerState();
 }
-
-const _block = DoNothingAndStopPropagationTextIntent();
-
-const _blocked = <ShortcutActivator, Intent>{
-  SingleActivator(LogicalKeyboardKey.keyC, control: true): _block,
-  SingleActivator(LogicalKeyboardKey.keyC, meta: true): _block,
-  SingleActivator(LogicalKeyboardKey.keyX, control: true): _block,
-  SingleActivator(LogicalKeyboardKey.keyX, meta: true): _block,
-  SingleActivator(LogicalKeyboardKey.keyV, control: true): _block,
-  SingleActivator(LogicalKeyboardKey.keyV, meta: true): _block,
-  SingleActivator(LogicalKeyboardKey.keyA, control: true): _block,
-  SingleActivator(LogicalKeyboardKey.keyA, meta: true): _block,
-  SingleActivator(LogicalKeyboardKey.insert, shift: true): _block,
-  SingleActivator(LogicalKeyboardKey.insert, control: true): _block,
-};
 
 class _AnswerComposerState extends State<AnswerComposer> {
   final _controller = TextEditingController();
@@ -68,7 +54,7 @@ class _AnswerComposerState extends State<AnswerComposer> {
   @override
   Widget build(BuildContext context) {
     final field = Shortcuts(
-      shortcuts: _blocked,
+      shortcuts: noClipboardShortcuts,
       child: TextField(
         controller: _controller,
         focusNode: _focus,
