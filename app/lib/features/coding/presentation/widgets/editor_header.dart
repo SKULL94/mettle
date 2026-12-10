@@ -57,8 +57,12 @@ class EditorHeader extends StatelessWidget {
       null => null,
     };
     final reset = switch (canReset) {
-      final enabled? => TextButton(
-        onPressed: enabled ? () => _reset(context) : null,
+      final enabled? => ListenableBuilder(
+        listenable: draft.code,
+        builder: (context, label) => TextButton(
+          onPressed: enabled && draft.isChanged ? () => _reset(context) : null,
+          child: label!,
+        ),
         child: Text(
           changes == null && !compact
               ? AppStrings.resetToStarter

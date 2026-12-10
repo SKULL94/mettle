@@ -41,6 +41,8 @@ class CodingDraft {
 
   bool get canSubmitWords => words.text.trim().isNotEmpty;
 
+  bool get isChanged => code.text != original;
+
   List<DiffLine> get diff => diffLines(original, code.text);
 
   void reset() => code.value = TextEditingValue(
