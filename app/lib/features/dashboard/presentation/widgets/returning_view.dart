@@ -7,6 +7,7 @@ import '../../../../core/theme/size_class.dart';
 import '../../../../core/widgets/shell/free_plan_card.dart';
 import '../../domain/entities/user_summary.dart';
 import '../cubit/interview_setup_cubit.dart';
+import 'coding_round_card.dart';
 import 'limit_cards.dart';
 import 'recent_interviews_card.dart';
 import 'recommended_card.dart';
@@ -17,6 +18,8 @@ class ReturningView extends StatefulWidget {
     required this.summary,
     required this.greetingName,
     required this.setup,
+    required this.starting,
+    required this.onStartCoding,
     required this.onPractise,
     required this.onContinue,
     required this.onOpenInterview,
@@ -30,6 +33,8 @@ class ReturningView extends StatefulWidget {
   final UserSummary summary;
   final String? greetingName;
   final InterviewSetup setup;
+  final bool starting;
+  final VoidCallback onStartCoding;
   final ValueChanged<Recommendation> onPractise;
   final VoidCallback? onContinue;
   final ValueChanged<InterviewSummary> onOpenInterview;
@@ -112,6 +117,7 @@ class _ReturningViewState extends State<ReturningView> {
       ),
     ),
     SizedBox(height: gap),
+    ..._coding(exhausted, gap),
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -127,6 +133,7 @@ class _ReturningViewState extends State<ReturningView> {
     SizedBox(height: gap),
     _sideCard(exhausted),
     SizedBox(height: gap),
+    ..._coding(exhausted, gap),
     if (exhausted) ...[
       _recentCard(exhausted),
       SizedBox(height: gap),
@@ -142,6 +149,18 @@ class _ReturningViewState extends State<ReturningView> {
           total: widget.summary.freeTotal,
         ),
       ],
+    ],
+  ];
+
+  List<Widget> _coding(bool exhausted, double gap) => [
+    if (!exhausted && widget.summary.offersCoding) ...[
+      CodingRoundCard(
+        summary: widget.summary,
+        setup: widget.setup,
+        starting: widget.starting,
+        onStart: widget.onStartCoding,
+      ),
+      SizedBox(height: gap),
     ],
   ];
 

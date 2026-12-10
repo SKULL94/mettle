@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from ..config import API_DIR
-from .content import DIMENSION_LABELS, ScoreCard, out_of_five, questions_label
+from .content import ScoreCard, out_of_five, questions_label
 
 WIDTH = 1200
 HEIGHT = 630
@@ -113,7 +113,8 @@ def background() -> Image.Image:
 
 @lru_cache(maxsize=1)
 def icon() -> Image.Image:
-    return Image.open(ICON).convert("RGBA").resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
+    size = (ICON_SIZE, ICON_SIZE)
+    return Image.open(ICON).convert("RGBA").resize(size, Image.Resampling.LANCZOS)
 
 
 def draw_brand(image: Image.Image, draw: ImageDraw.ImageDraw) -> None:
@@ -140,12 +141,11 @@ def draw_panel(draw: ImageDraw.ImageDraw, card: ScoreCard) -> None:
         anchor="lm",
     )
 
-    values = dict(card.dimensions)
     label_face = font(SANS, 22, "Regular")
     value_face = font(MONO, 20, "Bold")
     y = PANEL[1] + 89
-    for key, label in DIMENSION_LABELS:
-        value = max(0, min(values.get(key, 0), 5))
+    for label, score in card.scores:
+        value = max(0, min(score, 5))
         draw.text((left, y), label, font=label_face, fill=TEXT_SECONDARY, anchor="lm")
         draw.text((right, y), f"{value}/5", font=value_face, fill=TEXT_PRIMARY, anchor="rm")
         bar_top = y + 23
@@ -163,7 +163,7 @@ def draw_panel(draw: ImageDraw.ImageDraw, card: ScoreCard) -> None:
 
 
 def draw_summary(draw: ImageDraw.ImageDraw, card: ScoreCard) -> None:
-    parts = ("MOCK INTERVIEW", card.level.upper(), questions_label(card.questions).upper())
+    parts = (card.kind.upper(), card.level.upper(), questions_label(card.questions).upper())
     overline = "  ·  ".join(parts)
     draw.text(
         (LEFT, TOPIC_TOP - 40),

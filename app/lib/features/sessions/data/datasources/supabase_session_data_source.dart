@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../../../core/error/exceptions.dart';
+import '../../../coding/data/models/coding_review_model.dart';
+import '../../../interview/data/models/question_codec.dart';
+import '../../../interview/domain/entities/difficulty.dart';
 import '../../../interview/domain/entities/interview_turn.dart';
 import '../../../interview/domain/entities/question.dart';
 import '../../../interview/domain/entities/key_point_result.dart';
 import '../../../interview/domain/entities/turn_score.dart';
+import '../../domain/entities/session_round.dart';
 import '../models/session_record_model.dart';
 import 'session_local_data_source.dart';
 
@@ -19,11 +23,9 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
 
   static const _sessions = 'sessions';
 
-  static const _columns =
-      'id, topic, completed_at, '
-      'turns(position, question_id, question, total, kind, reason, answer, '
-      'correctness, depth, clarity, structure, missing, key_points, '
-      'strong_answer)';
+  // Naming a column the database doesn't have yet fails the whole query, so
+  // History would break whenever the app is deployed before the server.
+  static const _columns = '*, turns(*)';
 
   @override
   Stream<void> get changes => _changes.stream;
@@ -39,7 +41,11 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
           .limit(limit),
     );
 
-    return [for (final row in rows) _toModel(row)];
+    // A session gets its turns when it finishes, so one left early has none.
+    return [
+      for (final row in rows)
+        if (row case {'turns': [_, ...]}) _toModel(row),
+    ];
   }
 
   @override
@@ -82,30 +88,39 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
     }
   }
 
+  // A question and its follow-ups share a position, so ordinal decides.
+  static int _order(Map<String, dynamic> turn) =>
+      turn['ordinal'] as int? ?? turn['position'] as int;
+
   static SessionRecordModel _toModel(Map<String, dynamic> row) {
     try {
+      final round = SessionRecordModel.roundFrom(row['round']);
       final turns =
           (row['turns'] as List<dynamic>? ?? const <dynamic>[])
               .cast<Map<String, dynamic>>()
               .toList()
-            ..sort(
-              (a, b) => (a['position'] as int).compareTo(b['position'] as int),
-            );
+            ..sort((a, b) => _order(a).compareTo(_order(b)));
 
       return SessionRecordModel(
         id: row['id'] as String,
-        topic: row['topic'] as String,
+        topic: row['topic'] as String? ?? '',
         completedAt: DateTime.parse(row['completed_at'] as String),
-        turns: [for (final turn in turns) _toTurn(turn)],
+        turns: [for (final turn in turns) _toTurn(turn, round)],
+        round: round,
+        codingScores: CodingReviewModel.scores(row['scores']),
+        savedOverall: row['overall'] as int?,
+        level: switch (row['difficulty']) {
+          final String id => Difficulty.fromId(id),
+          _ => null,
+        },
       );
     } on Object catch (error) {
       throw CacheException('malformed session row: $error');
     }
   }
 
-  static InterviewTurn _toTurn(Map<String, dynamic> row) {
+  static InterviewTurn _toTurn(Map<String, dynamic> row, SessionRound round) {
     final correctness = row['correctness'] as int?;
-    final reason = row['reason'] as String?;
 
     return InterviewTurn(
       question: Question(
@@ -113,10 +128,13 @@ final class SupabaseSessionDataSource implements SessionLocalDataSource {
         text: row['question'] as String,
         index: row['position'] as int,
         total: row['total'] as int,
-        kind: QuestionKind.values.byName(row['kind'] as String),
-        reason: reason == null ? null : FollowUpReason.values.byName(reason),
+        kind: QuestionCodec.kind(row['kind']),
+        reason: QuestionCodec.reason(row['reason']),
       ),
       answer: row['answer'] as String?,
+      review: round == SessionRound.coding
+          ? CodingReviewModel.fromRow(row)
+          : null,
       score: correctness == null
           ? null
           : TurnScore(

@@ -1,3 +1,4 @@
+import '../../../coding/domain/entities/coding_review.dart';
 import '../../domain/entities/user_summary.dart';
 
 abstract final class UserSummaryModel {
@@ -9,8 +10,22 @@ abstract final class UserSummaryModel {
       freeRemaining: json['free_remaining'] as int? ?? 0,
       bonusCredits: json['bonus_credits'] as int? ?? 0,
       completedInterviews: json['completed_interviews'] as int? ?? 0,
+      interviewCount:
+          json['interview_count'] as int? ??
+          json['completed_interviews'] as int? ??
+          0,
       readiness: json['readiness'] as int?,
       readinessBand: _band(json['readiness_band'] as String?),
+      theoryScore: json['theory_score'] as int?,
+      codingScore: json['coding_score'] as int?,
+      theory: _stats(json['theory'], json['interview_count']),
+      coding: _stats(json['coding']),
+      codingSkills: _skills(json['coding_skills']),
+      codingLevels: [
+        for (final id in json['coding_levels'] as List<dynamic>? ?? const [])
+          for (final level in Level.values)
+            if (level.id == id) level,
+      ],
       topics: [
         for (final item in json['topics'] as List<dynamic>? ?? const [])
           _topic(item as Map<String, dynamic>),
@@ -32,6 +47,31 @@ abstract final class UserSummaryModel {
       referralAvailable: json['referral_available'] as bool? ?? false,
       firstInterviewFree: json['first_interview_free'] as bool? ?? false,
     );
+  }
+
+  // An older server only counts interviews.
+  static RoundStats _stats(Object? json, [Object? count]) => switch (json) {
+    final Map<String, dynamic> json => RoundStats(
+      scored: json['scored'] as int? ?? 0,
+      skipped: json['skipped'] as int? ?? 0,
+      change: json['change'] as int?,
+    ),
+    _ => RoundStats(scored: count is int ? count : 0),
+  };
+
+  static Map<CodingSkill, double> _skills(Object? json) {
+    if (json is! Map) return const {};
+
+    const keys = {
+      CodingSkill.correctness: 'correctness',
+      CodingSkill.edgeCases: 'edge_cases',
+      CodingSkill.readability: 'readability',
+      CodingSkill.flutterIdioms: 'flutter_idioms',
+    };
+    return {
+      for (final MapEntry(key: skill, value: name) in keys.entries)
+        if (json[name] case final num score) skill: score.toDouble(),
+    };
   }
 
   static Plan _plan(String? value) => value == 'pro' ? Plan.pro : Plan.free;
