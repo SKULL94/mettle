@@ -5,6 +5,8 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/score_colors.dart';
 import '../../../../core/widgets/skeleton_box.dart';
 import '../../../../core/widgets/status_dot.dart';
+import '../../../coding/domain/entities/coding_review.dart';
+import '../../domain/entities/scorecard.dart';
 import '../../domain/entities/turn_score.dart';
 
 typedef RubricDimension = ({String label, String description, int value});
@@ -34,23 +36,52 @@ List<RubricDimension> rubricDimensions(TurnScore score) => [
   ),
 ];
 
+List<RubricDimension> codingDimensions(CodingScores scores) => [
+  (
+    label: AppStrings.correctness,
+    description: AppStrings.codeCorrectnessRubric,
+    value: scores.correctness,
+  ),
+  (
+    label: AppStrings.edgeCases,
+    description: AppStrings.edgeCasesRubric,
+    value: scores.edgeCases,
+  ),
+  (
+    label: AppStrings.readability,
+    description: AppStrings.readabilityRubric,
+    value: scores.readability,
+  ),
+  (
+    label: AppStrings.flutterIdioms,
+    description: AppStrings.flutterIdiomsRubric,
+    value: scores.flutterIdioms,
+  ),
+];
+
+List<RubricDimension> scorecardDimensions(Scorecard scorecard) =>
+    switch (scorecard.codingScores) {
+      final scores? => codingDimensions(scores),
+      null => rubricDimensions(scorecard.dimensions),
+    };
+
 int bandPercent(int value) => (value / maxBand * 100).round();
 
 class RubricBars extends StatelessWidget {
   const RubricBars({
-    required this.score,
+    required this.dimensions,
     this.showDescriptions = false,
     super.key,
   });
 
-  final TurnScore score;
+  final List<RubricDimension> dimensions;
   final bool showDescriptions;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        for (final dimension in rubricDimensions(score))
+        for (final dimension in dimensions)
           _RubricRow(dimension: dimension, showDescription: showDescriptions),
       ],
     );

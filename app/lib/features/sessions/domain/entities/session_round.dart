@@ -1,0 +1,1 @@
+enum SessionRound { interview, coding }

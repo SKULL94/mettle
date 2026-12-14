@@ -4,6 +4,7 @@ import string
 from dataclasses import dataclass
 from typing import Any
 
+from ..providers.base import CODING_DIMENSIONS
 from ..share.content import ScoreCard
 from . import pool
 from .summary import DIMENSIONS, level_label, topic_name
@@ -43,12 +44,18 @@ def looks_valid(share_id: str) -> bool:
 def card_from(row: dict[str, Any]) -> ScoreCard | None:
     if row["session_id"] is None or row["overall"] is None:
         return None
+    is_coding = row["round"] == "coding"
+    scores = row["scores"] or {} if is_coding else row
     return ScoreCard(
         share_id=str(row["id"]),
-        topic=topic_name(str(row["mode"]), row["topic"]),
+        topic="Coding round" if is_coding else topic_name(str(row["mode"]), row["topic"]),
         level=level_label(str(row["difficulty"])),
         overall=int(row["overall"]),
-        dimensions=tuple((name, int(row[name] or 0)) for name in DIMENSIONS),
+        dimensions=tuple(
+            (name, int(scores.get(name) or 0))
+            for name in (CODING_DIMENSIONS if is_coding else DIMENSIONS)
+        ),
+        round="coding" if is_coding else "interview",
         questions=int(row["total"] or row["answered_count"] or 0),
     )
 
@@ -132,7 +139,7 @@ async def active(share_id: str) -> ActiveShare | None:
         found = await handle.execute(
             """
             select sh.id, sh.user_id, sh.session_id,
-                   s.mode, s.topic, s.difficulty, s.overall, s.answered_count,
+                   s.mode, s.round, s.scores, s.topic, s.difficulty, s.overall, s.answered_count,
                    s.correctness, s.depth, s.clarity, s.structure,
                    (select max(t.total) from public.turns t where t.session_id = s.id) as total
               from public.shares sh

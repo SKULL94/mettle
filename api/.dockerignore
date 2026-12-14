@@ -13,3 +13,4 @@ data/
 # curated question content: mounted at runtime, never baked into the image
 **/question_bank.yaml
 **/question_seeds.yaml
+**/coding_seeds.yaml

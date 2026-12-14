@@ -7,11 +7,15 @@ class SubmitAnswerParams {
     required this.sessionId,
     required this.turnId,
     required this.answer,
+    this.explanation = '',
+    this.isCode = false,
   });
 
   final String sessionId;
   final String turnId;
   final String answer;
+  final String explanation;
+  final bool isCode;
 }
 
 class SubmitAnswer implements UseCase<void, SubmitAnswerParams> {
@@ -25,5 +29,7 @@ class SubmitAnswer implements UseCase<void, SubmitAnswerParams> {
         sessionId: params.sessionId,
         turnId: params.turnId,
         answer: params.answer,
+        explanation: params.explanation,
+        isCode: params.isCode,
       );
 }

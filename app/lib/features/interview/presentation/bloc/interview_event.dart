@@ -7,8 +7,15 @@ final class InterviewStarted extends InterviewEvent {
 }
 
 final class AnswerSubmitted extends InterviewEvent {
-  const AnswerSubmitted(this.answer);
+  const AnswerSubmitted(
+    this.answer, {
+    this.explanation = '',
+    this.isCode = false,
+  });
+
   final String answer;
+  final String explanation;
+  final bool isCode;
 }
 
 final class QuestionSkipped extends InterviewEvent {

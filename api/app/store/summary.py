@@ -2,11 +2,15 @@ from typing import Any
 
 from ..config import get_settings
 from ..data.catalog import catalog, resolve
+from ..providers.base import CODING_DIMENSIONS
 from . import pool, quota
 
 SESSION_MINUTES = {3: 10, 5: 18, 10: 35}
 
 RECENT_LIMIT = 3
+
+# Sessions that count towards a score, so it shows where someone is now.
+SCORE_WINDOW = 3
 
 NEEDS_WORK_BELOW = 40
 DEVELOPING_BELOW = 70
@@ -32,7 +36,9 @@ def topic_status(score: int | None) -> str:
     return "strong"
 
 
-def session_title(mode: str, topic: str | None, difficulty: str) -> str:
+def session_title(mode: str, topic: str | None, difficulty: str, round: str) -> str:
+    if round == "coding":
+        return f"Coding round · {level_label(difficulty)}"
     return f"{topic_name(mode, topic)} · {level_label(difficulty)}"
 
 
@@ -68,6 +74,12 @@ async def build(user_id: str) -> dict[str, Any]:
         "plan": "free",
         **credits,
         "completed_interviews": 0,
+        "interview_count": 0,
+        "theory_score": None,
+        "coding_score": None,
+        "theory": _round_stats([], 0),
+        "coding": _round_stats([], 0),
+        "coding_skills": {},
         "readiness": None,
         "readiness_band": None,
         "topics": _all_topics({}),
@@ -84,9 +96,14 @@ async def build(user_id: str) -> dict[str, Any]:
         sessions = await _rows(
             handle,
             """
-            select id, mode, topic, difficulty, overall, answered_count,
-                   completed_at, started_at
-              from public.sessions
+            select id, mode, round, topic, difficulty, overall, answered_count,
+                   completed_at, started_at, scores,
+                   exists (select 1 from public.turns t where t.session_id = s.id)
+                   and not exists (
+                     select 1 from public.turns t
+                      where t.session_id = s.id and btrim(t.answer) <> ''
+                   ) as all_skipped
+              from public.sessions s
              where user_id = %s and answered_count > 0
              order by coalesce(completed_at, started_at) desc
             """,
@@ -108,19 +125,23 @@ async def build(user_id: str) -> dict[str, Any]:
               from public.turns t
               join public.sessions s on s.id = t.session_id
              where s.user_id = %s
+               and s.round = 'interview'
                and t.topic is not null
                and t.correctness is not null
+               and not s.id = any(%s)
              group by t.topic
             """,
-            (user_id,),
+            (user_id, [row["id"] for row in sessions if row["all_skipped"]]),
         )
 
-    scored = [row for row in sessions if row["overall"] is not None]
-    readiness = (
-        round(sum(int(row["overall"]) for row in scored) / len(scored))
-        if scored
-        else None
-    )
+    # Topic scores and the trend describe interviews only.
+    interviews = [row for row in sessions if row["round"] == "interview"]
+    coding_rounds = [row for row in sessions if row["round"] == "coding"]
+    scored, skipped = _scored(interviews)
+    scored_coding, skipped_coding = _scored(coding_rounds)
+    theory = _average(scored[:SCORE_WINDOW])
+    coding = _average(scored_coding[:SCORE_WINDOW])
+    readiness = overall_readiness(theory, coding)
 
     topics = {
         str(row["topic"]): {
@@ -134,6 +155,12 @@ async def build(user_id: str) -> dict[str, Any]:
         "plan": "free",
         **credits,
         "completed_interviews": len(sessions),
+        "interview_count": len(interviews),
+        "theory_score": theory,
+        "coding_score": coding,
+        "theory": _round_stats(scored, skipped, _theory_change(scored)),
+        "coding": _round_stats(scored_coding, skipped_coding, _coding_change(scored_coding)),
+        "coding_skills": _coding_skills(scored_coding),
         "readiness": readiness,
         "readiness_band": band(readiness) if readiness is not None else None,
         "topics": _all_topics(topics),
@@ -141,6 +168,50 @@ async def build(user_id: str) -> dict[str, Any]:
         "next": _recommendation(topics, sessions),
         "progress": _progress(scored, topics),
     }
+
+
+def _scored(sessions: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    """The sessions that count, newest first, and how many were skipped outright."""
+    finished = [row for row in sessions if row["overall"] is not None]
+    scored = [row for row in finished if not row["all_skipped"]]
+    return scored, len(finished) - len(scored)
+
+
+def _average(sessions: list[dict[str, Any]]) -> int | None:
+    scores = [int(row["overall"]) for row in sessions]
+    return round(sum(scores) / len(scores)) if scores else None
+
+
+def _round_stats(
+    scored: list[dict[str, Any]], skipped: int, change: int | None = None
+) -> dict[str, Any]:
+    return {"scored": len(scored), "skipped": skipped, "change": change}
+
+
+def _theory_change(scored: list[dict[str, Any]]) -> int | None:
+    now = _average(scored[:SCORE_WINDOW])
+    before = _average(scored[SCORE_WINDOW : SCORE_WINDOW * 2])
+    return now - before if now is not None and before is not None else None
+
+
+def _coding_change(scored: list[dict[str, Any]]) -> int | None:
+    return int(scored[0]["overall"]) - int(scored[1]["overall"]) if len(scored) > 1 else None
+
+
+def _coding_skills(scored: list[dict[str, Any]]) -> dict[str, float]:
+    rounds = [row["scores"] for row in scored if row["scores"]]
+    if not rounds:
+        return {}
+    return {
+        name: round(sum(scores.get(name, 0) for scores in rounds) / len(rounds), 1)
+        for name in CODING_DIMENSIONS
+    }
+
+
+def overall_readiness(theory: int | None, coding: int | None) -> int | None:
+    """Theory and coding count equally once the user has tried both."""
+    scores = [score for score in (theory, coding) if score is not None]
+    return round(sum(scores) / len(scores)) if scores else None
 
 
 def _progress(
@@ -201,11 +272,13 @@ def _recent(row: dict[str, Any]) -> dict[str, Any]:
     return {
         "session_id": row["id"],
         "title": session_title(
-            str(row["mode"]), row["topic"], str(row["difficulty"])
+            str(row["mode"]), row["topic"], str(row["difficulty"]), str(row["round"])
         ),
         "date": when.isoformat() if when is not None else None,
         "questions": int(row["answered_count"]),
-        "score": int(row["overall"]) if row["overall"] is not None else None,
+        "score": int(row["overall"])
+        if row["overall"] is not None and not row["all_skipped"]
+        else None,
     }
 
 

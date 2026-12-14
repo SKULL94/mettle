@@ -53,7 +53,7 @@ async def _postgres(settings: Settings) -> AsyncIterator[Any]:
             "the direct connection on port 5432."
         )
 
-    pool = AsyncConnectionPool(
+    pool: Any = AsyncConnectionPool(
         conninfo=settings.postgres_dsn,
         min_size=settings.pg_pool_min,
         max_size=settings.pg_pool_max,

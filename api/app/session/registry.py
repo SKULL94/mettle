@@ -9,7 +9,7 @@ from typing import Any
 
 from langgraph.types import Command
 
-from ..graph.state import initial_state
+from ..graph.state import Round, initial_state, question_event
 from . import bus
 from .emitter import SessionEmitter
 
@@ -61,6 +61,8 @@ class SessionHandle:
     consumed: set[str] = field(default_factory=set)
     worker: asyncio.Task[None] | None = None
     topic_plan: list[str] = field(default_factory=list)
+    round: Round = "interview"
+    coding_questions: list[dict[str, Any]] = field(default_factory=list)
     busy: bool = False
     last_active: float = field(default_factory=time.monotonic)
 
@@ -93,6 +95,8 @@ class SessionHandle:
                         difficulty=self.difficulty,
                         question_total=self.question_total,
                         topic_plan=self.topic_plan,
+                        round=self.round,
+                        coding_questions=self.coding_questions,
                     )
                 )
                 return
@@ -120,20 +124,13 @@ class SessionHandle:
         )
         await self.emitter.emit(
             "question.done",
-            {
-                "question_id": pending["question_id"],
-                "text": pending["text"],
-                "index": pending["index"],
-                "total": pending["total"],
-                "kind": pending["kind"],
-                "reason": pending["reason"],
-            },
+            question_event(pending),
         )
 
     async def submit(
         self,
         turn_id: str,
-        answer: str,
+        answer: str | dict[str, Any],
         on_accept: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         """Queue an answer for the pending question.
@@ -198,6 +195,8 @@ async def create(
     question_count: int,
     user_id: str,
     topic_plan: list[str] | None = None,
+    round: Round = "interview",
+    coding_questions: list[dict[str, Any]] | None = None,
 ) -> SessionHandle:
     session_id = f"sesn_{uuid.uuid4().hex[:16]}"
     handle = SessionHandle(
@@ -208,6 +207,8 @@ async def create(
         user_id=user_id,
         emitter=bus.register(session_id),
         topic_plan=list(topic_plan or []),
+        round=round,
+        coding_questions=list(coding_questions or []),
     )
     _handles[session_id] = handle
     return handle
@@ -241,6 +242,8 @@ async def get(session_id: str, user_id: str) -> SessionHandle:
         started=True,
         finished=finished,
         consumed={str(turn["question_id"]) for turn in history},
+        # Interviews already in progress when rounds were added have none saved.
+        round=values.get("round") or "interview",
     )
     if not finished:
         _handles[session_id] = handle

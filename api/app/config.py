@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     welcome_grant_amount: int = 1
     welcome_grant_since: str = "2026-12-09"
 
+    coding_seeds_path: str = ""
+
     cors_origins: str = "http://localhost:8080"
     log_level: str = "INFO"
 
@@ -67,6 +69,10 @@ class Settings(BaseSettings):
     @property
     def can_delete_accounts(self) -> bool:
         return bool(self.supabase_url.strip() and self.supabase_secret_key.strip())
+
+    @property
+    def can_fetch_coding_seeds(self) -> bool:
+        return bool(self.can_delete_accounts and self.coding_seeds_path.strip())
 
     @property
     def supabase_issuer(self) -> str:

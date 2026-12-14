@@ -12,6 +12,8 @@ abstract interface class InterviewRepository {
     required String sessionId,
     required String turnId,
     required String answer,
+    String explanation = '',
+    bool isCode = false,
   });
 
   Future<Result<void>> skipQuestion({

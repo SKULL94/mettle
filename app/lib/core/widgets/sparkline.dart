@@ -7,6 +7,7 @@ class Sparkline extends StatelessWidget {
   const Sparkline({
     required this.values,
     this.height = AppDimens.sparklineHeight,
+    this.color,
     this.dotColor,
     this.semanticLabel,
     super.key,
@@ -14,6 +15,7 @@ class Sparkline extends StatelessWidget {
 
   final List<int> values;
   final double height;
+  final Color? color;
   final Color? dotColor;
   final String? semanticLabel;
 
@@ -21,7 +23,7 @@ class Sparkline extends StatelessWidget {
   Widget build(BuildContext context) {
     if (values.length < 2) return SizedBox(height: height);
 
-    final scheme = Theme.of(context).colorScheme;
+    final line = color ?? Theme.of(context).colorScheme.primary;
 
     return Semantics(
       label: semanticLabel ?? _describeTrend(),
@@ -30,9 +32,9 @@ class Sparkline extends StatelessWidget {
         child: CustomPaint(
           painter: _SparklinePainter(
             values: values,
-            line: scheme.primary,
-            fill: scheme.primary.withValues(alpha: 0.12),
-            dot: dotColor ?? scheme.primary,
+            line: line,
+            fill: line.withValues(alpha: 0.12),
+            dot: dotColor ?? line,
           ),
           size: Size.infinite,
         ),

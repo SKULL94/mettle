@@ -4,6 +4,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../../sessions/data/datasources/session_local_data_source.dart';
 import '../../../sessions/data/models/session_record_model.dart';
+import '../../../sessions/domain/entities/session_round.dart';
 import '../../domain/entities/interview_topic.dart';
 import '../../domain/entities/interview_turn.dart';
 import '../../domain/entities/scorecard.dart';
@@ -49,12 +50,16 @@ final class InterviewRepositoryImpl implements InterviewRepository {
     required String sessionId,
     required String turnId,
     required String answer,
+    String explanation = '',
+    bool isCode = false,
   }) async {
     try {
       await _remote.submitAnswer(
         sessionId: sessionId,
         turnId: turnId,
         answer: answer,
+        explanation: explanation,
+        isCode: isCode,
       );
       return const Success(null);
     } on NetworkException catch (error) {
@@ -94,6 +99,10 @@ final class InterviewRepositoryImpl implements InterviewRepository {
       final stored = await _sessions.findById(sessionId);
       if (stored == null) return const Failed(NotFoundFailure());
 
+      if (stored.round == SessionRound.coding) {
+        return Success(await _codingScorecard(stored));
+      }
+
       return Success(
         _scorecard(
           sessionId: sessionId,
@@ -129,6 +138,29 @@ final class InterviewRepositoryImpl implements InterviewRepository {
       return Failed(ServerFailure(error.detail ?? AppStrings.serverError));
     } on Object {
       return const Failed(UnknownFailure());
+    }
+  }
+
+  Future<Scorecard> _codingScorecard(SessionRecordModel stored) async {
+    if (_isLive(stored.id)) await _sessions.save(stored);
+
+    return Scorecard(
+      sessionId: stored.id,
+      topic: InterviewTopic.mixed,
+      turns: stored.turns,
+      overall: stored.overallScore,
+      dimensions: stored.dimensions,
+      round: stored.round,
+      codingScores: stored.codingScores,
+    );
+  }
+
+  bool _isLive(String sessionId) {
+    try {
+      _remote.configFor(sessionId);
+      return true;
+    } on Object {
+      return false;
     }
   }
 

@@ -146,7 +146,7 @@ class _Details extends StatelessWidget {
         ),
         if (score != null) ...[
           const SizedBox(height: AppDimens.lg),
-          RubricBars(score: score),
+          RubricBars(dimensions: rubricDimensions(score)),
         ],
         if (score != null && score.keyPoints.isNotEmpty) ...[
           KeyPointsList(points: score.keyPoints),

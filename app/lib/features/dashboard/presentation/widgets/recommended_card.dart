@@ -126,6 +126,8 @@ class ReadinessScoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = context.text;
     final band = summary.readinessBand ?? ReadinessBand.developing;
+    final theory = summary.theoryScore;
+    final coding = summary.codingScore;
 
     return SurfaceCard(
       child: Column(
@@ -143,13 +145,24 @@ class ReadinessScoreCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    StatusPill(
-                      label: _bandWord(band),
-                      color: bandColor(context, band),
-                    ),
+                    if (summary.readiness != null)
+                      StatusPill(
+                        label: _bandWord(band),
+                        color: bandColor(context, band),
+                      ),
+                    if (theory != null && coding != null) ...[
+                      const SizedBox(height: MettleSpace.s2),
+                      Text(
+                        AppStrings.readinessParts(theory, coding),
+                        style: styles.labelMedium,
+                      ),
+                    ],
                     const SizedBox(height: MettleSpace.s2),
                     Text(
-                      AppStrings.basedOn(summary.completedInterviews),
+                      AppStrings.basedOn(
+                        summary.theory.counted,
+                        summary.coding.counted,
+                      ),
                       style: styles.bodySmall,
                     ),
                   ],

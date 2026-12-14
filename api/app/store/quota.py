@@ -1,8 +1,10 @@
 import logging
+import math
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from ..config import get_settings
+from ..graph.state import Round
 from . import pool
 
 log = logging.getLogger("mettle.quota")
@@ -12,6 +14,8 @@ CENTS_PER_QUESTION = {
     "claude-sonnet-5": 5,
 }
 DEFAULT_CENTS_PER_QUESTION = 5
+# Grading code reads and writes more than grading a spoken answer.
+CODING_COST_FACTOR = 1.6
 
 WELCOME_REASON = "welcome"
 
@@ -44,12 +48,14 @@ class SpendCapReached(Exception):
     pass
 
 
-def estimate_cents(question_count: int) -> int:
+def estimate_cents(question_count: int, round: Round = "interview") -> int:
     model = get_settings().anthropic_model
     per_question = next(
         (cents for prefix, cents in CENTS_PER_QUESTION.items() if model.startswith(prefix)),
         DEFAULT_CENTS_PER_QUESTION,
     )
+    if round == "coding":
+        per_question = math.ceil(per_question * CODING_COST_FACTOR)
     return question_count * per_question
 
 
@@ -57,15 +63,15 @@ def _period() -> str:
     return datetime.now(UTC).strftime("%Y-%m")
 
 
-async def reserve(user_id: str, question_count: int) -> None:
+async def reserve(user_id: str, question_count: int, round: Round = "interview") -> None:
     if not pool.enabled():
         return
 
     settings = get_settings()
-    estimate = estimate_cents(question_count)
+    estimate = estimate_cents(question_count, round)
 
     if await remaining(user_id) == 0:
-        raise QuotaExceeded("you have used all of your free interviews")
+        raise QuotaExceeded("you have used all of your free sessions")
 
     async with pool.connection() as handle, handle.transaction():
         spend = await handle.execute(
@@ -109,7 +115,7 @@ async def consume(user_id: str) -> None:
             (user_id, settings.free_sessions_per_user, user_id),
         )
         if await claimed.fetchone() is None:
-            raise QuotaExceeded("you have used all of your free interviews")
+            raise QuotaExceeded("you have used all of your free sessions")
 
 
 async def allowance(user_id: str) -> Allowance | None:

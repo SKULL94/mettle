@@ -7,6 +7,7 @@ import '../../features/auth/domain/entities/auth_user.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
 import '../../features/dashboard/domain/entities/user_summary.dart';
+import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/dashboard/presentation/cubit/interview_setup_cubit.dart';
 import '../../features/dashboard/presentation/pages/brief_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
@@ -17,6 +18,7 @@ import '../../features/pro/presentation/pages/pro_page.dart';
 import '../../features/progress/presentation/pages/progress_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../features/sessions/domain/entities/session_round.dart';
 import '../di/injection.dart';
 import '../widgets/not_found_view.dart';
 import '../widgets/shell/shell_destination.dart';
@@ -49,6 +51,12 @@ String? _guard(BuildContext context, GoRouterState state) {
   if (!signedIn && !isPublic) return AppRoutes.signIn;
   if (signedIn && path == AppRoutes.signIn) return AppRoutes.dashboard;
   return null;
+}
+
+/// The dashboard stays open underneath a session, so its numbers go stale.
+bool _refreshDashboard(BuildContext context, GoRouterState state) {
+  unawaited(sl<DashboardCubit>().load());
+  return true;
 }
 
 GoRouter createRouter() {
@@ -105,11 +113,20 @@ GoRouter createRouter() {
         path: AppRoutes.session,
         name: AppRoutes.sessionName,
         builder: (context, state) =>
-            InterviewPage(sessionId: state.pathParameters[AppRoutes.idParam]!),
+            InterviewPage(
+              sessionId: state.pathParameters[AppRoutes.idParam]!,
+              round:
+                  state.uri.queryParameters[AppRoutes.roundParam] ==
+                      SessionRound.coding.name
+                  ? SessionRound.coding
+                  : SessionRound.interview,
+            ),
+        onExit: _refreshDashboard,
         routes: [
           GoRoute(
             path: 'result',
             name: AppRoutes.scorecardName,
+            onExit: _refreshDashboard,
             builder: (context, state) => ScorecardPage(
               sessionId: state.pathParameters[AppRoutes.idParam]!,
             ),

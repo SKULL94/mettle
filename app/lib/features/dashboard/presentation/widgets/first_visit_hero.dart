@@ -8,11 +8,15 @@ import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/theme/size_class.dart';
 import '../../../../core/widgets/mettle/buttons.dart';
 import '../../../../core/widgets/mettle/surface_card.dart';
+import '../../../sessions/domain/entities/session_round.dart';
+import '../../domain/entities/user_summary.dart';
 import '../cubit/interview_setup_cubit.dart';
 import 'option_grid.dart';
+import 'round_grid.dart';
 
 class FirstVisitHero extends StatelessWidget {
   const FirstVisitHero({
+    required this.summary,
     required this.setup,
     required this.firstInterviewFree,
     required this.starting,
@@ -23,6 +27,7 @@ class FirstVisitHero extends StatelessWidget {
 
   static const subtitleMaxWidth = 640.0;
 
+  final UserSummary summary;
   final InterviewSetup setup;
   final bool firstInterviewFree;
   final bool starting;
@@ -34,6 +39,22 @@ class FirstVisitHero extends StatelessWidget {
     final styles = context.text;
     final compact = context.sizeClass.isCompact;
     final cubit = context.read<InterviewSetupCubit>();
+
+    final coding = summary.offersCoding && setup.round == SessionRound.coding;
+    final available = !coding || summary.codingLevels.contains(setup.level);
+    final button = _StartButton(
+      label: coding ? AppStrings.startCodingRound : AppStrings.heroStart,
+      starting: starting,
+      onStart: available ? onStart : null,
+    );
+    final meta = switch (coding) {
+      false => (AppStrings.heroMeta(setup.level.label), AppStrings.heroHint),
+      true when available => (
+        AppStrings.codingMeta(setup.level.label),
+        AppStrings.codingHint,
+      ),
+      true => (setup.level.label, AppStrings.codingLevelMissing),
+    };
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,6 +76,12 @@ class FirstVisitHero extends StatelessWidget {
           ),
         ),
         SizedBox(height: compact ? MettleSpace.s5 : MettleSpace.s7),
+        if (summary.offersCoding) ...[
+          Text(AppStrings.roundLabel, style: styles.labelMedium),
+          const SizedBox(height: MettleSpace.s3),
+          RoundGrid(selected: setup.round, onSelected: cubit.setRound),
+          SizedBox(height: compact ? MettleSpace.s5 : MettleSpace.s6),
+        ],
         Text(AppStrings.startLevelLabel, style: styles.labelMedium),
         const SizedBox(height: MettleSpace.s3),
         LevelGrid(
@@ -65,36 +92,40 @@ class FirstVisitHero extends StatelessWidget {
         ),
         SizedBox(height: compact ? MettleSpace.s5 : MettleSpace.s6),
         if (compact) ...[
-          _StartButton(starting: starting, onStart: onStart),
+          button,
           const SizedBox(height: MettleSpace.s3),
-          _Meta(level: setup.level.label, centered: true),
-          const SizedBox(height: MettleSpace.s2),
-          Center(
-            child: TextLink(
-              label: AppStrings.heroTopicLink,
-              large: true,
-              onTap: onTopic,
+          _Meta(title: meta.$1, hint: meta.$2, centered: true),
+          if (!coding) ...[
+            const SizedBox(height: MettleSpace.s2),
+            Center(
+              child: TextLink(
+                label: AppStrings.heroTopicLink,
+                large: true,
+                onTap: onTopic,
+              ),
             ),
-          ),
+          ],
         ] else ...[
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: MettleSpace.s6,
             runSpacing: MettleSpace.s4,
             children: [
-              _StartButton(starting: starting, onStart: onStart),
-              _Meta(level: setup.level.label, centered: false),
+              button,
+              _Meta(title: meta.$1, hint: meta.$2, centered: false),
             ],
           ),
-          const SizedBox(height: MettleSpace.s5),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextLink(
-              label: AppStrings.heroTopicLink,
-              large: true,
-              onTap: onTopic,
+          if (!coding) ...[
+            const SizedBox(height: MettleSpace.s5),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextLink(
+                label: AppStrings.heroTopicLink,
+                large: true,
+                onTap: onTopic,
+              ),
             ),
-          ),
+          ],
         ],
       ],
     );
@@ -109,15 +140,20 @@ class FirstVisitHero extends StatelessWidget {
 }
 
 class _StartButton extends StatelessWidget {
-  const _StartButton({required this.starting, required this.onStart});
+  const _StartButton({
+    required this.label,
+    required this.starting,
+    required this.onStart,
+  });
 
+  final String label;
   final bool starting;
-  final VoidCallback onStart;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
     return PrimaryButton(
-      label: AppStrings.heroStart,
+      label: label,
       size: ButtonSize.hero,
       trailingIcon: Icons.arrow_forward_rounded,
       fullWidth: context.sizeClass.isCompact,
@@ -128,9 +164,14 @@ class _StartButton extends StatelessWidget {
 }
 
 class _Meta extends StatelessWidget {
-  const _Meta({required this.level, required this.centered});
+  const _Meta({
+    required this.title,
+    required this.hint,
+    required this.centered,
+  });
 
-  final String level;
+  final String title;
+  final String hint;
   final bool centered;
 
   @override
@@ -144,13 +185,9 @@ class _Meta extends StatelessWidget {
           : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          AppStrings.heroMeta(level),
-          textAlign: align,
-          style: styles.labelMedium,
-        ),
+        Text(title, textAlign: align, style: styles.labelMedium),
         const SizedBox(height: MettleSpace.s1),
-        Text(AppStrings.heroHint, textAlign: align, style: styles.bodySmall),
+        Text(hint, textAlign: align, style: styles.bodySmall),
       ],
     );
   }

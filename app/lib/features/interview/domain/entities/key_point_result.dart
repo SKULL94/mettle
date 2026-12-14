@@ -15,11 +15,15 @@ class KeyPointResult {
     required this.text,
     required this.status,
     this.evidence = '',
+    this.fromFollowUp = false,
   });
 
   final String text;
   final KeyPointStatus status;
   final String evidence;
+
+  /// Reached in a follow-up, in a coding round.
+  final bool fromFollowUp;
 
   static List<KeyPointResult> listFromJson(Object? value) {
     if (value is! List) return const <KeyPointResult>[];
@@ -30,6 +34,7 @@ class KeyPointResult {
             text: item['text'] as String,
             status: KeyPointStatus.parse(item['status']),
             evidence: item['evidence'] as String? ?? '',
+            fromFollowUp: item['from_follow_up'] == true,
           ),
     ];
   }

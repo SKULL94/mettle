@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import '../../../coding/domain/entities/coding_review.dart';
+
 enum Plan { free, pro }
 
 enum TopicStatus { notTried, needsWork, developing, strong }
@@ -94,6 +98,21 @@ class ProgressSummary {
   int get delta => latestScore - firstScore;
 }
 
+/// How many sessions are behind a Theory or Coding score.
+class RoundStats {
+  const RoundStats({this.scored = 0, this.skipped = 0, this.change});
+
+  /// Sessions an average is taken over, so it shows where someone is now.
+  static const window = 3;
+
+  final int scored;
+  final int skipped;
+  final int? change;
+
+  int get total => scored + skipped;
+  int get counted => min(scored, window);
+}
+
 class UserSummary {
   const UserSummary({
     required this.firstName,
@@ -101,11 +120,18 @@ class UserSummary {
     required this.freeTotal,
     required this.freeRemaining,
     required this.completedInterviews,
+    this.interviewCount = 0,
     this.bonusCredits = 0,
     required this.topics,
     required this.recent,
     this.readiness,
     this.readinessBand,
+    this.theoryScore,
+    this.codingScore,
+    this.theory = const RoundStats(),
+    this.coding = const RoundStats(),
+    this.codingSkills = const {},
+    this.codingLevels = const [],
     this.next,
     this.progress,
     this.proPrice,
@@ -121,10 +147,17 @@ class UserSummary {
       freeRemaining = 3,
       bonusCredits = 0,
       completedInterviews = 0,
+      interviewCount = 0,
       topics = const [],
       recent = const [],
       readiness = null,
       readinessBand = null,
+      theoryScore = null,
+      codingScore = null,
+      theory = const RoundStats(),
+      coding = const RoundStats(),
+      codingSkills = const {},
+      codingLevels = const [],
       next = null,
       progress = null,
       proPrice = null,
@@ -137,17 +170,40 @@ class UserSummary {
   final int freeTotal;
   final int freeRemaining;
   final int bonusCredits;
+
+  /// Every session, coding rounds included.
   final int completedInterviews;
+
+  final int interviewCount;
   final List<TopicProgress> topics;
   final List<InterviewSummary> recent;
   final int? readiness;
   final ReadinessBand? readinessBand;
+  final int? theoryScore;
+  final int? codingScore;
+  final RoundStats theory;
+  final RoundStats coding;
+
+  /// The average of each coding score, out of 5.
+  final Map<CodingSkill, double> codingSkills;
+
+  /// Levels that have enough coding questions for a round.
+  final List<Level> codingLevels;
   final Recommendation? next;
   final ProgressSummary? progress;
   final String? proPrice;
   final DateTime? nextFreeInterviewAt;
   final bool referralAvailable;
   final bool firstInterviewFree;
+
+  int get codingCount => completedInterviews - interviewCount;
+
+  /// Coding rounds stay hidden until the server has questions for them.
+  bool get offersCoding => codingLevels.isNotEmpty;
+
+  CodingSkill? get weakestSkill => codingSkills.isEmpty
+      ? null
+      : codingSkills.entries.reduce((a, b) => b.value < a.value ? b : a).key;
 
   bool get isFirstVisit => completedInterviews == 0;
   bool get isExhausted => freeRemaining == 0;

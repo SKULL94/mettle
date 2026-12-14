@@ -8,6 +8,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from ...auth.deps import CurrentPrincipal, CurrentUser
 from ...config import get_settings
+from ...data import coding
 from ...data.catalog import MIXED_TOPIC, UnknownTopic, catalog, resolve, topic_ids_for_level
 from ...providers.factory import ProviderNotConfigured, get_provider
 from ...schemas.wire import (
@@ -30,7 +31,7 @@ from ...schemas.wire import (
 )
 from ...session import registry
 from ...share import content
-from ...store import account, feedback, progress, quota, referrals, shares, summary
+from ...store import account, feedback, progress, quota, referrals, results, shares, summary
 
 router = APIRouter()
 
@@ -57,6 +58,7 @@ async def me_summary(principal: CurrentPrincipal) -> SummaryResponse:
     await referrals.settle_quietly(principal.id)
     await quota.grant_welcome_quietly(principal.id)
     built = await summary.build(principal.id)
+    built["coding_levels"] = await coding.levels()
     return SummaryResponse.model_validate(
         {**built, "first_name": principal.first_name}
     )
@@ -130,7 +132,9 @@ async def create_session(
         ) from None
 
     try:
-        difficulty, topic_plan = _plan_topics(body)
+        difficulty, topic_plan, questions = await _plan(body, user_id)
+    except coding.CodingUnavailable as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from None
     except UnknownTopic as exc:
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, f"unknown topic or level: {exc}"
@@ -139,30 +143,48 @@ async def create_session(
     question_count = get_settings().free_questions_per_session
 
     try:
-        await quota.reserve(user_id, question_count)
+        await quota.reserve(user_id, question_count, body.round)
     except quota.QuotaExceeded as exc:
         raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(exc)) from None
     except quota.SpendCapReached as exc:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from None
 
     handle = await registry.create(
-        topic=body.topic,
+        topic=coding.CODING_TOPIC if body.round == "coding" else body.topic,
         difficulty=difficulty,
         question_count=question_count,
         user_id=user_id,
         topic_plan=topic_plan,
+        round=body.round,
+        coding_questions=[question.for_session() for question in questions],
     )
     await progress.record_start(
         session_id=handle.session_id,
         user_id=user_id,
         topic=handle.topic,
         difficulty=handle.difficulty,
-        mode="quick_check" if handle.topic == MIXED_TOPIC else "topic",
+        mode=_mode(handle),
+        round=handle.round,
     )
     return CreateSessionResponse(
         session_id=handle.session_id,
         first_turn_url=f"/v1/sessions/{handle.session_id}/turns/stream",
     )
+
+
+def _mode(handle: registry.SessionHandle) -> str:
+    return "quick_check" if handle.topic == MIXED_TOPIC else "topic"
+
+
+async def _plan(
+    body: CreateSessionRequest, user_id: str
+) -> tuple[str, list[str], list[coding.CodingQuestion]]:
+    if body.round != "coding":
+        return *_plan_topics(body), []
+
+    difficulty = body.difficulty or ""
+    seen = await results.seen_coding_questions(user_id)
+    return difficulty, [], await coding.plan_round(difficulty, seen)
 
 
 def _plan_topics(body: CreateSessionRequest) -> tuple[str, list[str]]:
@@ -215,11 +237,23 @@ async def submit_answer(
 
     try:
         await handle.submit(
-            body.turn_id, body.answer, on_accept=_charger(handle, user_id)
+            body.turn_id, _submission(handle, body), on_accept=_charger(handle, user_id)
         )
     except registry.SessionConflict as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+def _submission(
+    handle: registry.SessionHandle, body: AnswerRequest
+) -> str | dict[str, Any]:
+    if handle.round != "coding":
+        return body.answer
+    return {
+        "answer": body.answer,
+        "explanation": body.explanation,
+        "is_code": body.is_code,
+    }
 
 
 def _charger(
@@ -245,7 +279,8 @@ async def _count_submission(
         user_id=user_id,
         topic=handle.topic,
         difficulty=handle.difficulty,
-        mode="quick_check" if handle.topic == MIXED_TOPIC else "topic",
+        mode=_mode(handle),
+        round=handle.round,
     )
     if not first:
         return

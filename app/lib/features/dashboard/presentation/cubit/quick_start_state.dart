@@ -1,3 +1,5 @@
+import '../../../sessions/domain/entities/session_round.dart';
+
 sealed class QuickStartState {
   const QuickStartState();
 }
@@ -11,9 +13,10 @@ final class QuickStartStarting extends QuickStartState {
 }
 
 final class QuickStartReady extends QuickStartState {
-  const QuickStartReady(this.sessionId);
+  const QuickStartReady(this.sessionId, this.round);
 
   final String sessionId;
+  final SessionRound round;
 }
 
 final class QuickStartFailed extends QuickStartState {

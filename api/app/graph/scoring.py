@@ -7,7 +7,7 @@ by the model. The other three dimensions are still the model's.
 
 import logging
 
-from ..providers.base import KeyPointResult, TurnScore
+from ..providers.base import KeyPointResult, Score
 
 log = logging.getLogger("mettle.scoring")
 
@@ -36,9 +36,11 @@ def correctness_from(results: list[KeyPointResult], has_factual_errors: bool) ->
     return max(MIN_SCORE, min(MAX_SCORE, value))
 
 
-def _matched(score: TurnScore, points: list[str]) -> list[KeyPointResult] | None:
-    by_index = {item.index: item for item in score.key_points}
-    if len(score.key_points) != len(points) or sorted(by_index) != list(range(len(points))):
+def matched(
+    verdicts: list[KeyPointResult], points: list[str]
+) -> list[KeyPointResult] | None:
+    by_index = {item.index: item for item in verdicts}
+    if len(verdicts) != len(points) or sorted(by_index) != list(range(len(points))):
         return None
     return [
         KeyPointResult(
@@ -51,7 +53,7 @@ def _matched(score: TurnScore, points: list[str]) -> list[KeyPointResult] | None
     ]
 
 
-def apply_answer_key(score: TurnScore, points: list[str]) -> TurnScore:
+def apply_answer_key[S: Score](score: S, points: list[str]) -> S:
     """Fold the grader's per-point verdicts into the score.
 
     Without key points, or when the grader's verdicts do not line up with them,
@@ -61,7 +63,7 @@ def apply_answer_key(score: TurnScore, points: list[str]) -> TurnScore:
     if not points:
         return score.model_copy(update={"key_points": [], "factual_errors": []})
 
-    results = _matched(score, points)
+    results = matched(score.key_points, points)
     if results is None:
         log.warning(
             "grader returned %s key-point verdicts for %s points; using its correctness",

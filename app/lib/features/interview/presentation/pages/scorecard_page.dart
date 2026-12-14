@@ -8,6 +8,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/skeleton_box.dart';
 import '../../../../core/widgets/window_size.dart';
+import '../../../coding/presentation/widgets/coding_report.dart';
 import '../../../share/domain/entities/share_target.dart';
 import '../../../share/presentation/widgets/share_sheet.dart';
 import '../../domain/entities/interview_topic.dart';
@@ -128,9 +129,7 @@ class _CompactScorecard extends StatelessWidget {
         },
       ),
       bottomNavigationBar: switch (state) {
-        ScorecardLoaded(:final scorecard) => _PracticeBar(
-          topic: scorecard.topic,
-        ),
+        ScorecardLoaded(:final scorecard) => _PracticeBar(scorecard: scorecard),
         _ => null,
       },
     );
@@ -153,7 +152,7 @@ class _ScorecardBody extends StatelessWidget {
         const SizedBox(height: AppDimens.md),
         OverallScoreCard(
           overall: scorecard.overall,
-          dimensions: scorecard.dimensions,
+          dimensions: scorecardDimensions(scorecard),
         ),
         const SizedBox(height: AppDimens.md),
         Card(
@@ -167,7 +166,10 @@ class _ScorecardBody extends StatelessWidget {
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: AppDimens.md),
-                RubricBars(score: scorecard.dimensions, showDescriptions: true),
+                RubricBars(
+                  dimensions: scorecardDimensions(scorecard),
+                  showDescriptions: true,
+                ),
               ],
             ),
           ),
@@ -179,7 +181,10 @@ class _ScorecardBody extends StatelessWidget {
           _FollowUpNote(count: scorecard.followUpCount),
           const SizedBox(height: AppDimens.md),
         ],
-        QuestionAudit(turns: scorecard.turns),
+        if (scorecard.isCoding)
+          CodingReport(turns: scorecard.turns)
+        else
+          QuestionAudit(turns: scorecard.turns),
       ],
     );
   }
@@ -242,7 +247,7 @@ class _SessionMeta extends StatelessWidget {
             ),
           ),
           child: Text(
-            topicLabel(scorecard.topic).toUpperCase(),
+            scorecardTitle(scorecard).toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
@@ -258,9 +263,9 @@ class _SessionMeta extends StatelessWidget {
 }
 
 class _PracticeBar extends StatelessWidget {
-  const _PracticeBar({required this.topic});
+  const _PracticeBar({required this.scorecard});
 
-  final InterviewTopic topic;
+  final Scorecard scorecard;
 
   @override
   Widget build(BuildContext context) {
@@ -268,8 +273,8 @@ class _PracticeBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppDimens.md),
         child: FilledButton(
-          onPressed: () => practiceAgain(context, topic),
-          child: Text(AppStrings.practiceTopic(topicLabel(topic))),
+          onPressed: () => practiceAgain(context, scorecard.topic),
+          child: Text(practiceLabel(scorecard)),
         ),
       ),
     );

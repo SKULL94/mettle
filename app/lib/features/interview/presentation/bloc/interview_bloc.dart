@@ -60,8 +60,8 @@ final class InterviewBloc extends Bloc<InterviewEvent, InterviewState> {
     final question = state.current;
     if (question == null) return;
 
-    final answer = event.answer.trim();
-    if (answer.isEmpty) return;
+    final answer = event.isCode ? event.answer : event.answer.trim();
+    if (answer.trim().isEmpty) return;
 
     emit(
       state.copyWith(
@@ -76,6 +76,8 @@ final class InterviewBloc extends Bloc<InterviewEvent, InterviewState> {
         sessionId: state.sessionId,
         turnId: question.id,
         answer: answer,
+        explanation: event.explanation.trim(),
+        isCode: event.isCode,
       ),
     );
 
