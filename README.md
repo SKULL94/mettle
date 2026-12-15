@@ -91,16 +91,16 @@ account, so an interview without one has nothing to attach to.
 
 | Screen | Purpose |
 |---|---|
-| **Splash** | Async bootstrap — DI, Supabase, prefs, device id — then routes to Sign-in or Dashboard |
+| **Splash** | The logo, shown as plain HTML while Flutter loads and then by the app. Async bootstrap — DI, Supabase, prefs, device id — then routes to Sign-in or Dashboard |
 | **Sign-in** | Google and email/password, sign-up, password reset, remember-this-device. Shows an invite banner when the visitor arrived through a share link |
 | **Dashboard** | Choose an interview or a coding round. Three states from `GET /v1/me/summary`: first visit, returning (recommended topic, readiness ring, recent interviews), and free-limit-reached. Free credits include referral bonuses, e.g. *3 of 4 free sessions left (includes 1 bonus)* |
 | **Brief** | Pre-interview confirmation — topic, level, question count, duration |
 | **Interview** | The core loop: streaming questions, `Q 3 of 5` progress, and a **`↳ FOLLOW-UP`** badge when the agent probes deeper instead of advancing |
-| **Coding round** | A code editor with Dart highlighting, bracket checks and, on bug questions, a view of what you changed. Follow-ups can be answered in words or code |
+| **Coding round** | A code editor with Dart highlighting, auto-indent, paired brackets and quotes, syntax errors by line from Dart's own parser and, on bug questions, a view of what you changed. Follow-ups can be answered in words or code |
 | **Scorecard** | Rubric scores (correctness · depth · clarity · structure), overall ring, a covered / partial / missed checklist per answer with a collapsible strong answer, and a *was this helpful?* rating. **Share** opens a sheet with a preview card and LinkedIn · X · copy link · system share, and can turn the link off |
-| **History** | Finished sessions grouped by month; any row opens its scorecard |
-| **Progress** | Interview and coding progress side by side: score trends, topic mastery and coding skills |
-| **Settings** | Invite a friend (earn a free interview), privacy policy, clear stored data, delete account, send feedback (bug · idea · other), app version. Reached from the account menu |
+| **History** | Finished sessions grouped by month, with theory and coding averages and this month's stats; any row opens its scorecard |
+| **Progress** | Overall readiness with theory and coding scores side by side, coding skills with the weakest one called out, and the latest sessions. Each score averages the last three scored sessions of its kind; readiness averages the two |
+| **Settings** | Invite a friend (earn a free interview), privacy policy, clear history, delete account, send feedback (bug · idea · other), app version. Reached from the account menu |
 
 Every screen implements all four states — loading, empty, error, loaded — not just the happy path.
 Skeletons, never centered spinners.
@@ -128,7 +128,7 @@ lib/
 | Dependency injection | `get_it`, manual registration in one file — explicit and greppable, no codegen |
 | Navigation | `go_router`, flat routes; the sidebar/bottom-nav chrome is a widget (`AppScaffold` + `ShellHost`), not a `StatefulShellRoute` |
 | Error handling | A hand-rolled sealed `Result<T>` + Dart 3 pattern matching — no `dartz`, no extra dependency |
-| Theming | Material 3 light + dark from one seed, plus the Mettle design-token layer (`MettleColors` as a `ThemeExtension`, `MettleText`, `MettleSpace`, `SizeClass`) that the dashboard and shell are built on |
+| Theming | Material 3, dark only for now (a light theme is defined but not switched on), plus the Mettle design-token layer (`MettleColors` as a `ThemeExtension`, `MettleText`, `MettleSpace`, `SizeClass`) that the dashboard and shell are built on |
 
 Two conventions worth calling out, both documented in [`CONVENTIONS.md`](CONVENTIONS.md):
 
@@ -191,7 +191,7 @@ GET    /v1/topics                       topic catalogue
 GET    /v1/meta                         version · model · configured
 GET    /healthz                         liveness — backend · model · configured
 GET    /s/{share_id}                    public share page: og: tags + JS redirect to the app
-GET    /s/{share_id}/og.png             1200×627 share card drawn with Pillow
+GET    /s/{share_id}/og.png             1200×630 share card drawn with Pillow
 ```
 
 ### Share links and referral credits
@@ -328,7 +328,7 @@ Two things the deployment forces that are worth knowing before reading the code:
   compiled into the web bundle from GitHub repository *variables* — not secrets, because anything in
   a web bundle is public. The model key and database URL are runtime environment variables on Render
   and never enter the repo. `API_PUBLIC_URL` (the API's own public URL, used in share links) must be
-set on Render; `WEB_APP_URL` defaults to the Pages URL in `render.yaml`.
+  set on Render; `WEB_APP_URL` defaults to the Pages URL in `render.yaml`.
 
 A deploy that lands mid-interview leaves an open SSE stream hanging. The session itself resumes from
 the checkpoint, but the client has to reconnect — worth knowing before demoing over a push.
@@ -398,8 +398,8 @@ Android still runs, though it is on hold: use `dart_defines/emulator.json` (host
 │   ├── lib/core/         constants · di · error · network · platform · result · router · storage · theme · usecase · widgets
 │   └── lib/features/     splash · auth · dashboard · history · interview · coding · sessions · progress · pro · settings · share
 ├── api/              FastAPI + LangGraph service  ✅ in place
-│   └── assets/           share-card fonts (OFL) · default share image
-├── docs/             product plan · backend plan · auth plan · deployment runbook · architecture/
+│   └── assets/           share-card fonts (OFL) · logo · default share image
+├── docs/             product plan · backend plan · auth plan · deployment runbook · brand/ (logo masters)
 ├── .github/workflows/  pull request checks · web build + GitHub Pages deploy
 ├── render.yaml       Render blueprint for the API   ✅ deployed
 ├── CONVENTIONS.md    Flutter conventions (binding, enforced in review)
