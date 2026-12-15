@@ -576,7 +576,6 @@ abstract final class AppStrings {
   static const startACodingRound = 'Start a coding round';
   static const startAnInterview = 'Start an interview';
 
-
   static const codingSkills = 'Coding: skills';
 
   static String averageOfRounds(int count) =>
@@ -876,6 +875,8 @@ abstract final class AppStrings {
   static const authShowPassword = 'Show password';
   static const authHidePassword = 'Hide password';
   static const authFailed = 'Could not sign you in. Please try again.';
+  static const authSessionExpired =
+      'Your session has expired. Please sign in again.';
   static const authCancelled = 'Sign-in cancelled.';
   static const authNotConfigured = 'Supabase is not configured in this build.';
   static const authGoogleNotConfigured =

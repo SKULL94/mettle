@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../constants/api_constants.dart';
 import '../constants/app_strings.dart';
@@ -29,14 +29,24 @@ final class ApiClient {
   Future<Map<String, String>> headers({bool json = false}) async => {
     if (json) 'Content-Type': 'application/json',
     ApiConstants.deviceIdHeader: await _prefs.deviceId(),
-    ...?_authorization(),
+    ...?await _authorization(),
   };
 
-  Map<String, String>? _authorization() {
+  Future<Map<String, String>?> _authorization() async {
     if (!SupabaseConstants.isConfigured) return null;
 
-    final token = Supabase.instance.client.auth.currentSession?.accessToken;
-    return token == null ? null : {'Authorization': 'Bearer $token'};
+    try {
+      final session = await sb.Supabase.instance.client.auth.getSession();
+      if (session == null) return null;
+      return {'Authorization': 'Bearer ${session.accessToken}'};
+    } on sb.AuthRetryableFetchException {
+      throw const NetworkException(AppStrings.serverUnreachable);
+    } on sb.AuthException {
+      throw const ServerException(
+        AppStrings.authSessionExpired,
+        HttpStatus.unauthorized,
+      );
+    }
   }
 
   Future<Map<String, dynamic>> getJson(String path) async {
