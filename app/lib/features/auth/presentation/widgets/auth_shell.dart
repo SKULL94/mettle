@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/status_dot.dart';
+import '../../../../core/widgets/mettle_mark.dart';
 
 class AuthShell extends StatelessWidget {
   const AuthShell({
@@ -127,9 +127,9 @@ class _Wordmark extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(AppStrings.appName, style: theme.textTheme.titleLarge),
+        const ExcludeSemantics(child: MettleMark(size: AppDimens.brandMark)),
         const SizedBox(width: AppDimens.sm),
-        StatusDot(color: theme.colorScheme.primary),
+        Text(AppStrings.appName, style: theme.textTheme.titleLarge),
         const SizedBox(width: AppDimens.md),
         Container(
           padding: const EdgeInsets.symmetric(

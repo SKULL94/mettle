@@ -1,41 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="288dp"
     android:height="288dp"
     android:viewportWidth="288"
     android:viewportHeight="288">
-
-    <path
-        android:pathData="M107,64 L181,64 A43,43 0 0 1 224,107 L224,181 A43,43 0 0 1 181,224 L107,224 A43,43 0 0 1 64,181 L64,107 A43,43 0 0 1 107,64 Z"
-        android:fillColor="@color/mettle_tile" />
-
-    <path android:pathData="M107,64 L181,64 A43,43 0 0 1 224,107 L224,181 A43,43 0 0 1 181,224 L107,224 A43,43 0 0 1 64,181 L64,107 A43,43 0 0 1 107,64 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="64"
-                android:startY="224"
-                android:endX="224"
-                android:endY="64">
-                <item android:offset="0.0" android:color="@color/mettle_sheen_start" />
-                <item android:offset="0.5" android:color="@color/mettle_sheen_mid" />
-                <item android:offset="1.0" android:color="@color/mettle_sheen_end" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <path
-        android:pathData="M124,159 L144,136 L164,159"
-        android:strokeColor="@color/mettle_accent"
-        android:strokeWidth="7.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-
-    <path
-        android:pathData="M134,166 L144,154 L154,166"
-        android:strokeColor="@color/mettle_chevron"
-        android:strokeWidth="7.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    <group
+        android:scaleX="1.05"
+        android:scaleY="1.05"
+        android:translateX="81"
+        android:translateY="81">
+        <path
+            android:pathData="M28,0 H92 A28,28 0 0 1 120,28 V92 A28,28 0 0 1 92,120 H28 A28,28 0 0 1 0,92 V28 A28,28 0 0 1 28,0 Z"
+            android:fillColor="@color/mettle_tile" />
+        <path
+            android:pathData="M19,88 V50 L45,74"
+            android:strokeColor="@color/mettle_stroke_start"
+            android:strokeWidth="14"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M45,74 L79,30 V88"
+            android:strokeColor="@color/mettle_stroke_rise"
+            android:strokeWidth="14"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M95.5,83 H102.5 A4.5,4.5 0 0 1 102.5,92 H95.5 A4.5,4.5 0 0 1 95.5,83 Z"
+            android:fillColor="@color/mettle_cursor" />
+    </group>
 </vector>

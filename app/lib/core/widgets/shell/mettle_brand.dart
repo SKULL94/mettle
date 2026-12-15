@@ -4,6 +4,7 @@ import '../../constants/app_strings.dart';
 import '../../theme/mettle_colors.dart';
 import '../../theme/mettle_space.dart';
 import '../../theme/mettle_text.dart';
+import '../mettle_mark.dart';
 
 class MettleBrand extends StatelessWidget {
   const MettleBrand({this.compact = false, this.onTap, super.key});
@@ -20,25 +21,7 @@ class MettleBrand extends StatelessWidget {
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: colors.accent,
-            borderRadius: BorderRadius.circular(MettleSpace.rSm),
-          ),
-          child: Text(
-            AppStrings.brandMark,
-            style: TextStyle(
-              fontFamily: MettleText.sans,
-              fontSize: 16,
-              height: 1,
-              fontWeight: FontWeight.w800,
-              color: colors.onAccent,
-            ),
-          ),
-        ),
+        ExcludeSemantics(child: MettleMark(size: size)),
         SizedBox(width: compact ? MettleSpace.s2 : MettleSpace.s3),
         if (compact)
           Flexible(

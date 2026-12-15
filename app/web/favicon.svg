@@ -1,13 +1,1 @@
-<svg width="96" height="96" viewBox="38 13 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="38" y="13" width="96" height="96" rx="26" fill="#1F1F22"/>
-  <rect x="38" y="13" width="96" height="96" rx="26" fill="url(#mark)"/>
-  <path d="M74 70L86 56L98 70" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke="#9D8DF1"/>
-  <path d="M80 74L86 67L92 74" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E4E1E6"/>
-  <defs>
-    <linearGradient id="mark" x1="38" y1="109" x2="134" y2="13" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#9D8DF1" stop-opacity="0.2"/>
-      <stop offset="0.5" stop-color="#9D8DF1" stop-opacity="0"/>
-      <stop offset="1" stop-color="#2A2A2D" stop-opacity="0.4"/>
-    </linearGradient>
-  </defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#1B1530"/><g transform=""><path d="M19 88 V50 L45 74" fill="none" stroke="#8B6FE8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 74 L79 30 V88" fill="none" stroke="#C9B6FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><rect x="91" y="83" width="16" height="9" rx="4.5" fill="#4ADE80"></rect></g></svg>

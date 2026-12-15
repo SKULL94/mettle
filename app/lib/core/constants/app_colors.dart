@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
+  static const brandInk = Color(0xFF0F0F12);
+  static const brandTile = Color(0xFF1B1530);
+  static const brandStart = Color(0xFF8B6FE8);
+  static const brandRise = Color(0xFFC9B6FF);
+  static const brandCursor = Color(0xFF4ADE80);
+  static const brandText = Color(0xFFF4F4F5);
+  static const brandMuted = Color(0xFFA1A1AA);
+  static const brandTrack = Color(0xFF24242A);
+
   static const accentDark = Color(0xFF9D8DF1);
   static const onAccentDark = Color(0xFF16111F);
   static const accentLight = Color(0xFF6D5AE0);
