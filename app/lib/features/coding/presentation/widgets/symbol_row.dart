@@ -5,7 +5,7 @@ import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
 import 'code_controller.dart';
-import 'code_editor.dart';
+import 'code_typing_formatter.dart';
 
 /// Keys that are hard to reach on a phone's keyboard.
 class SymbolRow extends StatelessWidget {
@@ -30,7 +30,7 @@ class SymbolRow extends StatelessWidget {
               const SizedBox(width: MettleSpace.s1),
               _SymbolKey(
                 label: symbol,
-                onTap: enabled ? () => controller.insert(symbol) : null,
+                onTap: enabled ? () => controller.type(symbol) : null,
               ),
             ],
           ],
