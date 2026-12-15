@@ -7,10 +7,10 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description"
-        content="Mettle runs AI mock interviews for Flutter and mobile engineers. Every answer is scored against a four-dimension rubric - correctness, depth, clarity and structure - with follow-up questions and progress tracking across sessions.">
+        content="AI mock interviews for Flutter developers. Theory and coding rounds, scored at your level.">
   <meta name="keywords"
         content="flutter interview questions, mock interview, dart interview, mobile engineer interview, flutter practice, technical interview preparation">
-  <meta name="theme-color" content="#0E0E11">
+  <meta name="theme-color" content="#0F0F12">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Mettle">
 
@@ -25,7 +25,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt"
-        content="Mettle - AI mock interviews for Flutter engineers, with a rubric scorecard showing correctness, depth, clarity and structure.">
+        content="Mettle logo - AI mock interviews for Flutter developers">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mettle - AI Mock Interviews for Flutter Engineers">
@@ -33,19 +33,19 @@
         content="Pick a topic, get interviewed by an AI that digs in when an answer is thin, and get a rubric-scored breakdown with your progress tracked over time.">
   <meta name="twitter:image" content="https://skull94.github.io/mettle/og-image.png">
   <meta name="twitter:image:alt"
-        content="Mettle - AI mock interviews for Flutter engineers, with a rubric scorecard.">
+        content="Mettle logo - AI mock interviews for Flutter developers">
 
   <link rel="canonical" href="https://skull94.github.io/mettle/">
 
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Mettle">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
+  <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>Mettle - AI Mock Interviews for Flutter &amp; Mobile Engineers</title>
+  <title>Mettle – AI Mock Interviews</title>
   <link rel="manifest" href="manifest.json">
 
   <script type="application/ld+json">
@@ -65,57 +65,57 @@
   </script>
 
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      background: #0E0E11;
+    html, body { margin: 0; height: 100%; background: #0F0F12; }
+    #mettle-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #0F0F12; color: #F4F4F5;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: opacity .25s ease;
     }
-    #boot {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 16px;
-      background: #0E0E11;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    #mettle-splash.out { opacity: 0; pointer-events: none; }
+    #mettle-splash svg { width: 112px; height: 112px; }
+    #mettle-splash .cursor { animation: mettle-blink 1.06s infinite; }
+    @keyframes mettle-blink { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    #mettle-splash .name { margin-top: 22px; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+    #mettle-splash .tag { margin-top: 12px; font-size: 16px; line-height: 1.5; color: #A1A1AA; text-align: center; padding: 0 24px; }
+    #mettle-splash .bar { margin-top: 28px; width: 120px; height: 4px; border-radius: 2px; background: #24242A; overflow: hidden; }
+    #mettle-splash .bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: #C9B6FF;
+      animation: mettle-load 1.1s ease-in-out infinite; }
+    @keyframes mettle-load { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+    @media (max-width: 599.98px) {
+      #mettle-splash svg { width: 96px; height: 96px; }
+      #mettle-splash .name { font-size: 38px; }
+      #mettle-splash .tag { font-size: 15px; }
     }
-
-    #boot .lockup {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    #boot svg {
-      display: block;
-      width: 96px;
-      height: 96px;
-      margin-bottom: 24px;
-    }
-
-    #boot .wordmark {
-      font-size: 32px;
-      line-height: 40px;
-      font-weight: 600;
-      letter-spacing: -0.5px;
-      color: #EDEDF2;
-      margin-bottom: 8px;
-    }
-
-    #boot .tagline {
-      max-width: 280px;
-      font-size: 14px;
-      line-height: 20px;
-      font-weight: 400;
-      color: #9A9AA8;
-      text-align: center;
+    @media (prefers-reduced-motion: reduce) {
+      #mettle-splash .cursor { animation: none; }
+      #mettle-splash .bar i { animation: none; width: 100%; }
     }
   </style>
 </head>
 <body>
+  <div id="mettle-splash" role="status" aria-label="Loading Mettle">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <rect width="120" height="120" rx="28" fill="#1B1530"/>
+      <path d="M19 88 V50 L45 74" fill="none" stroke="#8B6FE8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M45 74 L79 30 V88" fill="none" stroke="#C9B6FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect class="cursor" x="91" y="83" width="16" height="9" rx="4.5" fill="#4ADE80"/>
+    </svg>
+    <div class="name">Mettle</div>
+    <div class="tag">AI mock interviews for Flutter developers</div>
+    <div class="bar"><i></i></div>
+  </div>
+  <script>
+    window.mettleBootComplete = function () {
+      var splash = document.getElementById('mettle-splash');
+      if (!splash) return;
+      splash.classList.add('out');
+      setTimeout(function () { splash.remove(); }, 300);
+    };
+    window.addEventListener('flutter-first-frame', window.mettleBootComplete);
+  </script>
+
   <noscript>
     <h1>Mettle - AI Mock Interviews for Flutter &amp; Mobile Engineers</h1>
     <p>
@@ -134,36 +134,6 @@
     <p>This application requires JavaScript to run.</p>
   </noscript>
 
-  <div id="boot">
-    <div class="lockup">
-      <svg width="96" height="96" viewBox="38 13 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="38" y="13" width="96" height="96" rx="26" fill="#1F1F22"/>
-        <rect x="38" y="13" width="96" height="96" rx="26" fill="url(#bootMark)"/>
-        <path d="M74 70L86 56L98 70" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke="#9D8DF1"/>
-        <path d="M80 74L86 67L92 74" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E4E1E6"/>
-        <defs>
-          <linearGradient id="bootMark" x1="38" y1="109" x2="134" y2="13" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#9D8DF1" stop-opacity="0.2"/>
-            <stop offset="0.5" stop-color="#9D8DF1" stop-opacity="0"/>
-            <stop offset="1" stop-color="#2A2A2D" stop-opacity="0.4"/>
-          </linearGradient>
-        </defs>
-      </svg>
-      <div class="wordmark">Mettle</div>
-      <div class="tagline">AI Mock Interviews for Software Engineers</div>
-    </div>
-  </div>
-
-  <script>
-    window.mettleBootComplete = function () {
-      var boot = document.getElementById('boot');
-      if (boot) boot.remove();
-    };
-
-    window.addEventListener('flutter-first-frame', function () {
-      window.setTimeout(window.mettleBootComplete, 8000);
-    });
-  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

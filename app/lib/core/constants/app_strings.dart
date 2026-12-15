@@ -1,7 +1,6 @@
 abstract final class AppStrings {
   static const appName = 'Mettle';
-  static const appTagline = 'AI Mock Interviews for Software Engineers';
-  static const brandMark = 'M';
+  static const appTagline = 'AI mock interviews for Flutter developers';
   static const brandTag = 'FLUTTER';
   static const appScheme = 'mettle://';
 
