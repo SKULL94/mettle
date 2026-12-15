@@ -9,9 +9,8 @@ import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/widgets/no_clipboard.dart';
 import 'code_controller.dart';
 import 'code_lines.dart';
-import 'indent_formatter.dart';
+import 'code_typing_formatter.dart';
 
-const codeIndent = '  ';
 const _lineHeightFactor = 22 / 14;
 const maxCodeLength = 8000;
 
@@ -188,7 +187,7 @@ class _CodeEditorState extends State<CodeEditor> {
             scrollPhysics: const NeverScrollableScrollPhysics(),
             contextMenuBuilder: (_, _) => const SizedBox.shrink(),
             inputFormatters: [
-              const IndentFormatter(),
+              const CodeTypingFormatter(),
               LengthLimitingTextInputFormatter(maxCodeLength),
             ],
           ),

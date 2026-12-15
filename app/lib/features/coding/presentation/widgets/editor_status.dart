@@ -4,7 +4,6 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
-import '../../domain/code/bracket_check.dart';
 import 'coding_draft.dart';
 
 class IssueCount extends StatelessWidget {
@@ -16,7 +15,7 @@ class IssueCount extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return ValueListenableBuilder<List<BracketIssue>>(
+    return ValueListenableBuilder<List<CodeIssue>>(
       valueListenable: draft.issues,
       builder: (context, issues, _) => Text(
         issues.isEmpty
@@ -41,7 +40,7 @@ class IssueStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return ValueListenableBuilder<List<BracketIssue>>(
+    return ValueListenableBuilder<List<CodeIssue>>(
       valueListenable: draft.issues,
       builder: (context, issues, _) {
         if (issues.isEmpty) return const SizedBox.shrink();
@@ -54,10 +53,7 @@ class IssueStrip extends StatelessWidget {
             vertical: MettleSpace.s2,
           ),
           child: Text(
-            issues
-                .take(_shown)
-                .map((it) => AppStrings.unmatchedBracket(it.line, it.bracket))
-                .join('\n'),
+            issues.take(_shown).map((issue) => issue.text).join('\n'),
             style: context.text.monoSmall.copyWith(color: colors.danger),
           ),
         );

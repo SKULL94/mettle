@@ -4,6 +4,7 @@ import '../../../../core/theme/mettle_colors.dart';
 import '../../domain/code/code_token.dart';
 import '../../domain/code/dart_tokenizer.dart';
 import 'code_colors.dart';
+import 'code_typing_formatter.dart';
 
 class CodeController extends TextEditingController {
   CodeController({String code = ''})
@@ -38,6 +39,13 @@ class CodeController extends TextEditingController {
 
   String get _beforeCursor =>
       text.substring(0, selection.extentOffset.clamp(0, text.length));
+
+  /// Inserts [symbol] as if it came from the keyboard.
+  void type(String symbol) {
+    final before = value;
+    insert(symbol);
+    value = const CodeTypingFormatter().formatEditUpdate(before, value);
+  }
 
   void insert(String value) {
     final range = selection.isValid

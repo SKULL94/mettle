@@ -698,6 +698,8 @@ abstract final class AppStrings {
   static String unmatchedBracket(int line, String bracket) =>
       'Line $line: unmatched $bracket';
 
+  static String syntaxError(int line, String message) => 'Line $line: $message';
+
   static String linesChanged(int count) =>
       count == 1 ? '1 line changed' : '$count lines changed';
 

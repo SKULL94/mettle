@@ -118,7 +118,7 @@ void main() {
     expect(controller.text, 'a');
   });
 
-  testWidgets('a new line keeps the indentation', (tester) async {
+  testWidgets('a new line after a bracket is indented', (tester) async {
     final controller = await show(tester, '  if (a) {');
 
     tester.testTextInput.updateEditingValue(
@@ -129,8 +129,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(controller.text, '  if (a) {\n  ');
-    expect(controller.selection.extentOffset, 13);
+    expect(controller.text, '  if (a) {\n    ');
+    expect(controller.selection.extentOffset, 15);
   });
 
   testWidgets('pasting is blocked', (tester) async {
