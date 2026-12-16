@@ -70,7 +70,10 @@ class AccountAvatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: colors.avatarBg, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: colors.accentTint,
+        shape: BoxShape.circle,
+      ),
       child: Text(
         initialsOf(name),
         style: TextStyle(

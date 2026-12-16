@@ -93,13 +93,13 @@ account, so an interview without one has nothing to attach to.
 |---|---|
 | **Splash** | The logo, shown as plain HTML while Flutter loads and then by the app. Async bootstrap — DI, Supabase, prefs, device id — then routes to Sign-in or Dashboard |
 | **Sign-in** | Google and email/password, sign-up, password reset, remember-this-device. Shows an invite banner when the visitor arrived through a share link |
-| **Dashboard** | Choose an interview or a coding round. Three states from `GET /v1/me/summary`: first visit, returning (recommended topic, readiness ring, recent interviews), and free-limit-reached. Free credits include referral bonuses, e.g. *3 of 4 free sessions left (includes 1 bonus)* |
+| **Dashboard** | How interview-ready you are at the chosen level, and what to do next. `GET /v1/readiness` decides the panel: no sessions yet, one round left to unlock a score, an early estimate, or the full verdict. Below it: the level picker, the theory and coding cards, recent sessions and how scoring works. With no free sessions left, the cards become progress and Pro. Free credits include referral bonuses, e.g. *3 of 4 free sessions left (includes 1 bonus)* |
 | **Brief** | Pre-interview confirmation — topic, level, question count, duration |
 | **Interview** | The core loop: streaming questions, `Q 3 of 5` progress, and a **`↳ FOLLOW-UP`** badge when the agent probes deeper instead of advancing |
 | **Coding round** | A code editor with Dart highlighting, auto-indent, paired brackets and quotes, syntax errors by line from Dart's own parser and, on bug questions, a view of what you changed. Follow-ups can be answered in words or code |
 | **Scorecard** | Rubric scores (correctness · depth · clarity · structure), overall ring, a covered / partial / missed checklist per answer with a collapsible strong answer, and a *was this helpful?* rating. **Share** opens a sheet with a preview card and LinkedIn · X · copy link · system share, and can turn the link off |
 | **History** | Finished sessions grouped by month, with theory and coding averages and this month's stats; any row opens its scorecard |
-| **Progress** | Overall readiness with theory and coding scores side by side, coding skills with the weakest one called out, and the latest sessions. Each score averages the last three scored sessions of its kind; readiness averages the two |
+| **Progress** | Overall readiness for the level chosen on the dashboard, theory and coding scores across all levels, coding skills with the weakest one called out, and the latest sessions |
 | **Settings** | Invite a friend (earn a free interview), privacy policy, clear history, delete account, send feedback (bug · idea · other), app version. Reached from the account menu |
 
 Every screen implements all four states — loading, empty, error, loaded — not just the happy path.
@@ -180,6 +180,8 @@ GET    /v1/sessions/{id}/scorecard      final scorecard
 DELETE /v1/sessions/{id}                delete a session
 GET    /v1/me/summary                   dashboard payload — plan · free credits · readiness ·
                                         topic statuses · recent interviews · recommended next
+GET    /v1/readiness?level=junior       readiness at a level — overall and per-side scores · next
+                                        step · topic scores · recent sessions
 DELETE /v1/me                           delete the account and all of its data
 POST   /v1/feedback                     app feedback — bug · idea · other (20 a day)
 POST   /v1/sessions/{id}/feedback       rate a scorecard — helpful or not, optional comment
@@ -216,6 +218,12 @@ share → /s/{id} → app/?ref={id} → ref saved in prefs → sign in → POST 
   catch-all, and again on `GET /v1/me/summary` as a self-healing retry.
 - Visit counts skip known crawler user agents, so they are approximate. Revoked links show a
   generic card and carry no `ref`.
+
+**Readiness is scored per level, on the server.** The rules are one pure function in
+`api/app/readiness.py`. Theory and coding each average their last three scored sessions at that level
+and count half each. There is no overall score until both have been tried, and it stays an early
+estimate until three sessions are done. The weights, window and bands are `READINESS_*` settings, and
+the API returns them, so the app's explanation always matches.
 
 **Free credits are spent on first submission, not on session create** — answering or skipping the
 first question books the credit, so abandoning a brief costs you no interviews. The monthly spend

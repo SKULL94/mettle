@@ -1,42 +1,37 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/app_strings.dart';
+import '../../constants/dashboard_strings.dart';
 import '../../theme/mettle_colors.dart';
 import '../../theme/mettle_space.dart';
 import '../../theme/mettle_text.dart';
 import 'credit_meter.dart';
+import 'shell_state.dart';
 
 class FreePlanCard extends StatelessWidget {
   const FreePlanCard({
-    required this.remaining,
-    required this.total,
-    this.bonus = 0,
+    required this.state,
     this.onSeePlans,
     this.onUpgrade,
     super.key,
   });
 
-  final int remaining;
-  final int total;
-  final int bonus;
+  final ShellState state;
   final VoidCallback? onSeePlans;
   final VoidCallback? onUpgrade;
 
-  bool get _exhausted => remaining == 0;
-  bool get _lastOne => remaining == 1;
-  bool get _untouched => remaining == total;
-
-  String get _title {
-    final title = _lastOne
-        ? AppStrings.planLastFree
-        : AppStrings.planRemaining(remaining, total);
-    return bonus > 0 ? '$title${AppStrings.planBonus(bonus)}' : title;
-  }
+  bool get _exhausted => state.freeRemaining == 0;
 
   String? get _note {
-    if (_untouched) return AppStrings.planFirstRunNote;
-    if (_lastOne) return AppStrings.planLastFreeNote;
-    return null;
+    final ShellState(:freeRemaining, :freeTotal, :sessionsToVerdict) = state;
+    if (freeRemaining == freeTotal && state.bonusCredits > 0) {
+      return DashboardStrings.noteBonus(state.bonusCredits);
+    }
+    if (state.verdictUnlocked) return DashboardStrings.noteVerdict;
+    if (sessionsToVerdict == null) return null;
+    return freeRemaining >= sessionsToVerdict
+        ? DashboardStrings.noteEnough
+        : DashboardStrings.noteShare;
   }
 
   @override
@@ -68,9 +63,12 @@ class FreePlanCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: MettleSpace.s3),
-          Text(_title, style: text.labelLarge),
+          Text(
+            AppStrings.planRemaining(state.freeRemaining, state.freeTotal),
+            style: text.labelMedium,
+          ),
           const SizedBox(height: MettleSpace.s3),
-          CreditMeter(remaining: remaining, total: total),
+          CreditMeter(remaining: state.freeRemaining, total: state.freeTotal),
           if (note != null) ...[
             const SizedBox(height: MettleSpace.s3),
             Text(note, style: text.caption),

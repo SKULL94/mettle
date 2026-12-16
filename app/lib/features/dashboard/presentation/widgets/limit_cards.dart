@@ -7,10 +7,10 @@ import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/theme/size_class.dart';
 import '../../../../core/widgets/mettle/boxes.dart';
 import '../../../../core/widgets/mettle/buttons.dart';
+import '../../../../core/widgets/mettle/interview_row.dart';
 import '../../../../core/widgets/mettle/pills.dart';
 import '../../../../core/widgets/mettle/surface_card.dart';
 import '../../domain/entities/user_summary.dart';
-import 'recent_interviews_card.dart';
 
 class ProgressSummaryCard extends StatelessWidget {
   const ProgressSummaryCard({
@@ -308,56 +308,6 @@ class ProOfferCard extends StatelessWidget {
             ],
           ],
         ],
-      ),
-    );
-  }
-}
-
-class LockedSetupCard extends StatelessWidget {
-  const LockedSetupCard({super.key});
-
-  static const minHeight = 240.0;
-  static const bodyMaxWidth = 380.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final styles = context.text;
-
-    return SurfaceCard(
-      padding: EdgeInsets.all(context.cardPadding),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: minHeight),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: MettleSpace.s6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.lock_outline_rounded,
-                  size: 28,
-                  color: colors.accentText,
-                ),
-                const SizedBox(height: MettleSpace.s4),
-                Text(
-                  AppStrings.lockedTitle,
-                  textAlign: TextAlign.center,
-                  style: styles.cardTitle,
-                ),
-                const SizedBox(height: MettleSpace.s2),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: bodyMaxWidth),
-                  child: Text(
-                    AppStrings.lockedBody,
-                    textAlign: TextAlign.center,
-                    style: styles.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

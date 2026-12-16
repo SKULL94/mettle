@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
@@ -11,7 +13,6 @@ import '../../../../core/widgets/mettle/surface_card.dart';
 import '../../../../core/widgets/sparkline.dart';
 import '../../../coding/presentation/widgets/skill_label.dart';
 import '../../../dashboard/domain/entities/user_summary.dart';
-import '../../../dashboard/presentation/start_round.dart';
 import '../../../sessions/domain/entities/session_round.dart';
 import 'round_marker.dart';
 
@@ -38,7 +39,7 @@ class RoundScoreCard extends StatelessWidget {
     if (score == null && stats.total == 0) {
       return _NotTriedCard(
         round: round,
-        onStart: () => startRound(context, round),
+        onStart: () => context.go(AppRoutes.dashboard),
       );
     }
 

@@ -2,110 +2,110 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../constants/app_strings.dart';
+import '../../constants/dashboard_strings.dart';
 import '../../theme/mettle_colors.dart';
 import '../../theme/mettle_text.dart';
 import '../../theme/size_class.dart';
 
+/// The overall score as a ring, or a dashed ring while it is locked.
 class ScoreRing extends StatelessWidget {
-  const ScoreRing({required this.score, this.bandLabel, super.key});
+  const ScoreRing({
+    required this.score,
+    required this.semanticLabel,
+    this.muted = false,
+    super.key,
+  });
+
+  static const size = 132.0;
+  static const _duration = Duration(milliseconds: 600);
 
   final int? score;
-  final String? bandLabel;
+  final String semanticLabel;
 
-  static const emptySize = 96.0;
-  static const scoreSize = 104.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final value = score;
-
-    return Semantics(
-      label: value == null
-          ? AppStrings.readinessUnavailable
-          : AppStrings.readinessSemantics(value, bandLabel ?? ''),
-      child: ExcludeSemantics(
-        child: value == null ? const _EmptyRing() : _ScoreRing(score: value),
-      ),
-    );
-  }
-}
-
-class _EmptyRing extends StatelessWidget {
-  const _EmptyRing();
+  /// For an early estimate, which is not a verdict yet.
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final value = score;
 
-    return SizedBox(
-      width: ScoreRing.emptySize,
-      height: ScoreRing.emptySize,
-      child: CustomPaint(
-        painter: _DashedPainter(color: colors.borderDefault),
-        child: Center(
-          child: Text(
-            AppStrings.emptyValue,
-            style: context.text.monoPlaceholder,
-          ),
+    return Semantics(
+      label: semanticLabel,
+      child: ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: size,
+          child: value == null
+              ? CustomPaint(
+                  painter: _DashedRingPainter(colors.track),
+                  child: const _LockedLabel(),
+                )
+              : TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: value / 100),
+                  duration: context.motion(_duration),
+                  curve: Curves.easeOut,
+                  builder: (context, sweep, child) => CustomPaint(
+                    painter: _ScoreRingPainter(
+                      sweep: sweep,
+                      track: colors.track,
+                      progress: muted ? colors.accentMuted : colors.accent,
+                    ),
+                    child: child,
+                  ),
+                  child: _ScoreLabel(score: value),
+                ),
         ),
       ),
     );
   }
 }
 
-class _ScoreRing extends StatelessWidget {
-  const _ScoreRing({required this.score});
+class _ScoreLabel extends StatelessWidget {
+  const _ScoreLabel({required this.score});
 
   final int score;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final styles = context.text;
-    final duration = context.motion(const Duration(milliseconds: 600));
-
-    return SizedBox(
-      width: ScoreRing.scoreSize,
-      height: ScoreRing.scoreSize,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0, end: score / 100),
-        duration: duration,
-        curve: Curves.easeOutCubic,
-        builder: (context, sweep, _) => CustomPaint(
-          painter: ScoreArcPainter(
-            sweep: sweep,
-            track: colors.borderDefault,
-            progress: colors.accent,
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$score',
-                  style: TextStyle(
-                    fontFamily: MettleText.mono,
-                    fontSize: 26,
-                    height: 30 / 26,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(AppStrings.readinessOutOf, style: styles.caption),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Text('$score', style: context.text.score.copyWith(fontSize: 36)),
+      const SizedBox(height: 4),
+      Text(DashboardStrings.outOf100, style: context.text.caption),
+    ],
+  );
 }
 
-class ScoreArcPainter extends CustomPainter {
-  const ScoreArcPainter({
+class _LockedLabel extends StatelessWidget {
+  const _LockedLabel();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    spacing: 2,
+    children: [
+      Icon(
+        Icons.lock_outline_rounded,
+        size: 18,
+        color: context.colors.textTertiary,
+      ),
+      Text(DashboardStrings.overall, style: context.text.caption),
+      Text(DashboardStrings.locked, style: context.text.caption),
+    ],
+  );
+}
+
+const _stroke = 10.0;
+
+Paint _ringPaint(Color color) => Paint()
+  ..color = color
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = _stroke;
+
+Rect _ringRect(Size size) => (Offset.zero & size).deflate(_stroke);
+
+class _ScoreRingPainter extends CustomPainter {
+  const _ScoreRingPainter({
     required this.sweep,
     required this.track,
     required this.progress,
@@ -115,28 +115,10 @@ class ScoreArcPainter extends CustomPainter {
   final Color track;
   final Color progress;
 
-  static const stroke = 10.0;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(
-      stroke / 2,
-      stroke / 2,
-      size.width - stroke,
-      size.height - stroke,
-    );
-
-    canvas.drawArc(
-      rect,
-      0,
-      2 * math.pi,
-      false,
-      Paint()
-        ..color = track
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke,
-    );
-
+    final rect = _ringRect(size);
+    canvas.drawArc(rect, 0, 2 * math.pi, false, _ringPaint(track));
     if (sweep <= 0) return;
 
     canvas.drawArc(
@@ -144,48 +126,35 @@ class ScoreArcPainter extends CustomPainter {
       -math.pi / 2,
       2 * math.pi * sweep.clamp(0.0, 1.0),
       false,
-      Paint()
-        ..color = progress
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeCap = StrokeCap.round,
+      _ringPaint(progress)..strokeCap = StrokeCap.round,
     );
   }
 
   @override
-  bool shouldRepaint(ScoreArcPainter old) =>
+  bool shouldRepaint(_ScoreRingPainter old) =>
       old.sweep != sweep || old.track != track || old.progress != progress;
 }
 
-class _DashedPainter extends CustomPainter {
-  const _DashedPainter({required this.color});
+class _DashedRingPainter extends CustomPainter {
+  const _DashedRingPainter(this.color);
+
+  static const _dash = 6.0;
+  static const _gap = 8.0;
 
   final Color color;
 
-  static const stroke = 8.0;
-  static const dashes = 16;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(
-      stroke / 2,
-      stroke / 2,
-      size.width - stroke,
-      size.height - stroke,
-    );
+    final rect = _ringRect(size);
+    final count = (math.pi * rect.width / (_dash + _gap)).round();
+    final step = 2 * math.pi / count;
+    final paint = _ringPaint(color);
 
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-
-    const segment = 2 * math.pi / (dashes * 2);
-    for (var index = 0; index < dashes; index++) {
+    for (var index = 0; index < count; index++) {
       canvas.drawArc(
         rect,
-        -math.pi / 2 + index * segment * 2,
-        segment,
+        index * step - math.pi / 2,
+        step * _dash / (_dash + _gap),
         false,
         paint,
       );
@@ -193,5 +162,5 @@ class _DashedPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedPainter old) => old.color != color;
+  bool shouldRepaint(_DashedRingPainter old) => old.color != color;
 }

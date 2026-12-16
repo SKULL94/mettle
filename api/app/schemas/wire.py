@@ -1,6 +1,9 @@
+from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from ..readiness import Band, State, StepKind
 
 
 class CreateSessionRequest(BaseModel):
@@ -165,6 +168,88 @@ class SummaryResponse(BaseModel):
     referral_available: bool = False
     first_interview_free: bool = False
     coding_levels: list[str] = Field(default_factory=list)
+
+
+ReadinessLevel = Literal["junior", "mid", "senior"]
+
+
+class OverallOut(BaseModel):
+    score: int | None
+    band: Band | None
+
+
+class SideScoreOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    score: int | None
+    band: Band | None
+    count: int
+    last_score: int | None
+    last_at: datetime | None
+
+
+class WeightsOut(BaseModel):
+    theory: float
+    coding: float
+
+
+class BandsOut(BaseModel):
+    """The lowest score in each band above "needs work"."""
+
+    developing: int
+    interview_ready: int
+
+
+class NextStepOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    kind: StepKind
+    topic_id: str | None
+    topic_name: str | None
+
+
+class WeakestTopicOut(BaseModel):
+    id: str
+    name: str
+    score: int
+
+
+class TopicScoreOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    last_score: int | None
+
+
+class RecentSessionOut(BaseModel):
+    id: str
+    round: Literal["interview", "coding"]
+    title: str
+    topic_name: str | None
+    level: ReadinessLevel
+    score: int
+    question_count: int
+    completed_at: datetime
+
+
+class ReadinessResponse(BaseModel):
+    level: ReadinessLevel
+    state: State
+    overall: OverallOut
+    theory: SideScoreOut
+    coding: SideScoreOut
+    total_sessions: int
+    sessions_to_final: int
+    weights: WeightsOut
+    window: int
+    final_min_sessions: int
+    bands: BandsOut
+    next_step: NextStepOut
+    weakest_topic: WeakestTopicOut | None
+    topics: list[TopicScoreOut]
+    recent_sessions: list[RecentSessionOut]
+    coding_offered: bool
 
 
 class ShareResponse(BaseModel):

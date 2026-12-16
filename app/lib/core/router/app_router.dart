@@ -8,7 +8,8 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
 import '../../features/dashboard/domain/entities/user_summary.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
-import '../../features/dashboard/presentation/cubit/interview_setup_cubit.dart';
+import '../../features/dashboard/presentation/cubit/readiness_cubit.dart';
+import '../../features/dashboard/domain/entities/interview_setup.dart';
 import '../../features/dashboard/presentation/pages/brief_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/history/presentation/pages/history_page.dart';
@@ -56,6 +57,7 @@ String? _guard(BuildContext context, GoRouterState state) {
 /// The dashboard stays open underneath a session, so its numbers go stale.
 bool _refreshDashboard(BuildContext context, GoRouterState state) {
   unawaited(sl<DashboardCubit>().load());
+  unawaited(sl<ReadinessCubit>().load());
   return true;
 }
 
@@ -112,15 +114,14 @@ GoRouter createRouter() {
       GoRoute(
         path: AppRoutes.session,
         name: AppRoutes.sessionName,
-        builder: (context, state) =>
-            InterviewPage(
-              sessionId: state.pathParameters[AppRoutes.idParam]!,
-              round:
-                  state.uri.queryParameters[AppRoutes.roundParam] ==
-                      SessionRound.coding.name
-                  ? SessionRound.coding
-                  : SessionRound.interview,
-            ),
+        builder: (context, state) => InterviewPage(
+          sessionId: state.pathParameters[AppRoutes.idParam]!,
+          round:
+              state.uri.queryParameters[AppRoutes.roundParam] ==
+                  SessionRound.coding.name
+              ? SessionRound.coding
+              : SessionRound.interview,
+        ),
         onExit: _refreshDashboard,
         routes: [
           GoRoute(

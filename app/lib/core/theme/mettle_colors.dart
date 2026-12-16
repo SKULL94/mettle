@@ -26,44 +26,64 @@ final class MettleColors extends ThemeExtension<MettleColors> {
     required this.accentTint8,
     required this.accentBorder28,
     required this.accentBorder40,
-    required this.avatarBg,
+    required this.accentTint,
     required this.success,
     required this.warning,
     required this.danger,
     required this.codeType,
     required this.coding,
+    required this.track,
+    required this.textStrong,
+    required this.textDisabled,
+    required this.accentMuted,
+    required this.heroBg,
+    required this.heroBorder,
+    required this.heroInset,
+    required this.heroInsetBorder,
+    required this.recommendBg,
+    required this.recommendBorder,
   });
 
   const MettleColors.dark()
     : bgPage = const Color(0xFF0D0D10),
-      bgSidebar = const Color(0xFF111114),
+      bgSidebar = const Color(0xFF111115),
       surfaceCard = const Color(0xFF17171B),
-      surfaceRaised = const Color(0xFF1E1E23),
+      surfaceRaised = const Color(0xFF1C1C21),
       surfaceDisabled = const Color(0xFF23232A),
-      borderSubtle = const Color(0xFF23232A),
-      borderDefault = const Color(0xFF2A2A31),
-      borderStrong = const Color(0xFF3A3A44),
+      borderSubtle = const Color(0xFF1F1F25),
+      borderDefault = const Color(0xFF26262C),
+      borderStrong = const Color(0xFF3F3F46),
       textPrimary = const Color(0xFFF4F4F5),
-      textSecondary = const Color(0xFFB4B4BD),
-      textTertiary = const Color(0xFF8E8E98),
-      accent = const Color(0xFFA78BFA),
-      accentHover = const Color(0xFFB097FA),
-      accentPressed = const Color(0xFF967DE1),
+      textSecondary = const Color(0xFFB4B4BC),
+      textTertiary = const Color(0xFFA1A1AA),
+      accent = const Color(0xFFB98AF6),
+      accentHover = const Color(0xFFC39AF8),
+      accentPressed = const Color(0xFFA67CDD),
       surfacePressed = const Color(0xFF26262C),
-      accentText = const Color(0xFFC4B5FD),
-      accentTextHover = const Color(0xFFDDD6FE),
-      onAccent = const Color(0xFF14111F),
-      accentTint12 = const Color(0x1FA78BFA),
-      accentTint14 = const Color(0x24A78BFA),
-      accentTint8 = const Color(0x14A78BFA),
-      accentBorder28 = const Color(0x47A78BFA),
-      accentBorder40 = const Color(0x66A78BFA),
-      avatarBg = const Color(0xFF2E2645),
-      success = const Color(0xFF86EFAC),
-      warning = const Color(0xFFFCD34D),
-      danger = const Color(0xFFFDBA74),
+      accentText = const Color(0xFFC9A8FA),
+      accentTextHover = const Color(0xFFD4C2F7),
+      onAccent = const Color(0xFF160B2A),
+      accentTint12 = const Color(0x1FB98AF6),
+      accentTint14 = const Color(0x24B98AF6),
+      accentTint8 = const Color(0x14B98AF6),
+      accentBorder28 = const Color(0x47B98AF6),
+      accentBorder40 = const Color(0x66B98AF6),
+      accentTint = const Color(0xFF2A2140),
+      success = const Color(0xFF4ADE80),
+      warning = const Color(0xFFFACC15),
+      danger = const Color(0xFFFB923C),
       codeType = const Color(0xFF93C5FD),
-      coding = const Color(0xFF5EEAD4);
+      coding = const Color(0xFF93C5FD),
+      track = const Color(0xFF2A2A31),
+      textStrong = const Color(0xFFD4D4D8),
+      textDisabled = const Color(0xFF71717A),
+      accentMuted = const Color(0xFF8B7BA8),
+      heroBg = const Color(0xFF16131D),
+      heroBorder = const Color(0xFF33284A),
+      heroInset = const Color(0xFF1B1824),
+      heroInsetBorder = const Color(0xFF2E2840),
+      recommendBg = const Color(0xFF1E1828),
+      recommendBorder = const Color(0xFF3A2D52);
 
   final Color bgPage;
   final Color bgSidebar;
@@ -88,7 +108,7 @@ final class MettleColors extends ThemeExtension<MettleColors> {
   final Color accentTint8;
   final Color accentBorder28;
   final Color accentBorder40;
-  final Color avatarBg;
+  final Color accentTint;
   final Color success;
   final Color warning;
   final Color danger;
@@ -96,6 +116,17 @@ final class MettleColors extends ThemeExtension<MettleColors> {
 
   /// Marks coding rounds, the way [accent] marks interviews.
   final Color coding;
+
+  final Color track;
+  final Color textStrong;
+  final Color textDisabled;
+  final Color accentMuted;
+  final Color heroBg;
+  final Color heroBorder;
+  final Color heroInset;
+  final Color heroInsetBorder;
+  final Color recommendBg;
+  final Color recommendBorder;
 
   @override
   MettleColors copyWith({
@@ -122,12 +153,22 @@ final class MettleColors extends ThemeExtension<MettleColors> {
     Color? accentTint8,
     Color? accentBorder28,
     Color? accentBorder40,
-    Color? avatarBg,
+    Color? accentTint,
     Color? success,
     Color? warning,
     Color? danger,
     Color? codeType,
     Color? coding,
+    Color? track,
+    Color? textStrong,
+    Color? textDisabled,
+    Color? accentMuted,
+    Color? heroBg,
+    Color? heroBorder,
+    Color? heroInset,
+    Color? heroInsetBorder,
+    Color? recommendBg,
+    Color? recommendBorder,
   }) {
     return MettleColors(
       bgPage: bgPage ?? this.bgPage,
@@ -153,12 +194,22 @@ final class MettleColors extends ThemeExtension<MettleColors> {
       accentTint8: accentTint8 ?? this.accentTint8,
       accentBorder28: accentBorder28 ?? this.accentBorder28,
       accentBorder40: accentBorder40 ?? this.accentBorder40,
-      avatarBg: avatarBg ?? this.avatarBg,
+      accentTint: accentTint ?? this.accentTint,
       success: success ?? this.success,
       warning: warning ?? this.warning,
       danger: danger ?? this.danger,
       codeType: codeType ?? this.codeType,
       coding: coding ?? this.coding,
+      track: track ?? this.track,
+      textStrong: textStrong ?? this.textStrong,
+      textDisabled: textDisabled ?? this.textDisabled,
+      accentMuted: accentMuted ?? this.accentMuted,
+      heroBg: heroBg ?? this.heroBg,
+      heroBorder: heroBorder ?? this.heroBorder,
+      heroInset: heroInset ?? this.heroInset,
+      heroInsetBorder: heroInsetBorder ?? this.heroInsetBorder,
+      recommendBg: recommendBg ?? this.recommendBg,
+      recommendBorder: recommendBorder ?? this.recommendBorder,
     );
   }
 
@@ -189,12 +240,22 @@ final class MettleColors extends ThemeExtension<MettleColors> {
       accentTint8: Color.lerp(accentTint8, other.accentTint8, t)!,
       accentBorder28: Color.lerp(accentBorder28, other.accentBorder28, t)!,
       accentBorder40: Color.lerp(accentBorder40, other.accentBorder40, t)!,
-      avatarBg: Color.lerp(avatarBg, other.avatarBg, t)!,
+      accentTint: Color.lerp(accentTint, other.accentTint, t)!,
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       codeType: Color.lerp(codeType, other.codeType, t)!,
       coding: Color.lerp(coding, other.coding, t)!,
+      track: Color.lerp(track, other.track, t)!,
+      textStrong: Color.lerp(textStrong, other.textStrong, t)!,
+      textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
+      accentMuted: Color.lerp(accentMuted, other.accentMuted, t)!,
+      heroBg: Color.lerp(heroBg, other.heroBg, t)!,
+      heroBorder: Color.lerp(heroBorder, other.heroBorder, t)!,
+      heroInset: Color.lerp(heroInset, other.heroInset, t)!,
+      heroInsetBorder: Color.lerp(heroInsetBorder, other.heroInsetBorder, t)!,
+      recommendBg: Color.lerp(recommendBg, other.recommendBg, t)!,
+      recommendBorder: Color.lerp(recommendBorder, other.recommendBorder, t)!,
     );
   }
 }

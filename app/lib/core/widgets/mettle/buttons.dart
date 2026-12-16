@@ -128,6 +128,8 @@ class SecondaryButton extends StatelessWidget {
     required this.onPressed,
     this.size = ButtonSize.large,
     this.fullWidth = false,
+    this.accent = false,
+    this.busy = false,
     super.key,
   });
 
@@ -136,10 +138,14 @@ class SecondaryButton extends StatelessWidget {
   final ButtonSize size;
   final bool fullWidth;
 
+  /// Outlines the button in purple.
+  final bool accent;
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final enabled = onPressed != null;
+    final enabled = onPressed != null && !busy;
     final height = switch (size) {
       ButtonSize.hero => 56.0,
       ButtonSize.large => 48.0,
@@ -165,26 +171,46 @@ class SecondaryButton extends StatelessWidget {
           height: height,
           width: fullWidth ? double.infinity : null,
           padding: EdgeInsets.symmetric(horizontal: padding),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(MettleSpace.rMd),
             border: Border.all(
-              color: colors.borderDefault,
+              color: accent && enabled ? colors.accent : colors.borderDefault,
               width: MettleSpace.border,
             ),
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: MettleText.sans,
-              fontSize: 15,
-              height: 20 / 15,
-              fontWeight: FontWeight.w600,
-              color: enabled ? colors.textPrimary : colors.textTertiary,
-            ),
+          child: Row(
+            mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (busy)
+                SizedBox.square(
+                  dimension: MettleSpace.iconNav,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: colors.accentText,
+                  ),
+                )
+              else
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: MettleText.sans,
+                      fontSize: 15,
+                      height: 20 / 15,
+                      fontWeight: FontWeight.w600,
+                      color: switch (accent) {
+                        _ when !enabled => colors.textTertiary,
+                        true => colors.accentTextHover,
+                        false => colors.textPrimary,
+                      },
+                    ),
+                  ),
+                ),
+            ],
           ),
         );
       },

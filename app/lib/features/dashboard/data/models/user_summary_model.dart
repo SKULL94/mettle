@@ -14,8 +14,6 @@ abstract final class UserSummaryModel {
           json['interview_count'] as int? ??
           json['completed_interviews'] as int? ??
           0,
-      readiness: json['readiness'] as int?,
-      readinessBand: _band(json['readiness_band'] as String?),
       theoryScore: json['theory_score'] as int?,
       codingScore: json['coding_score'] as int?,
       theory: _stats(json['theory'], json['interview_count']),
@@ -30,13 +28,6 @@ abstract final class UserSummaryModel {
         for (final item in json['topics'] as List<dynamic>? ?? const [])
           _topic(item as Map<String, dynamic>),
       ],
-      recent: [
-        for (final item in json['recent'] as List<dynamic>? ?? const [])
-          _interview(item as Map<String, dynamic>),
-      ],
-      next: json['next'] == null
-          ? null
-          : _recommendation(json['next'] as Map<String, dynamic>),
       progress: json['progress'] == null
           ? null
           : _progress(json['progress'] as Map<String, dynamic>),
@@ -76,39 +67,12 @@ abstract final class UserSummaryModel {
 
   static Plan _plan(String? value) => value == 'pro' ? Plan.pro : Plan.free;
 
-  static ReadinessBand? _band(String? value) => switch (value) {
-    'needsWork' => ReadinessBand.needsWork,
-    'developing' => ReadinessBand.developing,
-    'interviewReady' => ReadinessBand.interviewReady,
-    _ => null,
-  };
-
-  static TopicStatus _status(String? value) => switch (value) {
-    'needsWork' => TopicStatus.needsWork,
-    'developing' => TopicStatus.developing,
-    'strong' => TopicStatus.strong,
-    _ => TopicStatus.notTried,
-  };
-
   static TopicProgress _topic(Map<String, dynamic> json) {
     return TopicProgress(
       id: json['id'] as String,
       name: json['name'] as String,
       covers: json['covers'] as String? ?? '',
       level: Level.fromId(json['difficulty'] as String? ?? ''),
-      status: _status(json['status'] as String?),
-      score: json['score'] as int?,
-    );
-  }
-
-  static InterviewSummary _interview(Map<String, dynamic> json) {
-    final date = json['date'] as String?;
-    return InterviewSummary(
-      sessionId: json['session_id'] as String,
-      title: json['title'] as String? ?? '',
-      questions: json['questions'] as int? ?? 0,
-      date: date == null ? null : DateTime.tryParse(date)?.toLocal(),
-      score: json['score'] as int?,
     );
   }
 
@@ -119,17 +83,6 @@ abstract final class UserSummaryModel {
       strongest: json['strongest'] as String? ?? '',
       mostImproved: json['most_improved'] as String? ?? '',
       practiseNext: json['practise_next'] as String? ?? '',
-    );
-  }
-
-  static Recommendation _recommendation(Map<String, dynamic> json) {
-    return Recommendation(
-      topicId: json['topic_id'] as String,
-      topicName: json['topic_name'] as String? ?? '',
-      reason: json['reason'] as String? ?? '',
-      level: Level.fromId(json['difficulty'] as String? ?? ''),
-      questionCount: json['question_count'] as int? ?? 3,
-      minutes: json['minutes'] as int? ?? 0,
     );
   }
 }

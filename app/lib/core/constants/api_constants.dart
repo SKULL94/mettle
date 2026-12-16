@@ -10,6 +10,8 @@ abstract final class ApiConstants {
   static const sessions = '/$apiVersion/sessions';
   static const meta = '/$apiVersion/meta';
   static const summary = '/$apiVersion/me/summary';
+  static String readiness(String level) =>
+      '/$apiVersion/readiness?level=$level';
   static const me = '/$apiVersion/me';
   static const feedback = '/$apiVersion/feedback';
   static const invite = '/$apiVersion/me/invite';

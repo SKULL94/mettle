@@ -14,12 +14,12 @@ DIMENSION_LABELS = (
     ("flutter_idioms", "Flutter idioms"),
 )
 
-GENERIC_TITLE = "Mettle · Flutter mock interviews"
+GENERIC_TITLE = "Mettle · How interview-ready are you?"
 GENERIC_DESCRIPTION = (
-    "Practise real Flutter interview questions and get scored on correctness, "
-    "depth, clarity and structure."
+    "Real Flutter interview questions and a coding round. Get a readiness score "
+    "and feedback on every answer."
 )
-INVITE_TITLE = "Practise Flutter interviews on Mettle"
+INVITE_TITLE = "How interview-ready are you?"
 TAGLINE = "Practise real Flutter interview questions on Mettle."
 
 
@@ -70,8 +70,8 @@ def description(card: ScoreCard) -> str:
 def share_text(card: ScoreCard | None) -> str:
     if card is None:
         return (
-            "I'm practising for Flutter interviews with mock interviews on Mettle. "
-            "Give it a try 👉"
+            "I'm checking my Flutter interview readiness on Mettle. Real questions, "
+            "scored answers, detailed feedback. How interview-ready are you? 👉"
         )
     return (
         f"Just scored {out_of_five(card.overall)}/5 on {card.topic} ({card.level}) "

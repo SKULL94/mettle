@@ -20,6 +20,8 @@ from ...schemas.wire import (
     DifficultyOut,
     FeedbackRequest,
     MetaResponse,
+    ReadinessLevel,
+    ReadinessResponse,
     ReferralClaimRequest,
     ReferralClaimResponse,
     ScorecardResponse,
@@ -31,7 +33,17 @@ from ...schemas.wire import (
 )
 from ...session import registry
 from ...share import content
-from ...store import account, feedback, progress, quota, referrals, results, shares, summary
+from ...store import (
+    account,
+    feedback,
+    progress,
+    quota,
+    readiness,
+    referrals,
+    results,
+    shares,
+    summary,
+)
 
 router = APIRouter()
 
@@ -62,6 +74,14 @@ async def me_summary(principal: CurrentPrincipal) -> SummaryResponse:
     return SummaryResponse.model_validate(
         {**built, "first_name": principal.first_name}
     )
+
+
+@router.get("/readiness", response_model=ReadinessResponse)
+async def get_readiness(
+    user_id: CurrentUser, level: ReadinessLevel = "junior"
+) -> ReadinessResponse:
+    built = await readiness.build(user_id, level, await coding.levels())
+    return ReadinessResponse.model_validate(built)
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)

@@ -4,8 +4,6 @@ import '../../../coding/domain/entities/coding_review.dart';
 
 enum Plan { free, pro }
 
-enum TopicStatus { notTried, needsWork, developing, strong }
-
 enum ReadinessBand { needsWork, developing, interviewReady }
 
 enum InterviewMode { quickCheck, topic }
@@ -22,7 +20,7 @@ enum Level {
   final String years;
   final String shortYears;
 
-  static const fallback = Level.mid;
+  static const fallback = Level.junior;
 
   static Level fromId(String id) =>
       Level.values.firstWhere((l) => l.id == id, orElse: () => fallback);
@@ -34,50 +32,12 @@ class TopicProgress {
     required this.name,
     required this.covers,
     required this.level,
-    required this.status,
-    this.score,
   });
 
   final String id;
   final String name;
   final String covers;
   final Level level;
-  final TopicStatus status;
-  final int? score;
-}
-
-class InterviewSummary {
-  const InterviewSummary({
-    required this.sessionId,
-    required this.title,
-    required this.questions,
-    this.date,
-    this.score,
-  });
-
-  final String sessionId;
-  final String title;
-  final int questions;
-  final DateTime? date;
-  final int? score;
-}
-
-class Recommendation {
-  const Recommendation({
-    required this.topicId,
-    required this.topicName,
-    required this.reason,
-    required this.level,
-    required this.questionCount,
-    required this.minutes,
-  });
-
-  final String topicId;
-  final String topicName;
-  final String reason;
-  final Level level;
-  final int questionCount;
-  final int minutes;
 }
 
 class ProgressSummary {
@@ -123,16 +83,12 @@ class UserSummary {
     this.interviewCount = 0,
     this.bonusCredits = 0,
     required this.topics,
-    required this.recent,
-    this.readiness,
-    this.readinessBand,
     this.theoryScore,
     this.codingScore,
     this.theory = const RoundStats(),
     this.coding = const RoundStats(),
     this.codingSkills = const {},
     this.codingLevels = const [],
-    this.next,
     this.progress,
     this.proPrice,
     this.nextFreeInterviewAt,
@@ -149,16 +105,12 @@ class UserSummary {
       completedInterviews = 0,
       interviewCount = 0,
       topics = const [],
-      recent = const [],
-      readiness = null,
-      readinessBand = null,
       theoryScore = null,
       codingScore = null,
       theory = const RoundStats(),
       coding = const RoundStats(),
       codingSkills = const {},
       codingLevels = const [],
-      next = null,
       progress = null,
       proPrice = null,
       nextFreeInterviewAt = null,
@@ -176,9 +128,6 @@ class UserSummary {
 
   final int interviewCount;
   final List<TopicProgress> topics;
-  final List<InterviewSummary> recent;
-  final int? readiness;
-  final ReadinessBand? readinessBand;
   final int? theoryScore;
   final int? codingScore;
   final RoundStats theory;
@@ -189,7 +138,6 @@ class UserSummary {
 
   /// Levels that have enough coding questions for a round.
   final List<Level> codingLevels;
-  final Recommendation? next;
   final ProgressSummary? progress;
   final String? proPrice;
   final DateTime? nextFreeInterviewAt;
@@ -205,9 +153,7 @@ class UserSummary {
       ? null
       : codingSkills.entries.reduce((a, b) => b.value < a.value ? b : a).key;
 
-  bool get isFirstVisit => completedInterviews == 0;
   bool get isExhausted => freeRemaining == 0;
-  bool get isLastFree => freeRemaining == 1;
 
   List<TopicProgress> topicsFor(Level level) =>
       topics.where((topic) => topic.level == level).toList(growable: false);

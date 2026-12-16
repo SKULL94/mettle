@@ -67,9 +67,7 @@ class SignInView extends StatelessWidget {
               if (!isWide) return form;
 
               return AuthShell(
-                heading: state.mode == AuthMode.signIn
-                    ? AppStrings.authWelcomeBack
-                    : AppStrings.authCreateAccount,
+                heading: AppStrings.authHeadline,
                 subtitle: AppStrings.authSubtitle,
                 backendHost: sl<ApiClient>().baseUrl,
                 child: form,

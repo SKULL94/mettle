@@ -27,12 +27,11 @@ abstract final class MettleSpace {
   static const iconLockNav = 14.0;
   static const iconLockBadge = 11.0;
 
-  static const sidebarWidth = 248.0;
+  static const sidebarWidth = 232.0;
+  static const railWidth = 72.0;
   static const appBarCompact = 56.0;
   static const appBarMedium = 64.0;
-  static const bottomNavHeight = 64.0;
   static const contentMaxWidth = 1120.0;
-  static const twoColumnMinWidth = 880.0;
   static const minTouchTarget = 44.0;
 }
 

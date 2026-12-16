@@ -9,9 +9,6 @@ enum SizeClass {
 
   bool get isCompact => this == SizeClass.compact;
   bool get isExpanded => this == SizeClass.expanded;
-  bool get hasSidebar => this == SizeClass.expanded;
-  bool get hasBottomNav => this != SizeClass.expanded;
-  bool get hasStickyCta => this == SizeClass.compact;
   bool get hoverEnabled => this != SizeClass.compact;
 }
 
@@ -22,7 +19,19 @@ SizeClass sizeClassOf(BuildContext context) {
   return SizeClass.expanded;
 }
 
+/// How the app's navigation is shown.
+enum ShellLayout { drawer, rail, sidebar }
+
+ShellLayout shellLayoutOf(BuildContext context) {
+  final width = MediaQuery.sizeOf(context).width;
+  if (width < 760) return ShellLayout.drawer;
+  if (width < 1024) return ShellLayout.rail;
+  return ShellLayout.sidebar;
+}
+
 extension SizeClassX on BuildContext {
+  ShellLayout get shellLayout => shellLayoutOf(this);
+
   SizeClass get sizeClass => sizeClassOf(this);
 
   EdgeInsets get pagePadding => switch (sizeClass) {

@@ -50,53 +50,9 @@ abstract final class AppStrings {
       'It only counts once you submit your first answer. If you leave '
       'before that, you keep all $remaining.';
 
-  static const recOverline = 'RECOMMENDED NEXT';
-  static const recOverlineLast = 'YOUR LAST FREE SESSION';
-  static const recOverlineNone = 'NEXT INTERVIEW';
-  static const recPickNext = 'Pick your next topic';
-  static const recChooseElse = 'Choose something else';
-  static const setupOwnTitle = 'Or set up your own';
-  static const recentTitle = 'Recent interviews';
-  static const recentViewAll = 'View all';
-  static const recentTrendNote =
-      'Your score trend shows up on Progress after your second interview.';
-  static const statusStrong = 'Strong';
   static const statusDeveloping = 'Developing';
   static const statusNeedsWork = 'Needs work';
-  static const statusNotTried = 'Not tried yet';
-  static const bandNeedsWork = '0–39 Needs work';
-  static const bandDeveloping = '40–69 Developing';
-  static const bandReady = '70+ Interview-ready';
   static const bandReadyWord = 'Interview-ready';
-  static const dashBackSubtitle = "Here's what to work on next.";
-  static const dashBackSubtitleQuick =
-      "Your quick check is done. Here's what to work on next.";
-
-  static String dashWelcomeBack(String name) =>
-      name.isEmpty ? 'Welcome back' : 'Welcome back, $name';
-
-  static String recPractise(String topic) => 'Practise $topic';
-
-  static String recUses(int remaining) =>
-      'Uses 1 of your $remaining remaining free sessions';
-
-  static const recLastFreeCaption =
-      'This is your last free session. It counts once you submit your '
-      'first answer.';
-
-  static String basedOn(int interviews, int codingRounds) {
-    final parts = [
-      if (interviews > 0)
-        interviews == 1 ? '1 interview' : '$interviews interviews',
-      if (codingRounds > 0)
-        codingRounds == 1 ? '1 coding round' : '$codingRounds coding rounds',
-    ];
-    return 'Based on ${parts.isEmpty ? 'no sessions yet' : parts.join(' and ')}. '
-        'It gets more accurate with each one.';
-  }
-
-  static String readinessParts(int theory, int coding) =>
-      'Theory $theory · Coding $coding';
 
   static const limitSubtitle =
       "Here's how far you've come, and how to keep going.";
@@ -124,9 +80,6 @@ abstract final class AppStrings {
   static const proPerk4 = 'Voice interviewer (coming soon)';
   static const proNotReady = 'Not ready yet?';
   static const proInvite = 'Invite a friend, you both get 1 interview';
-  static const lockedTitle = 'New interviews need Pro';
-  static const lockedBody =
-      'Your scorecards and progress stay free to view, always.';
 
   static String limitHeadline(String name, int total) => name.isEmpty
       ? "Nice work. You've used all $total free sessions."
@@ -167,126 +120,13 @@ abstract final class AppStrings {
     return 'First score $first, latest $latest, $move, $band';
   }
 
-  static const dashWelcome = 'Welcome to Mettle';
-  static const dashSubtitle =
-      'Mock interviews for Flutter developers. Real questions from real '
-      'interviews, with a score and feedback on every answer.';
-  static const firstFreeBadge =
-      "Your first interview is free. It doesn't use your 3 credits.";
   static const firstFreeBadgeShort = 'Your first interview is free';
-  static const heroStart = 'Start your first interview';
-  static const heroHint =
-      'Short answers are fine. The AI asks follow-ups when it needs more.';
-  static const heroTopicLink = 'Or practise a specific topic →';
-
-  static String heroMeta(String level) => '$level · 3 questions · mixed topics';
 
   static const interviewsUnavailable =
       'Interviews are unavailable right now. Please try again in a few '
       'minutes.';
 
-  static const howItWorks = 'How it works';
-  static const howStep1Title = 'Answer 3 real questions';
-  static const howStep1Body =
-      "Asked in real Flutter interviews. Type the way you'd talk.";
-  static const howStep1Short = 'Answer 3 real Flutter interview questions';
-  static const howStep2Title = 'Handle follow-ups';
-  static const howStep2Body =
-      "The AI asks follow-ups, so memorised answers won't be enough.";
-  static const howStep2Short = 'Handle follow-ups, like a real interviewer';
-  static const howStep3Title = 'Get your scorecard';
-  static const howStep3Body =
-      'What you covered, what you missed, and what to practise next.';
-  static const howStep3Short = 'Get a scorecard with what to practise next';
-
-  static const sampleTitle = "What you'll get after your interview";
-  static const sampleTitleShort = "What you'll get";
-  static const sampleTag = 'SAMPLE';
-  static const sampleOutOf = 'out of 5';
-  static const sampleRingSemantics = 'Sample overall score 3.8 out of 5';
-  static const sampleQuestionLabel = 'Q1 · FUNDAMENTALS';
-  static const sampleQuestion =
-      'What is the difference between main and runApp?';
-  static const samplePoint1 =
-      'main is the Dart entry point where the program '
-      'starts';
-  static const samplePoint2 =
-      'runApp makes the widget the root of the tree and attaches it to the '
-      'screen';
-  static const samplePoint2Short =
-      'runApp makes the widget the root and attaches it to the screen';
-  static const samplePoint3 =
-      'Setup like WidgetsFlutterBinding.ensureInitialized goes before runApp';
-  static const samplePoint3Short =
-      'Setup like ensureInitialized goes before runApp';
-  static const samplePoint4 = 'Returning from main does not end the app';
-  static const sampleStrongAnswer =
-      "main is the Dart entry point: it's where the program starts. runApp "
-      'takes a widget, makes it the root of the widget tree and attaches it '
-      'to the screen, which starts the Flutter framework. Setup that has to '
-      'happen first, like WidgetsFlutterBinding.ensureInitialized or loading '
-      "config, goes in main before runApp. They aren't redundant, and "
-      "returning from main doesn't end the app because the engine keeps "
-      'running.';
-
-  static const startTitle = 'Start your first interview';
   static const startModeQuick = 'Quick check';
-  static const startModeTopic = 'Choose a topic';
-  static const startLevelLabel = 'What level are you interviewing for?';
-  static const startTopicLabel = 'Pick a topic';
-  static const startCountLabel = 'How many questions?';
-  static const startNotTried = 'Not tried';
-  static const startContinue = 'Continue';
-  static const startContinueDisabled = 'Pick a topic to continue';
-  static const startNoTopic = 'No topic picked yet';
-
-  static String startUses(int remaining) =>
-      'Uses 1 of your $remaining free sessions';
-
-  static String startStickyContinue(int remaining) =>
-      'Continue · uses 1 of $remaining free';
-
-  static String startSummaryQuick(String level) =>
-      'Quick check · $level · 3 questions · ~10 min';
-
-  static String startSummaryTopic(
-    String topic,
-    String level,
-    int count,
-    int minutes,
-  ) => '$topic · $level · $count questions · ~$minutes min';
-
-  static String startMinutes(int minutes) => '~$minutes min';
-
-  static const proSheetTitle = '10-question interviews are part of Pro';
-  static const proSheetBody =
-      'Unlimited interviews, 10-question sessions and drills on your weak '
-      'topics.';
-  static const proSheetSeePlans = 'See plans';
-  static const proSheetNotNow = 'Not now';
-  static const proBadge = 'Pro';
-
-  static const readinessTitle = 'Your readiness';
-
-  static const scoredTitle = "How you're scored";
-  static const scoredCorrectness = 'Correctness';
-  static const scoredCorrectnessBody =
-      'You describe how Flutter really behaves, with no wrong assumptions.';
-  static const scoredDepth = 'Depth';
-  static const scoredDepthBody =
-      'You go past the API into how it works and the trade-offs.';
-  static const scoredClarity = 'Clarity';
-  static const scoredClarityBody =
-      "Precise terms, and an answer that's easy to follow.";
-  static const scoredStructure = 'Structure';
-  static const scoredStructureBody =
-      'Your answer first, then the reasoning, then an example.';
-
-  static const readinessOutOf = 'of 100';
-  static const readinessUnavailable = 'Readiness not available yet';
-
-  static String readinessSemantics(int score, String band) =>
-      'Readiness $score out of 100, $band';
 
   static const shellBrandTagline = 'Flutter interviews';
   static const shellDashboard = 'Dashboard';
@@ -295,6 +135,7 @@ abstract final class AppStrings {
   static const shellNewInterview = 'New interview';
   static const shellProgressLocked =
       'Progress unlocks after your first session.';
+  static const shellMenu = 'Open menu';
   static const shellAccountMenu = 'Account menu';
   static const shellSettings = 'Settings';
   static const shellProfile = 'Profile';
@@ -304,11 +145,6 @@ abstract final class AppStrings {
   static const planOverline = 'FREE PLAN';
   static const planSeePlans = 'See plans';
   static const planUpgrade = 'Upgrade to Pro';
-  static const planLastFree = 'Last free session';
-  static const planFirstRunNote =
-      'A session only counts once you answer the first question.';
-  static const planLastFreeNote =
-      'Make it count. We suggest your weakest topic.';
 
   static String planRemaining(int remaining, int total) =>
       '$remaining of $total free sessions left';
@@ -371,21 +207,6 @@ abstract final class AppStrings {
       'rubric, then track how you improve.';
 
   static const codingRound = 'Coding round';
-  static const roundLabel = 'What do you want to practise?';
-  static const roundInterview = 'Interview';
-  static const roundInterviewBody =
-      '3 real questions. Answer in words, handle follow-ups.';
-  static const roundCoding = 'Coding & debug';
-  static const roundCodingBody =
-      'Write a snippet and fix a broken screen in a real code editor.';
-  static const newBadge = 'NEW';
-  static const startCodingRound = 'Start coding round';
-  static const codingHint = 'Best on a laptop.';
-  static const codingLevelMissing =
-      'No coding rounds at this level yet. Try another level.';
-
-  static String codingMeta(String level) =>
-      '$level · 2 write-code + 1 find-the-bug';
 
   static const practiseAgain = 'Practise again';
   static const edgeCases = 'Edge cases';
@@ -529,18 +350,13 @@ abstract final class AppStrings {
   static const overallReadiness = 'OVERALL READINESS';
   static const outOf100 = 'of 100';
   static const noScore = '—';
-  static const readinessBoth = 'Combines your Theory and Coding scores.';
-  static const readinessTheoryOnly =
-      'Based on Theory only. A coding round completes the picture.';
-  static const readinessCodingOnly =
-      'Based on Coding only. An interview completes the picture.';
-  static const readinessInterviews = 'Based on your interviews.';
   static const readinessNone = 'Answer at least one question to get a score.';
 
-  static String holdingBack(String type) => '$type is holding it back.';
+  static String overallReadinessAt(String level) =>
+      '$overallReadiness · ${level.toUpperCase()}';
 
-  static const theoryCard = 'THEORY · INTERVIEWS';
-  static const codingCard = 'CODING · CODE ROUNDS';
+  static const theoryCard = 'THEORY · ALL LEVELS';
+  static const codingCard = 'CODING · ALL LEVELS';
 
   static String changeOnPrevious(int change) =>
       '${signed(change)} vs previous 3';
@@ -839,7 +655,10 @@ abstract final class AppStrings {
   static const authSignUp = 'Sign up';
   static const authWelcomeBack = 'Welcome back';
   static const authCreateAccount = 'Create your account';
-  static const authSubtitle = 'Prepare for Flutter & Mobile System interviews.';
+  static const authHeadline = 'How interview-ready are you?';
+  static const authSubtitle =
+      'Real Flutter interview questions and a coding round. Get a readiness '
+      'score and feedback on every answer.';
   static const authContinueGoogle = 'Continue with Google';
   static const authEmailDivider = 'OR CONTINUE WITH EMAIL';
   static const authEmailLabel = 'EMAIL ADDRESS';
@@ -935,8 +754,8 @@ abstract final class AppStrings {
   static const shareLinkedIn = 'LinkedIn';
   static const shareWhatsApp = 'WhatsApp';
   static const shareGmail = 'Gmail';
-  static const shareSubject = 'My Flutter mock interview score on Mettle';
-  static const inviteSubject = 'Try Mettle — Flutter mock interviews';
+  static const shareSubject = 'My Flutter interview score on Mettle';
+  static const inviteSubject = 'How interview-ready are you? Try Mettle';
   static const shareCopyLink = 'Copy link';
   static const shareStop = 'Stop sharing this link';
   static const shareLinkCopied = 'Link copied';
@@ -964,7 +783,4 @@ abstract final class AppStrings {
   static const invitedClaimed =
       'You were invited! Finish your first interview to give your friend '
       'a free one.';
-
-  static String planBonus(int bonus) =>
-      bonus == 1 ? ' (includes 1 bonus)' : ' (includes $bonus bonus)';
 }

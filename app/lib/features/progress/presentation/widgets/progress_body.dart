@@ -8,6 +8,7 @@ import '../../../../core/widgets/mettle/buttons.dart';
 import '../../../../core/widgets/page_frame.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/window_size.dart';
+import '../../../dashboard/domain/entities/readiness.dart';
 import '../../../dashboard/domain/entities/user_summary.dart';
 import '../../../sessions/domain/entities/session_filter.dart';
 import '../../../sessions/domain/entities/session_summary.dart';
@@ -19,12 +20,18 @@ import 'coding_skills_card.dart';
 import 'readiness_cards.dart';
 
 class ProgressBody extends StatelessWidget {
-  const ProgressBody({required this.overview, this.summary, super.key});
+  const ProgressBody({
+    required this.overview,
+    this.summary,
+    this.readiness,
+    super.key,
+  });
 
   final ProgressOverview overview;
 
   /// Null until the dashboard has loaded it.
   final UserSummary? summary;
+  final Readiness? readiness;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +44,7 @@ class ProgressBody extends StatelessWidget {
         if (summary != null)
           ReadinessCards(
             summary: summary,
+            readiness: readiness,
             overview: overview,
             showCoding: overview.hasCoding || summary.offersCoding,
           ),
