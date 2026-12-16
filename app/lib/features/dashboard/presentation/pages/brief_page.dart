@@ -18,7 +18,7 @@ import '../../../interview/domain/usecases/start_session.dart';
 import '../../domain/entities/user_summary.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
-import '../cubit/interview_setup_cubit.dart';
+import '../../domain/entities/interview_setup.dart';
 import '../widgets/brief_blocks.dart';
 import '../widgets/brief_top_bar.dart';
 

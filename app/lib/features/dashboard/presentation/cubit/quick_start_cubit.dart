@@ -6,8 +6,8 @@ import '../../../interview/domain/entities/interview_topic.dart';
 import '../../../interview/domain/entities/session_config.dart';
 import '../../../interview/domain/usecases/start_session.dart';
 import '../../../sessions/domain/entities/session_round.dart';
+import '../../domain/entities/interview_setup.dart';
 import '../../domain/entities/user_summary.dart';
-import 'interview_setup_cubit.dart';
 import 'quick_start_state.dart';
 
 final class QuickStartCubit extends Cubit<QuickStartState> {
@@ -15,10 +15,8 @@ final class QuickStartCubit extends Cubit<QuickStartState> {
 
   final StartSession _startSession;
 
-  Future<void> start(
-    Level level, {
-    SessionRound round = SessionRound.interview,
-  }) async {
+  /// Starts a coding round. Interviews go through the Brief page instead.
+  Future<void> startCoding(Level level) async {
     if (state is QuickStartStarting) return;
     emit(const QuickStartStarting());
 
@@ -27,13 +25,13 @@ final class QuickStartCubit extends Cubit<QuickStartState> {
         topic: InterviewTopic.mixed,
         questionCount: quickCheckQuestions,
         difficulty: Difficulty.fromId(level.id),
-        round: round,
+        round: SessionRound.coding,
       ),
     );
     if (isClosed) return;
 
     emit(switch (result) {
-      Success(:final data) => QuickStartReady(data, round),
+      Success(:final data) => QuickStartReady(data, SessionRound.coding),
       Failed(:final failure) => QuickStartFailed(failure.message),
     });
   }

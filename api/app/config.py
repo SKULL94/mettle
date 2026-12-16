@@ -55,6 +55,13 @@ class Settings(BaseSettings):
 
     coding_seeds_path: str = ""
 
+    readiness_theory_weight: float = 0.5
+    readiness_coding_weight: float = 0.5
+    readiness_window: int = 3
+    readiness_final_min_sessions: int = 3
+    readiness_developing_min: int = 40
+    readiness_ready_min: int = 70
+
     cors_origins: str = "http://localhost:8080"
     log_level: str = "INFO"
 

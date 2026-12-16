@@ -25,6 +25,11 @@ final class MettleText {
     required this.monoMedium,
     required this.monoPlaceholder,
     required this.monoSmall,
+    required this.heroTitle,
+    required this.panelTitle,
+    required this.panelBody,
+    required this.eyebrow,
+    required this.score,
   });
 
   static const sans = 'Inter';
@@ -51,6 +56,11 @@ final class MettleText {
   final TextStyle monoMedium;
   final TextStyle monoPlaceholder;
   final TextStyle monoSmall;
+  final TextStyle heroTitle;
+  final TextStyle panelTitle;
+  final TextStyle panelBody;
+  final TextStyle eyebrow;
+  final TextStyle score;
 
   factory MettleText.of(BuildContext context) {
     final colors = context.colors;
@@ -197,6 +207,45 @@ final class MettleText {
         fontWeight: FontWeight.w500,
         fontFeatures: _tabular,
         color: colors.textTertiary,
+      ),
+      heroTitle: TextStyle(
+        fontFamily: sans,
+        fontSize: phone ? 30 : 40,
+        height: 1.12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: phone ? -0.6 : -0.8,
+        color: colors.textPrimary,
+      ),
+      panelTitle: TextStyle(
+        fontFamily: sans,
+        fontSize: phone ? 24 : 30,
+        height: 1.15,
+        fontWeight: FontWeight.w700,
+        letterSpacing: phone ? -0.36 : -0.45,
+        color: colors.textPrimary,
+      ),
+      panelBody: TextStyle(
+        fontFamily: sans,
+        fontSize: 15,
+        height: 1.6,
+        fontWeight: FontWeight.w400,
+        color: colors.textSecondary,
+      ),
+      eyebrow: TextStyle(
+        fontFamily: sans,
+        fontSize: 12,
+        height: 1.33,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.44,
+        color: colors.accentText,
+      ),
+      score: TextStyle(
+        fontFamily: sans,
+        fontSize: 30,
+        height: 1.1,
+        fontWeight: FontWeight.w700,
+        fontFeatures: _tabular,
+        color: colors.textPrimary,
       ),
     );
   }

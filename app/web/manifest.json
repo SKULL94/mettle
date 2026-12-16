@@ -1,11 +1,11 @@
 {
-    "name": "Mettle – AI Mock Interviews",
+    "name": "Mettle – Flutter interview readiness",
     "short_name": "Mettle",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0F0F12",
     "theme_color": "#0F0F12",
-    "description": "AI mock interviews for software engineers - rubric-scored practice with progress tracking.",
+    "description": "Check your Flutter interview readiness. Real questions, scored answers, detailed feedback.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

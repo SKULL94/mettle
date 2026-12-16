@@ -10,9 +10,11 @@ import '../../../../core/theme/size_class.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/page_frame.dart';
 import '../../../../core/widgets/window_size.dart';
+import '../../../dashboard/domain/entities/readiness.dart';
 import '../../../dashboard/domain/entities/user_summary.dart';
 import '../../../dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../../dashboard/presentation/cubit/dashboard_state.dart';
+import '../../../dashboard/presentation/cubit/readiness_cubit.dart';
 import '../../../interview/presentation/widgets/session_setup_sheet.dart';
 import '../../../sessions/presentation/widgets/session_list.dart';
 import '../cubit/progress_cubit.dart';
@@ -31,7 +33,11 @@ class ProgressPage extends StatelessWidget {
         selector: (state) => state is DashboardLoaded ? state.summary : null,
         builder: (context, summary) => ProgressView(
           summary: summary,
-          onRefresh: context.read<DashboardCubit>().load,
+          readiness: context.watch<ReadinessCubit>().state.readiness,
+          onRefresh: () => Future.wait([
+            context.read<DashboardCubit>().load(),
+            context.read<ReadinessCubit>().load(),
+          ]),
         ),
       ),
     );
@@ -39,9 +45,10 @@ class ProgressPage extends StatelessWidget {
 }
 
 class ProgressView extends StatelessWidget {
-  const ProgressView({this.summary, this.onRefresh, super.key});
+  const ProgressView({this.summary, this.readiness, this.onRefresh, super.key});
 
   final UserSummary? summary;
+  final Readiness? readiness;
   final Future<void> Function()? onRefresh;
 
   @override
@@ -56,7 +63,11 @@ class ProgressView extends StatelessWidget {
               context.read<ProgressCubit>().refresh(),
               ?onRefresh?.call(),
             ]),
-            child: ProgressBody(overview: overview, summary: summary),
+            child: ProgressBody(
+              overview: overview,
+              summary: summary,
+              readiness: readiness,
+            ),
           ),
           ProgressError(:final message) => _ProgressError(message: message),
         },

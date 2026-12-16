@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/theme/size_class.dart';
 import '../../../dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../../dashboard/presentation/cubit/dashboard_state.dart';
-import '../../../dashboard/presentation/start_round.dart';
 import '../../../progress/domain/entities/progress_overview.dart';
 import '../../../progress/presentation/cubit/progress_cubit.dart';
 import '../../../progress/presentation/cubit/progress_state.dart';
@@ -152,7 +153,7 @@ class _NoneOfType extends StatelessWidget {
       action: isCoding
           ? AppStrings.startACodingRound
           : AppStrings.startAnInterview,
-      onStart: () => startRound(context, round),
+      onStart: () => context.go(AppRoutes.dashboard),
     );
   }
 }

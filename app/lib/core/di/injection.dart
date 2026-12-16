@@ -9,8 +9,10 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import '../../features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import '../../features/dashboard/domain/repositories/dashboard_repository.dart';
+import '../../features/dashboard/domain/usecases/get_readiness.dart';
 import '../../features/dashboard/domain/usecases/get_summary.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import '../../features/dashboard/presentation/cubit/readiness_cubit.dart';
 import '../../features/progress/presentation/cubit/progress_cubit.dart';
 import '../../features/interview/data/datasources/interview_http_data_source.dart';
 import '../../features/interview/data/datasources/interview_remote_data_source.dart';
@@ -103,6 +105,7 @@ Future<void> configureDependencies() async {
   );
 
   sl.registerLazySingleton(() => GetSummary(sl()));
+  sl.registerLazySingleton(() => GetReadiness(sl()));
   sl.registerLazySingleton(() => GetProgressOverview(sl()));
   sl.registerLazySingleton(() => progress.WatchSessions(sl()));
   sl.registerLazySingleton(() => StartSession(sl()));
@@ -121,6 +124,7 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton(() => ClaimPendingReferral(sl()));
 
   sl.registerLazySingleton(() => DashboardCubit(sl()));
+  sl.registerLazySingleton(() => ReadinessCubit(sl(), sl()));
   sl.registerLazySingleton(() => ProgressCubit(sl(), sl()));
   sl.registerLazySingleton(() => SettingsCubit(sl(), sl(), sl(), sl(), sl()));
 

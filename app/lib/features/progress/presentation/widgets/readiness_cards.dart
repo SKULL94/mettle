@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/constants/dashboard_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
@@ -8,6 +9,7 @@ import '../../../../core/theme/size_class.dart';
 import '../../../../core/widgets/mettle/interview_row.dart';
 import '../../../../core/widgets/mettle/pills.dart';
 import '../../../../core/widgets/window_size.dart';
+import '../../../dashboard/domain/entities/readiness.dart';
 import '../../../dashboard/domain/entities/user_summary.dart';
 import '../../../sessions/domain/entities/session_round.dart';
 import '../../domain/entities/progress_overview.dart';
@@ -16,19 +18,23 @@ import 'round_score_card.dart';
 class ReadinessCards extends StatelessWidget {
   const ReadinessCards({
     required this.summary,
+    required this.readiness,
     required this.overview,
     required this.showCoding,
     super.key,
   });
 
   final UserSummary summary;
+
+  /// For the level chosen on the dashboard; the other cards cover them all.
+  final Readiness? readiness;
   final ProgressOverview overview;
   final bool showCoding;
 
   @override
   Widget build(BuildContext context) {
     final cards = [
-      _OverallCard(summary: summary, showCoding: showCoding),
+      _OverallCard(readiness: readiness),
       RoundScoreCard(
         round: SessionRound.interview,
         summary: summary,
@@ -61,19 +67,18 @@ class ReadinessCards extends StatelessWidget {
 }
 
 class _OverallCard extends StatelessWidget {
-  const _OverallCard({required this.summary, required this.showCoding});
+  const _OverallCard({required this.readiness});
 
   static const _scoreSize = 48.0;
 
-  final UserSummary summary;
-  final bool showCoding;
+  final Readiness? readiness;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final styles = context.text;
-    final score = summary.readiness;
-    final band = summary.readinessBand;
+    final readiness = this.readiness;
+    final score = readiness?.score;
 
     return Container(
       padding: EdgeInsets.all(context.cardPadding),
@@ -84,54 +89,67 @@ class _OverallCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: MettleSpace.s2,
         children: [
           Text(
-            AppStrings.overallReadiness,
+            readiness == null
+                ? AppStrings.overallReadiness
+                : AppStrings.overallReadinessAt(readiness.level.label),
             style: styles.overline.copyWith(color: colors.accentText),
           ),
-          const SizedBox(height: MettleSpace.s2),
-          Wrap(
-            spacing: MettleSpace.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                score == null ? AppStrings.noScoreYet : '$score',
-                style: score == null
-                    ? styles.titleLarge
-                    : styles.display.copyWith(fontSize: _scoreSize),
-              ),
-              if (score != null)
-                Text(AppStrings.outOf100, style: styles.bodyMedium),
-            ],
-          ),
-          if (band != null) ...[
-            const SizedBox(height: MettleSpace.s2),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+          if (score == null)
+            Text(
+              readiness == null ? AppStrings.noScore : AppStrings.noScoreYet,
+              style: styles.titleLarge,
+            )
+          else
+            Wrap(
+              spacing: MettleSpace.s2,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                StatusPill(
-                  label: bandWordOf(band),
-                  color: bandColor(context, band),
+                Text(
+                  '$score',
+                  style: styles.display.copyWith(fontSize: _scoreSize),
                 ),
+                Text(AppStrings.outOf100, style: styles.bodyMedium),
               ],
             ),
+          if (readiness != null) ...[
+            ?_pill(context, readiness),
+            Text(_advice(readiness), style: styles.bodySmall),
           ],
-          const SizedBox(height: MettleSpace.s3),
-          Text(_advice, style: styles.bodySmall),
         ],
       ),
     );
   }
 
-  String get _advice => switch ((summary.theoryScore, summary.codingScore)) {
-    (null, null) => AppStrings.readinessNone,
-    (_, null) when !showCoding => AppStrings.readinessInterviews,
-    (_, null) => AppStrings.readinessTheoryOnly,
-    (null, _) => AppStrings.readinessCodingOnly,
-    (final theory?, final coding?) when theory == coding =>
-      AppStrings.readinessBoth,
-    (final theory?, final coding?) =>
-      '${AppStrings.readinessBoth} '
-          '${AppStrings.holdingBack(theory < coding ? AppStrings.theory : AppStrings.coding)}',
+  Widget? _pill(BuildContext context, Readiness readiness) {
+    final band = readiness.band;
+    if (band == null) return null;
+    if (readiness.stage == ReadinessStage.estimate) {
+      return StatusPill(
+        label: DashboardStrings.earlyEstimate,
+        color: context.colors.textStrong,
+      );
+    }
+    return StatusPill(label: bandWordOf(band), color: bandColor(context, band));
+  }
+
+  String _advice(Readiness readiness) => switch (readiness.stage) {
+    ReadinessStage.notStarted => AppStrings.readinessNone,
+    ReadinessStage.partial => DashboardStrings.partialBody(
+      codingDone: readiness.coding.count > 0,
+      codingOffered: readiness.codingOffered,
+      countsEqually: readiness.rules.countsEqually,
+    ),
+    ReadinessStage.estimate => DashboardStrings.estimateBody(
+      readiness.totalSessions,
+      readiness.sessionsToVerdict,
+    ),
+    ReadinessStage.verdict => DashboardStrings.verdictBody(
+      readiness.totalSessions,
+      readiness.theory.count,
+      readiness.coding.count,
+    ),
   };
 }
