@@ -2,15 +2,11 @@
 
 ### ▶ [Try it live](https://skull94.github.io/mettle/) · [API health](https://mettle-api-jd5q.onrender.com/healthz)
 
-**AI mock interviews for mobile/Flutter engineers.** Pick a topic, get interviewed by an agent that
+**AI mock interviews for Flutter engineers.** Pick a topic, get interviewed by an agent that
 probes deeper when an answer is thin, or write and fix real code in a coding round. Either way you
 get a rubric-scored breakdown with your progress tracked over time.
 
-Flutter app (Web · Android · iOS) + FastAPI/LangGraph backend in one repo.
-
-**Flutter web is the current priority — the mobile builds are on hold.** The deployed web app is
-what's actively developed and the only surface you can try without cloning. Android and iOS build
-from the same codebase and still compile, but are paused until the web experience is finished.
+Flutter web app + FastAPI/LangGraph backend in one repo.
 
 > The differentiator is **measurement, not chat**. Anything can ask questions. This scores answers
 > against a fixed rubric and shows the trend across sessions.
@@ -47,7 +43,7 @@ question · timer mode · percentile comparisons · notifications.
 One repo, two deployable apps, one working vertical slice between them.
 
 **Definition of done:** a full interview — question, answer, follow-up, scorecard — end to end
-against a live model. Verified on an Android device over Wi-Fi driving the containerised backend.
+against a live model and the containerised backend.
 
 | | Ships in Phase 1 |
 |---|---|
@@ -57,18 +53,7 @@ against a live model. Verified on an Android device over Wi-Fi driving the conta
 | **CI/CD** | Checks on every pull request; the web bundle is built and published to Pages on every push to `main`. The API deploys from the same push via `render.yaml`. |
 
 **Out of scope:** voice input · question coverage · progress filters · notifications · role/JD
-onboarding · iOS device testing · running without an API key.
-
----
-
-## Platform support
-
-| Target | Status | Notes |
-|---|---|---|
-| **Web** | ✅ **Primary** — [live](https://skull94.github.io/mettle/) | Deployed from CI on every push to `main` |
-| **Android** | ⏸️ **On hold** | Developed and run on a real device through M2 |
-| **iOS** | ⏸️ **On hold** | Never device-tested — I develop on Windows, and iOS needs macOS and Xcode. No CI job compiles it yet |
-| Desktop | ❌ Not a target | |
+onboarding · running without an API key.
 
 ---
 
@@ -233,8 +218,8 @@ never answered can be counted. The dashboard lists only sessions with an answer,
 finished ones.
 
 Answer submission and streaming are **separate calls** on purpose: a POST returning
-`text/event-stream` is more elegant, but `EventSource` on the web is GET-only, and web is a primary
-target. Two cheap round-trips beat a platform-specific transport.
+`text/event-stream` is more elegant, but `EventSource` on the web is GET-only, and the app runs on
+the web. Two cheap round-trips beat a custom transport.
 
 ### The provider seam
 
@@ -383,9 +368,6 @@ cd app && flutter run -d chrome --web-port 8080 \
 The fixed port matters — Supabase only redirects back to origins on its allowlist, so a random port
 breaks Google sign-in.
 
-Android still runs, though it is on hold: use `dart_defines/emulator.json` (host `10.0.2.2`) or
-`device.json` with `adb reverse tcp:8000 tcp:8000`.
-
 ### Notes
 
 - `METTLE_BASE_URL` is **compile-time** — changing it needs a restart, not a hot reload.
@@ -413,9 +395,6 @@ Android still runs, though it is on hold: use `dart_defines/emulator.json` (host
 ├── CONVENTIONS.md    Flutter conventions (binding, enforced in review)
 └── docker-compose.yml                             ✅ in place
 ```
-
-Platform targets are `android`, `ios`, and `web` only — the desktop platform
-folders are deliberately absent rather than carried along unused.
 
 ---
 
