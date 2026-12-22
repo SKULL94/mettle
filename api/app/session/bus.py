@@ -24,6 +24,7 @@ async def emit(session_id: str, event: str, data: dict[str, Any]) -> None:
 
 
 def forget(session_id: str) -> None:
+    """Stop routing events to a session but leave its stream open, unlike `drop`."""
     _emitters.pop(session_id, None)
 
 

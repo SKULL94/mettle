@@ -71,6 +71,7 @@ class Settings(BaseSettings):
 
     @property
     def auth_enforced(self) -> bool:
+        """Without a Supabase project, every request runs as one local user."""
         return bool(self.supabase_url.strip())
 
     @property
@@ -79,6 +80,7 @@ class Settings(BaseSettings):
 
     @property
     def can_fetch_coding_seeds(self) -> bool:
+        """The seeds sit in private storage, which needs the secret key to read."""
         return bool(self.can_delete_accounts and self.coding_seeds_path.strip())
 
     @property
@@ -103,6 +105,7 @@ class Settings(BaseSettings):
 
     @property
     def postgres_dsn(self) -> str:
+        """A plain libpq URL, with SSL required unless the database is local."""
         url = self.database_url
         for prefix in SQLALCHEMY_DRIVERS:
             if url.startswith(prefix):

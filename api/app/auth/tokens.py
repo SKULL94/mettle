@@ -44,6 +44,10 @@ async def _signing_key(token: str, jwks_url: str) -> Any:
 
 
 async def decode(token: str, settings: Settings) -> dict[str, Any]:
+    """Check a Supabase token, signed with the project secret or a published key.
+
+    Each kind is held to its own algorithms, so a token can't pick a weaker one.
+    """
     algorithm = _algorithm_of(token)
 
     if algorithm in SYMMETRIC_ALGORITHMS:
@@ -82,6 +86,7 @@ async def verify(token: str, settings: Settings) -> str:
 
 
 def first_name_of(claims: dict[str, Any]) -> str:
+    """Best guess at a greeting name; empty when the token has nothing usable."""
     metadata = claims.get("user_metadata")
     source = metadata if isinstance(metadata, dict) else {}
 

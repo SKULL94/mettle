@@ -16,6 +16,7 @@ from .session import registry
 from .store import pool
 from .store.checkpointer import open_checkpointer
 
+# 10.0.2.2 is how the Android emulator reaches the host machine.
 LOCAL_ORIGINS = r"http://(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?"
 
 log = logging.getLogger("mettle")

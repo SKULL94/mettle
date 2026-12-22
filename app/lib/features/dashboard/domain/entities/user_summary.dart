@@ -80,6 +80,7 @@ class UserSummary {
     required this.freeTotal,
     required this.freeRemaining,
     required this.completedInterviews,
+    this.unfinishedSessions = 0,
     this.interviewCount = 0,
     this.bonusCredits = 0,
     required this.topics,
@@ -103,6 +104,7 @@ class UserSummary {
       freeRemaining = 3,
       bonusCredits = 0,
       completedInterviews = 0,
+      unfinishedSessions = 0,
       interviewCount = 0,
       topics = const [],
       theoryScore = null,
@@ -123,8 +125,11 @@ class UserSummary {
   final int freeRemaining;
   final int bonusCredits;
 
-  /// Every session, coding rounds included.
+  /// Every finished session, coding rounds included.
   final int completedInterviews;
+
+  /// Sessions ended early, which used a credit but have no score.
+  final int unfinishedSessions;
 
   final int interviewCount;
   final List<TopicProgress> topics;

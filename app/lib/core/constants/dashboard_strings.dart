@@ -72,6 +72,11 @@ abstract final class DashboardStrings {
   static const recentEmpty =
       'Your sessions show up here, with feedback on each answer.';
 
+  static String unfinished(int count) =>
+      '${_count(count, 'session')} ended before the last question, so '
+      '${count == 1 ? "it wasn't" : "they weren't"} scored. Answer every '
+      'question to get a score.';
+
   static const scoringTitle = 'How your readiness is scored';
 
   static const noteVerdict =

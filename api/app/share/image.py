@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ..config import API_DIR
 from .content import ScoreCard, out_of_five, questions_label
 
+# The Open Graph size LinkedIn and others expect for a large preview.
 WIDTH = 1200
 HEIGHT = 630
 
@@ -87,6 +88,7 @@ def shorten(line: str, face: ImageFont.FreeTypeFont, max_width: int) -> str:
 
 
 def fit_topic(text: str, max_width: int) -> tuple[ImageFont.FreeTypeFont, list[str]]:
+    """The largest size that fits the topic in two lines, else the smallest, cut short."""
     for size in TOPIC_SIZES:
         face = font(SANS, size, "Bold")
         lines = wrap(text, face, max_width)

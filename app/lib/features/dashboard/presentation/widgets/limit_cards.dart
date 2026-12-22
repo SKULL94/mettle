@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/constants/dashboard_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
@@ -34,6 +35,13 @@ class ProgressSummaryCard extends StatelessWidget {
           CardTitle(
             text: AppStrings.limitInterviews(summary.completedInterviews),
           ),
+          if (summary.unfinishedSessions > 0) ...[
+            const SizedBox(height: MettleSpace.s3),
+            Text(
+              DashboardStrings.unfinished(summary.unfinishedSessions),
+              style: context.text.bodyMedium,
+            ),
+          ],
           if (progress != null) ...[
             const SizedBox(height: MettleSpace.s6),
             _ScoreRow(progress: progress),

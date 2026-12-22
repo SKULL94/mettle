@@ -111,6 +111,7 @@ class _DashboardBodyState extends State<DashboardBody> {
           CardRow(
             start: RecentSessionsCard(
               sessions: readiness.recent,
+              unfinished: summary.unfinishedSessions,
               rules: readiness.rules,
               width: cardWidth,
               onOpen: widget.onOpenSession,

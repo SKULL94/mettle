@@ -53,6 +53,7 @@ async def delete_identity(user_id: str) -> None:
     async with httpx.AsyncClient(timeout=IDENTITY_TIMEOUT) as client:
         response = await client.delete(url, headers=headers)
 
+    # A 404 means an earlier attempt already got this far.
     if response.status_code in (200, 204, 404):
         return
 
@@ -65,5 +66,9 @@ async def delete_identity(user_id: str) -> None:
 
 
 async def delete(user_id: str) -> None:
+    """Data first, so a failed sign-in delete still leaves nothing behind.
+
+    Credit grants are removed with the sign-in itself, by cascade.
+    """
     await purge_data(user_id)
     await delete_identity(user_id)

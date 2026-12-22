@@ -28,6 +28,7 @@ IMAGE_CACHE = "public, max-age=86400"
 
 
 def is_bot(user_agent: str | None) -> bool:
+    """Link previews fetch the page too, and shouldn't count as visits."""
     agent = (user_agent or "").lower()
     return any(bot in agent for bot in BOT_AGENTS)
 
@@ -57,6 +58,7 @@ def tags_for(share: shares.ActiveShare | None, share_id: str) -> content.PageTag
 
 
 async def _find(share_id: str) -> shares.ActiveShare | None:
+    """A share that fails to load gets the generic page, never an error."""
     try:
         return await shares.active(share_id)
     except Exception:

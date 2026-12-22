@@ -7,6 +7,7 @@ from .state import InterviewState
 
 
 def route_after_grade(state: InterviewState) -> str:
+    """A follow-up probe doesn't use up one of the planned questions."""
     if state["probe"]:
         return "ask_question"
     if state["questions_remaining"] > 0:
