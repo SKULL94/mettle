@@ -9,6 +9,7 @@ from .tokens import TokenError, decode, first_name_of, verify
 
 log = logging.getLogger("mettle.auth")
 
+# Stands in for every caller when auth is not enforced, as in local development.
 LOCAL_USER = "local-dev-user"
 
 _UNAUTHORIZED = HTTPException(
@@ -31,6 +32,8 @@ def _bearer(authorization: str | None) -> str:
 
 @dataclass(frozen=True)
 class Principal:
+    """The signed-in user, for routes that also need their name."""
+
     id: str
     first_name: str
 

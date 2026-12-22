@@ -6,6 +6,8 @@ Event = tuple[str, dict[str, Any]]
 
 
 class SessionEmitter:
+    """One session's events, queued until its stream reads them. Closing ends the stream."""
+
     def __init__(self) -> None:
         self._queue: asyncio.Queue[Event | None] = asyncio.Queue()
         self._closed = False

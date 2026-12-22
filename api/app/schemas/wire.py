@@ -151,6 +151,7 @@ class SummaryResponse(BaseModel):
     free_remaining: int
     bonus_credits: int = 0
     completed_interviews: int
+    unfinished_sessions: int = 0
     interview_count: int = 0
     theory_score: int | None = None
     coding_score: int | None = None

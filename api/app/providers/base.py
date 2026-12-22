@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 DIMENSIONS = ("correctness", "depth", "clarity", "structure")
 CODING_DIMENSIONS = ("correctness", "edge_cases", "readability", "flutter_idioms")
+# Only these decide a follow-up probe; a messy but right answer doesn't need one.
 SUBSTANTIVE_DIMENSIONS = ("correctness", "depth")
 
 
@@ -81,6 +82,7 @@ class TurnScore(Score):
 
     @property
     def is_non_answer(self) -> bool:
+        """Nothing worth probing, such as "I don't know"."""
         return all(getattr(self, name) <= 1 for name in DIMENSIONS)
 
 
@@ -95,6 +97,7 @@ class CodeScore(Score):
     readability: int = Field(ge=0, le=5)
     flutter_idioms: int = Field(ge=0, le=5)
     comments: list[CodeComment] = Field(default_factory=list)
+    # The first and last line to ask about next; (0, 0) when nothing stands out.
     follow_up_lines: tuple[int, int] = (0, 0)
 
     @property
@@ -140,6 +143,8 @@ class CodeFollowUpScore(BaseModel):
 
 
 class LLMProvider(Protocol):
+    """What the graph needs from a model. Questions stream; grades arrive whole."""
+
     def stream_question(self, req: QuestionRequest) -> AsyncIterator[str]: ...
 
     async def grade(self, req: GradeRequest) -> TurnScore: ...

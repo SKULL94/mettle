@@ -74,6 +74,7 @@ async def build(user_id: str) -> dict[str, Any]:
         "plan": "free",
         **credits,
         "completed_interviews": 0,
+        "unfinished_sessions": 0,
         "interview_count": 0,
         "theory_score": None,
         "coding_score": None,
@@ -93,7 +94,7 @@ async def build(user_id: str) -> dict[str, Any]:
         return empty
 
     async with pool.connection() as handle:
-        sessions = await _rows(
+        started = await _rows(
             handle,
             """
             select id, mode, round, topic, difficulty, overall, answered_count,
@@ -110,8 +111,11 @@ async def build(user_id: str) -> dict[str, Any]:
             (user_id,),
         )
 
-        if not sessions:
+        if not started:
             return empty
+
+        # A session ended early uses a credit but never gets a score or a History entry.
+        sessions = [row for row in started if row["overall"] is not None]
 
         per_topic = await _rows(
             handle,
@@ -155,6 +159,7 @@ async def build(user_id: str) -> dict[str, Any]:
         "plan": "free",
         **credits,
         "completed_interviews": len(sessions),
+        "unfinished_sessions": len(started) - len(sessions),
         "interview_count": len(interviews),
         "theory_score": theory,
         "coding_score": coding,

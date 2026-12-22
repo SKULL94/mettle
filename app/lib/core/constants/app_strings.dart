@@ -85,7 +85,11 @@ abstract final class AppStrings {
       ? "Nice work. You've used all $total free sessions."
       : "Nice work, $name. You've used all $total free sessions.";
 
-  static String limitInterviews(int count) => 'Your $count sessions';
+  static String limitInterviews(int count) => switch (count) {
+    0 => 'No finished sessions yet',
+    1 => 'Your 1 finished session',
+    _ => 'Your $count finished sessions',
+  };
 
   static String limitDelta(int delta, String band) => switch (delta) {
     > 0 => '+$delta points · $band',
@@ -134,7 +138,7 @@ abstract final class AppStrings {
   static const shellHistory = 'History';
   static const shellNewInterview = 'New interview';
   static const shellProgressLocked =
-      'Progress unlocks after your first session.';
+      'Progress unlocks after your first finished session.';
   static const shellMenu = 'Open menu';
   static const shellAccountMenu = 'Account menu';
   static const shellSettings = 'Settings';
@@ -460,8 +464,9 @@ abstract final class AppStrings {
   static const endSession = 'End session';
   static const endSessionTitle = 'End this session?';
   static const endSessionBody =
-      "You won't get a scorecard. If you've already submitted or skipped a "
-      'question, this still counts as one of your sessions.';
+      "You won't get a score, and it won't show in History or your "
+      "readiness. If you've already submitted or skipped a question, it still "
+      'uses one of your free sessions.';
   static const keepGoing = 'Keep going';
 
   static const codingPill = 'CODING';

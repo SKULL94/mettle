@@ -17,6 +17,7 @@ import 'relative_day.dart';
 class RecentSessionsCard extends StatelessWidget {
   const RecentSessionsCard({
     required this.sessions,
+    required this.unfinished,
     required this.rules,
     required this.width,
     required this.onOpen,
@@ -25,6 +26,9 @@ class RecentSessionsCard extends StatelessWidget {
   });
 
   final List<RecentSession> sessions;
+
+  /// How many sessions were ended early, so they can't be listed.
+  final int unfinished;
   static const _tagBesideMin = 380.0;
 
   final ScoringRules rules;
@@ -55,7 +59,7 @@ class RecentSessionsCard extends StatelessWidget {
             ],
           ),
           if (sessions.isEmpty)
-            const _Empty()
+            _Empty(unfinished: unfinished)
           else
             for (final session in sessions)
               _Row(
@@ -71,7 +75,9 @@ class RecentSessionsCard extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty();
+  const _Empty({required this.unfinished});
+
+  final int unfinished;
 
   @override
   Widget build(BuildContext context) => DashedBorder(
@@ -80,7 +86,9 @@ class _Empty extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.all(MettleSpace.s6),
       child: Text(
-        DashboardStrings.recentEmpty,
+        unfinished > 0
+            ? DashboardStrings.unfinished(unfinished)
+            : DashboardStrings.recentEmpty,
         textAlign: TextAlign.center,
         style: context.text.bodyMedium.copyWith(
           color: context.colors.textTertiary,
