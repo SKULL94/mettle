@@ -57,7 +57,7 @@ class _SettingsDashboardState extends State<SettingsDashboard> {
               ),
               child: PageHeader(
                 eyebrow: AppStrings.settingsIndex,
-                title: AppStrings.settingsTitle,
+                title: AppStrings.settings,
                 subtitle: AppStrings.settingsSubtitle,
               ),
             ),

@@ -27,7 +27,7 @@ class CreditChip extends StatelessWidget {
       button: true,
       label: exhausted
           ? AppStrings.planUpgrade
-          : AppStrings.planCreditsSemantics(remaining, total),
+          : AppStrings.planRemaining(remaining, total),
       child: ExcludeSemantics(
         child: GestureDetector(
           onTap: onTap,

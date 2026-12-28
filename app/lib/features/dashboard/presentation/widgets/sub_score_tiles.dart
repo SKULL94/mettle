@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/dashboard_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
@@ -25,7 +26,7 @@ class SubScoreTiles extends StatelessWidget {
         children: [
           Expanded(
             child: _Tile(
-              label: DashboardStrings.theory,
+              label: AppStrings.theory,
               side: readiness.theory,
               count: DashboardStrings.interviews(readiness.theory.count),
               showDate: showDate,
@@ -33,7 +34,7 @@ class SubScoreTiles extends StatelessWidget {
           ),
           Expanded(
             child: _Tile(
-              label: DashboardStrings.coding,
+              label: AppStrings.coding,
               side: readiness.coding,
               count: DashboardStrings.rounds(readiness.coding.count),
               showDate: showDate,
@@ -65,7 +66,7 @@ class _Tile extends StatelessWidget {
     final band = side.band;
     final lastAt = side.lastAt;
     final taken = side.score != null && band != null;
-    final value = taken ? '${side.score}' : DashboardStrings.noScore;
+    final value = taken ? '${side.score}' : AppStrings.noScore;
     final detail = switch (lastAt) {
       _ when !taken => DashboardStrings.notTaken,
       final date? when showDate => '$count · ${relativeDayInline(date)}',

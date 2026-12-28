@@ -44,7 +44,7 @@ class ReadinessHero extends StatelessWidget {
             Text(DashboardStrings.heroEyebrow, style: styles.eyebrow),
             Semantics(
               header: true,
-              child: Text(DashboardStrings.heroTitle, style: styles.heroTitle),
+              child: Text(AppStrings.headline, style: styles.heroTitle),
             ),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: _bodyMaxWidth),

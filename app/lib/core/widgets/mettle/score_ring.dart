@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../constants/app_strings.dart';
 import '../../constants/dashboard_strings.dart';
 import '../../theme/mettle_colors.dart';
 import '../../theme/mettle_text.dart';
@@ -71,7 +72,7 @@ class _ScoreLabel extends StatelessWidget {
     children: [
       Text('$score', style: context.text.score.copyWith(fontSize: 36)),
       const SizedBox(height: 4),
-      Text(DashboardStrings.outOf100, style: context.text.caption),
+      Text(AppStrings.outOf100, style: context.text.caption),
     ],
   );
 }

@@ -30,7 +30,7 @@ class SettingsView extends StatelessWidget {
     final isWide = context.isWideWindow;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.settingsTitle)),
+      appBar: AppBar(title: const Text(AppStrings.settings)),
       body: SafeArea(
         child: isWide ? const SettingsDashboard() : const _SettingsList(),
       ),

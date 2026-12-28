@@ -126,7 +126,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
               minimumSize: const Size(0, AppDimens.controlHeight),
               padding: const EdgeInsets.symmetric(horizontal: AppDimens.lg),
             ),
-            child: const Text(AppStrings.feedbackSend),
+            child: const Text(AppStrings.send),
           ),
         ),
       ],

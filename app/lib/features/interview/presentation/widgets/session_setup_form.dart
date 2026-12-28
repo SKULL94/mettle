@@ -13,7 +13,7 @@ class SessionSetupForm extends StatefulWidget {
     required this.onSubmit,
     this.initialTopic,
     this.weakTopics = const {},
-    this.submitLabel = AppStrings.setupStart,
+    this.submitLabel = AppStrings.startInterview,
     this.submitIcon,
     super.key,
   });

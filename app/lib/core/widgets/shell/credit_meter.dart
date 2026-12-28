@@ -34,7 +34,7 @@ class CreditMeter extends StatelessWidget {
     ];
 
     return Semantics(
-      label: AppStrings.planCreditsSemantics(remaining, total),
+      label: AppStrings.planRemaining(remaining, total),
       child: ExcludeSemantics(
         child: mini
             ? Row(mainAxisSize: MainAxisSize.min, children: segments)

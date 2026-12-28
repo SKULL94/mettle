@@ -81,7 +81,7 @@ class _RingContent extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            value?.toString() ?? AppStrings.emptyValue,
+            value?.toString() ?? AppStrings.noScore,
             style: numberStyle?.copyWith(
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

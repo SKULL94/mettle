@@ -123,7 +123,7 @@ class _CommentFieldState extends State<_CommentField> {
             style: FilledButton.styleFrom(
               minimumSize: const Size(0, AppDimens.controlHeight),
             ),
-            child: const Text(AppStrings.ratingCommentSend),
+            child: const Text(AppStrings.send),
           ),
         ),
       ],

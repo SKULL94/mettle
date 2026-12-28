@@ -76,7 +76,7 @@ class BriefIntro extends StatelessWidget {
           children: [
             MetaPill(label: AppStrings.briefQuestions(questions)),
             MetaPill(label: AppStrings.briefAbout(minutes)),
-            if (mixedTopics) const MetaPill(label: AppStrings.briefMixedTopics),
+            if (mixedTopics) const MetaPill(label: AppStrings.mixedTopics),
           ],
         ),
       ],

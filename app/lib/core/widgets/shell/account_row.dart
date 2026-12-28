@@ -118,7 +118,7 @@ class AccountMenuButton extends StatelessWidget {
         ),
       ),
       itemBuilder: (context) => [
-        _item(context, AccountAction.settings, AppStrings.shellSettings),
+        _item(context, AccountAction.settings, AppStrings.settings),
         _item(context, AccountAction.billing, AppStrings.shellPlanBilling),
         _item(context, AccountAction.signOut, AppStrings.shellSignOut),
       ],

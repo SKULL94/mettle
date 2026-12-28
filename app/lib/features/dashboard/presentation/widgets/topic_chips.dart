@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/dashboard_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
@@ -67,7 +68,7 @@ class _Chip extends StatelessWidget {
     final styles = context.text;
     final score = topic.lastScore;
     final status = score == null
-        ? DashboardStrings.notTried
+        ? AppStrings.notTriedYet
         : DashboardStrings.lastScore(score);
 
     return FocusRing(

@@ -161,7 +161,7 @@ class _Failed extends StatelessWidget {
         const SizedBox(height: AppDimens.md),
         OutlinedButton(
           onPressed: () => context.read<ShareCubit>().load(),
-          child: const Text(AppStrings.shareRetry),
+          child: const Text(AppStrings.tryAgain),
         ),
       ],
     );

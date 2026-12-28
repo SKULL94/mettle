@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/dashboard_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
@@ -106,7 +107,7 @@ class _Recommended extends StatelessWidget {
           style: styles.eyebrow.copyWith(fontSize: 11, letterSpacing: 1.1),
         ),
         Text(
-          topic?.name ?? DashboardStrings.mixedTopics,
+          topic?.name ?? AppStrings.mixedTopics,
           style: styles.labelLarge.copyWith(fontSize: 16),
         ),
         Text(_reason(topic), style: styles.bodySmall),

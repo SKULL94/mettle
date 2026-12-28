@@ -67,7 +67,7 @@ class SignInView extends StatelessWidget {
               if (!isWide) return form;
 
               return AuthShell(
-                heading: AppStrings.authHeadline,
+                heading: AppStrings.headline,
                 subtitle: AppStrings.authSubtitle,
                 backendHost: sl<ApiClient>().baseUrl,
                 child: form,

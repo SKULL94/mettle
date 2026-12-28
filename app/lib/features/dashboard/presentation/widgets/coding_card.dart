@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/dashboard_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
@@ -141,7 +142,7 @@ class _LastRound extends StatelessWidget {
                 Text(DashboardStrings.lastCoding, style: styles.caption),
                 Text(
                   lastAt == null
-                      ? DashboardStrings.notTried
+                      ? AppStrings.notTriedYet
                       : '${readiness.level.label} · ${relativeDayInline(lastAt)}',
                   style: styles.labelMedium,
                 ),
@@ -149,7 +150,7 @@ class _LastRound extends StatelessWidget {
             ),
           ),
           Text(
-            lastScore == null ? DashboardStrings.noScore : '$lastScore',
+            lastScore == null ? AppStrings.noScore : '$lastScore',
             style: styles.score.copyWith(
               fontSize: 26,
               color: lastScore == null

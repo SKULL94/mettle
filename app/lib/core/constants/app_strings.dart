@@ -4,15 +4,19 @@ abstract final class AppStrings {
   static const brandTag = 'FLUTTER';
   static const appScheme = 'mettle://';
 
+  static const headline = 'How interview-ready are you?';
+  static const startInterview = 'Start interview';
+  static const mixedTopics = 'Mixed topics';
+  static const progress = 'Progress';
+  static const history = 'History';
+  static const settings = 'Settings';
+  static const send = 'Send';
+  static const tryAgain = 'Try again';
+
   static const navHome = 'Home';
-  static const navProgress = 'Progress';
-  static const navSettings = 'Settings';
 
   static const briefOverline = 'BEFORE YOU START';
-  static const briefBack = 'Back to dashboard';
   static const briefExpectTitle = 'What to expect';
-  static const briefMixedTopics = 'Mixed topics';
-  static const briefStart = 'Start interview';
   static const briefChange = 'Change settings';
   static const briefFailed = "Couldn't start the interview. Try again.";
 
@@ -71,7 +75,6 @@ abstract final class AppStrings {
   static const proComingFreeTitle = 'Your free sessions keep working';
   static const proComingFreeBody =
       'Scorecards, progress and history stay free to view, always.';
-  static const proComingBack = 'Back to dashboard';
   static const proTitle = 'Keep practising with Pro';
   static const proPerMonth = ' / month';
   static const proPerk1 = 'Unlimited interviews on every topic';
@@ -134,15 +137,10 @@ abstract final class AppStrings {
 
   static const shellBrandTagline = 'Flutter interviews';
   static const shellDashboard = 'Dashboard';
-  static const shellProgress = 'Progress';
-  static const shellHistory = 'History';
-  static const shellNewInterview = 'New interview';
   static const shellProgressLocked =
       'Progress unlocks after your first finished session.';
   static const shellMenu = 'Open menu';
   static const shellAccountMenu = 'Account menu';
-  static const shellSettings = 'Settings';
-  static const shellProfile = 'Profile';
   static const shellPlanBilling = 'Plan and billing';
   static const shellSignOut = 'Sign out';
 
@@ -153,62 +151,22 @@ abstract final class AppStrings {
   static String planRemaining(int remaining, int total) =>
       '$remaining of $total free sessions left';
 
-  static String planCreditsSemantics(int remaining, int total) =>
-      '$remaining of $total free sessions left';
-
   static String planChip(int remaining) => '$remaining free left';
 
-  static const navScorecard = 'Scorecard';
-  static const navDashboard = 'Dashboard';
-  static const navInterview = 'Interview Session';
   static const navAnalytics = 'Progress & Analytics';
 
-  static const startInterview = 'Start Interview';
-  static const quickStart = 'Quick Start';
-  static const backendLabel = 'BACKEND';
   static const signedOut = 'Not signed in';
   static const accountFallback = 'Engineer';
-  static const openSettings = 'Open settings';
 
-  static const homeTitle = 'Practice';
   static const startSession = 'Start session';
 
-  static const dashboardEyebrow = 'Session hub';
-  static const dashboardTitle = 'Welcome back';
-  static const dashboardTitleFirstRun = 'Welcome to Mettle';
-  static const dashboardEyebrowFirstRun = 'Getting started';
-  static const dashboardSubtitleFirstRun =
-      'Pick a topic below and Mettle will interview you one question at a '
-      'time, score every answer against a four-dimension rubric, and dig '
-      'deeper wherever an answer comes up thin.';
-  static const configureSession = 'Configure session';
-  static const launchInterview = 'Launch AI interview';
-  static const calibration = 'Calibration';
-  static const readiness = 'OVERALL READINESS';
-  static const statSessions = 'Sessions';
-  static const statWeakTopics = 'Weak topics';
-  static const statLatest = 'Latest';
-  static const recentSessions = 'Recent sessions';
   static const refresh = 'Refresh';
-  static const practice = 'Practice';
   static const colDate = 'Date';
   static const colTopic = 'Topic';
   static const colType = 'Type';
   static const colQuestions = 'Questions';
   static const colScore = 'Score';
   static const colScorecard = 'Scorecard';
-
-  static String recentSessionsCaption(int count) =>
-      'Showing the last ${sessionCount(count)}';
-  static const yourProgress = 'YOUR PROGRESS';
-  static const averageScore = 'Average score';
-  static const latest = 'Latest';
-  static const weakTopics = 'Weak topics';
-  static const lastSession = 'Your last session';
-  static const homeEmptyTitle = 'No sessions yet';
-  static const homeEmptyBody =
-      'Run your first interview and Mettle will score each answer against a '
-      'rubric, then track how you improve.';
 
   static const codingRound = 'Coding round';
 
@@ -242,8 +200,6 @@ abstract final class AppStrings {
   static String reportKicker(int position, String topic) =>
       'Q$position · CODING ROUND · ${topic.toUpperCase()}';
 
-  static const emptyValue = '—';
-  static const outOfHundred = '/ 100';
   static const noScoreYet = 'No score yet';
 
   static String scoreSemantics(int score, String band) =>
@@ -252,7 +208,6 @@ abstract final class AppStrings {
   static const metaSeparator = ' · ';
   static const today = 'Today';
   static const yesterday = 'Yesterday';
-  static const historyTitle = 'History';
   static const historySubtitle =
       "Every interview and coding round you've finished, newest first.";
   static const historyTheoryAverage = 'Theory average';
@@ -283,8 +238,6 @@ abstract final class AppStrings {
       'scorecard.';
   static const historyEmptyCta = 'Go to the dashboard';
   static const historyFailedTitle = 'History could not load';
-
-  static String historyCount(int count) => sessionCount(count);
 
   static const months = <String>[
     'January',
@@ -322,26 +275,6 @@ abstract final class AppStrings {
   static String questionCount(int count) =>
       count == 1 ? '1 question' : '$count questions';
 
-  static String sessionTrend(int count) => '$count-SESSION TREND';
-
-  static String averageAcross(int count) =>
-      'Average score across ${sessionCount(count)}';
-
-  static String deltaSummary(int points) => switch (points) {
-    > 0 => '+$points pts above average',
-    < 0 => '${points.abs()} pts below average',
-    _ => 'In line with your average',
-  };
-
-  static String deltaSemantics(int points) => switch (points) {
-    > 0 => 'Last session, $points points above your average',
-    < 0 => 'Last session, ${points.abs()} points below your average',
-    _ => 'Last session, level with your average',
-  };
-
-  static const viewProgress = 'View progress';
-
-  static const progressTitle = 'Progress';
   static const progressSubtitle =
       "How you're doing on theory and on code, and where to focus next.";
   static const progressEmptyTitle = 'Nothing to chart yet';
@@ -434,8 +367,6 @@ abstract final class AppStrings {
 
   static const notCounted = 'not counted in averages';
 
-  static String needsAttention(int count) => 'Needs attention ($count)';
-
   static const followUp = 'FOLLOW-UP';
   static const streaming = 'Streaming';
   static const blockCursor = '▋';
@@ -455,9 +386,6 @@ abstract final class AppStrings {
 
   static const scorecard = 'Assessment Scorecard';
   static const scorecardEyebrow = 'Evaluation report';
-  static const scorecardEmptyTitle = 'No scorecard yet';
-  static const scorecardEmptyBody =
-      'Finish an interview and its scorecard will appear here.';
   static const scorecardSubtitle =
       'Every answer scored against the same four-dimension rubric.';
   static const backToDashboard = 'Back to dashboard';
@@ -526,7 +454,6 @@ abstract final class AppStrings {
   static String taskProgress(int current, int total) =>
       'Question $current of $total';
   static const answerPane = 'Your answer';
-  static const interviewPane = 'Interviewer';
   static const correctness = 'Correctness';
   static const depth = 'Depth';
   static const clarity = 'Clarity';
@@ -574,7 +501,6 @@ abstract final class AppStrings {
 
   static String scoreOutOf(int value, int max) => '$value / $max';
 
-  static const settingsTitle = 'Settings';
   static const settingsSubtitle =
       'Appearance, evaluation backend and local data.';
   static const settingsIndex = 'Configuration';
@@ -582,8 +508,6 @@ abstract final class AppStrings {
   static const themeSystem = 'System';
   static const themeLight = 'Light';
   static const themeDark = 'Dark';
-  static const backend = 'Backend';
-  static const backendBody = 'Interviews are generated and graded here.';
   static const data = 'Data';
   static const clearData = 'Clear history';
   static const clearDataBody = 'Deletes every session on your account.';
@@ -622,7 +546,6 @@ abstract final class AppStrings {
   static const ratingUnfair = 'Not fair';
   static const ratingThanks = 'Thanks — your rating was saved.';
   static const ratingCommentHint = 'Anything the grader got wrong? (optional)';
-  static const ratingCommentSend = 'Send';
   static const ratingCommentThanks = 'Thanks — your note was sent.';
   static const ratingError = 'Your rating could not be sent. Please try again.';
 
@@ -631,7 +554,6 @@ abstract final class AppStrings {
   static const feedbackKindBug = 'Bug';
   static const feedbackKindIdea = 'Suggestions/Ideas';
   static const feedbackHint = 'What happened, or what would you like to see?';
-  static const feedbackSend = 'Send';
   static const feedbackDone = 'Thanks — your feedback was sent.';
 
   static const gradedByAi =
@@ -640,8 +562,6 @@ abstract final class AppStrings {
   static const retry = 'Retry';
   static const dismiss = 'Dismiss';
   static const cancel = 'Cancel';
-
-  static const offlineBanner = "Can't reach the server — showing saved data.";
 
   static const serverError = 'Something went wrong. Please try again.';
   static const serverUnreachable = "Can't reach the Mettle server.";
@@ -655,12 +575,10 @@ abstract final class AppStrings {
   static const notFoundBody = "That route doesn't exist.";
   static const bootstrapFailed = "Couldn't start up.";
 
-  static const authTitle = 'Sign In';
   static const authSignIn = 'Sign in';
   static const authSignUp = 'Sign up';
   static const authWelcomeBack = 'Welcome back';
   static const authCreateAccount = 'Create your account';
-  static const authHeadline = 'How interview-ready are you?';
   static const authSubtitle =
       'Real Flutter interview questions and a coding round. Get a readiness '
       'score and feedback on every answer.';
@@ -715,7 +633,6 @@ abstract final class AppStrings {
   static const setupDifficulty = 'DIFFICULTY';
   static const setupTopic = 'SELECT TOPIC';
   static const setupLength = 'QUESTION COUNT';
-  static const setupStart = 'Start interview';
   static const setupWeakLegend = 'weak';
   static const close = 'Close';
 
@@ -723,14 +640,6 @@ abstract final class AppStrings {
 
   static String setupSummary(String topic, int count) =>
       'Selected: $topic$metaSeparator${questionCount(count)}';
-
-  static const topicStateManagement = 'State management';
-  static const topicWidgetLifecycle = 'Widget lifecycle';
-  static const topicKeys = 'Keys';
-  static const topicAsyncIsolates = 'Async & isolates';
-  static const topicPerformance = 'Performance';
-  static const topicNavigation = 'Navigation';
-  static const topicTesting = 'Testing';
 
   static const reasonDepth = 'depth';
   static const reasonCorrectness = 'correctness';
@@ -741,13 +650,11 @@ abstract final class AppStrings {
   static const reasonFlutterIdioms = 'flutter idioms';
 
   static const grading = 'Scoring your answer…';
-  static const sessionComplete = 'Session complete';
   static const viewScorecard = 'View';
   static const yourAnswer = 'YOUR ANSWER';
   static const skipped = 'Skipped';
   static const sessionNotFound =
       'That session is no longer available. Start a new one.';
-  static const perQuestion = 'PER QUESTION';
 
   static String followUpSummary(int count) => count == 1
       ? 'The interviewer probed deeper once, where an answer was thin.'
@@ -769,7 +676,6 @@ abstract final class AppStrings {
   static const shareStopFailed = 'Could not turn the link off. Try again.';
   static const shareOpenFailed =
       'Could not open that. The link is copied instead.';
-  static const shareRetry = 'Try again';
   static const sharePreviewUnavailable = 'Preview unavailable';
   static const sharePrivacy =
       'Your answers stay private. Only the topic, level and scores are shown.';

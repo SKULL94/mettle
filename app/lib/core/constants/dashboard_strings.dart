@@ -1,6 +1,5 @@
 abstract final class DashboardStrings {
   static const heroEyebrow = 'FLUTTER INTERVIEW READINESS';
-  static const heroTitle = 'How interview-ready are you?';
   static const heroBody =
       'Take a real Flutter interview and a coding round. You get a readiness '
       'score and feedback on every answer, so you know exactly what to fix '
@@ -17,10 +16,6 @@ abstract final class DashboardStrings {
 
   static const overall = 'Overall';
   static const locked = 'locked';
-  static const outOf100 = 'of 100';
-  static const theory = 'Theory';
-  static const coding = 'Coding';
-  static const noScore = '—';
   static const notTaken = 'Not taken yet';
   static const earlyEstimate = 'Early estimate';
   static const partialTitle = 'One round left to unlock your score';
@@ -32,7 +27,6 @@ abstract final class DashboardStrings {
   static const startInterview = 'Start interview →';
 
   static const loadFailed = "Couldn't load your readiness.";
-  static const tryAgain = 'Try again';
   static const loading = 'Loading your readiness';
 
   static const sessionTitle = 'Start a session';
@@ -50,8 +44,6 @@ abstract final class DashboardStrings {
       'Your first theory interview unlocks your overall score.';
   static const reasonUntried = "You haven't tried this topic yet.";
   static const chooseTopic = 'OR CHOOSE A TOPIC';
-  static const notTried = 'Not tried yet';
-  static const mixedTopics = 'Mixed topics';
   static const mixedTopicsBody = 'Three questions across this level.';
 
   static const codingTitle = 'Coding & debug';

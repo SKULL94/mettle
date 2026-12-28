@@ -90,7 +90,7 @@ class ProPage extends StatelessWidget {
                       // Align(
                       //   alignment: Alignment.centerLeft,
                       //   child: PrimaryButton(
-                      //     label: AppStrings.proComingBack,
+                      //     label: AppStrings.backToDashboard,
                       //     trailingIcon: Icons.arrow_forward_rounded,
                       //     onPressed: () => _leave(context),
                       //   ),

@@ -29,13 +29,13 @@ const shellDestinations = <ShellDestination>[
   ShellDestination(
     tab: ShellTab.progress,
     icon: Icons.trending_up_rounded,
-    label: AppStrings.shellProgress,
+    label: AppStrings.progress,
     path: '/progress',
   ),
   ShellDestination(
     tab: ShellTab.history,
     icon: Icons.schedule_rounded,
-    label: AppStrings.shellHistory,
+    label: AppStrings.history,
     path: '/history',
   ),
 ];

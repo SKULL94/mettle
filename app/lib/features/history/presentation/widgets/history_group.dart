@@ -25,7 +25,7 @@ class HistoryGroup extends StatelessWidget {
             children: [
               Expanded(child: CardTitle(text: label)),
               const SizedBox(width: MettleSpace.s3),
-              MetaPill(label: AppStrings.historyCount(sessions.length)),
+              MetaPill(label: AppStrings.sessionCount(sessions.length)),
             ],
           ),
           const SizedBox(height: MettleSpace.s3),

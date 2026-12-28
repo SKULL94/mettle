@@ -214,7 +214,7 @@ class _Blocks extends StatelessWidget {
                 onPressed: starting ? null : onChange,
               ),
               PrimaryButton(
-                label: AppStrings.briefStart,
+                label: AppStrings.startInterview,
                 leadingIcon: Icons.play_arrow_rounded,
                 busy: starting,
                 onPressed: onStart,
@@ -265,7 +265,7 @@ class _ActionBar extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PrimaryButton(
-              label: AppStrings.briefStart,
+              label: AppStrings.startInterview,
               leadingIcon: Icons.play_arrow_rounded,
               fullWidth: true,
               busy: starting,

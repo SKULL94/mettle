@@ -34,7 +34,7 @@ void dismissMettleSnackBar() {
 
   final entry = _current;
   _current = null;
-  if (entry != null && entry.mounted) entry.remove();
+  entry?.remove();
 }
 
 class _Toast extends StatefulWidget {

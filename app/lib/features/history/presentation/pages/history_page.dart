@@ -77,7 +77,7 @@ class _Frame extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(AppStrings.historyTitle, style: context.text.display),
+              Text(AppStrings.history, style: context.text.display),
               const SizedBox(height: MettleSpace.s2),
               Text(AppStrings.historySubtitle, style: context.text.bodyLarge),
               SizedBox(height: context.sectionGap),

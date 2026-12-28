@@ -100,7 +100,7 @@ class _ProgressFrame extends StatelessWidget {
       children: [
         PageHeader(
           eyebrow: AppStrings.navAnalytics,
-          title: AppStrings.progressTitle,
+          title: AppStrings.progress,
           subtitle: AppStrings.progressSubtitle,
           actions: [
             OutlinedButton.icon(
@@ -161,7 +161,7 @@ class _ProgressEmpty extends StatelessWidget {
       children: [
         const PageHeader(
           eyebrow: AppStrings.navAnalytics,
-          title: AppStrings.progressTitle,
+          title: AppStrings.progress,
           subtitle: AppStrings.progressSubtitle,
         ),
         empty,

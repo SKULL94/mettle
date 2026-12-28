@@ -43,7 +43,7 @@ class BriefTopBar extends StatelessWidget {
           if (compact)
             IconButton(
               onPressed: onBack,
-              tooltip: AppStrings.briefBack,
+              tooltip: AppStrings.backToDashboard,
               iconSize: 22,
               color: colors.textSecondary,
               icon: const Icon(Icons.close_rounded),
@@ -88,7 +88,7 @@ class _BackButtonState extends State<_BackButton> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             alignment: Alignment.center,
             child: Text(
-              AppStrings.briefBack,
+              AppStrings.backToDashboard,
               style: context.text.buttonMedium.copyWith(
                 color: _hovered ? colors.textPrimary : colors.textSecondary,
               ),

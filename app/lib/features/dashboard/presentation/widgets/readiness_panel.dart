@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/dashboard_strings.dart';
 import '../../../../core/theme/mettle_colors.dart';
 import '../../../../core/theme/mettle_space.dart';
@@ -104,7 +105,7 @@ class _Failed extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(DashboardStrings.loadFailed, style: context.text.panelBody),
-        TextLink(label: DashboardStrings.tryAgain, large: true, onTap: onRetry),
+        TextLink(label: AppStrings.tryAgain, large: true, onTap: onRetry),
       ],
     ),
   );
