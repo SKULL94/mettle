@@ -8,8 +8,6 @@ import '../../../../core/error/exceptions.dart';
 import '../../domain/entities/auth_user.dart';
 import 'auth_remote_data_source.dart';
 
-const _newAccountWindow = Duration(minutes: 1);
-
 final class SupabaseAuthDataSource implements AuthRemoteDataSource {
   Future<void>? _googleReady;
 
@@ -164,14 +162,6 @@ final class SupabaseAuthDataSource implements AuthRemoteDataSource {
       givenName: metadata['given_name'] as String?,
       avatarUrl:
           metadata['avatar_url'] as String? ?? metadata['picture'] as String?,
-      isNewAccount: _isNew(user),
     );
-  }
-
-  static bool _isNew(sb.User user) {
-    final created = DateTime.tryParse(user.createdAt);
-    final lastSignIn = DateTime.tryParse(user.lastSignInAt ?? '');
-    if (created == null || lastSignIn == null) return false;
-    return lastSignIn.difference(created) < _newAccountWindow;
   }
 }

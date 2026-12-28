@@ -6,7 +6,6 @@ class AuthUser {
     this.displayName,
     this.givenName,
     this.avatarUrl,
-    this.isNewAccount = false,
   });
 
   final String id;
@@ -15,7 +14,6 @@ class AuthUser {
   final String? displayName;
   final String? givenName;
   final String? avatarUrl;
-  final bool isNewAccount;
 
   String? get greetingName =>
       greetingFirstName(givenName: givenName, fullName: displayName);

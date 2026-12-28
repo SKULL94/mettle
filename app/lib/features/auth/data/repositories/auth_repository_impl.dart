@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../../../core/constants/app_strings.dart';
@@ -27,7 +26,6 @@ final class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Result<AuthUser>> signInWithGoogle() async {
     try {
-      if (kIsWeb) await _prefs.setGoogleRedirectPending(true);
       final user = await _remote.signInWithGoogle();
       await _prefs.setRememberDevice(true);
       return Success(user);
@@ -35,7 +33,6 @@ final class AuthRepositoryImpl implements AuthRepository {
       await _prefs.setRememberDevice(true);
       return Failed(_failureFor(error));
     } on Object catch (error) {
-      if (kIsWeb) await _prefs.setGoogleRedirectPending(false);
       return Failed(_failureFor(error));
     }
   }

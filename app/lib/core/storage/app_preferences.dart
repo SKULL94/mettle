@@ -17,7 +17,6 @@ final class AppPreferences {
   static const _kLevel = 'interview_level';
   static const _kPendingRef = 'pending_ref';
   static const _kPendingRefSavedAt = 'pending_ref_saved_at';
-  static const _kGoogleRedirect = 'google_redirect_pending';
 
   Future<String> deviceId() async {
     final existing = _prefs.getString(_kDeviceId);
@@ -50,11 +49,6 @@ final class AppPreferences {
     await _prefs.remove(_kPendingRef);
     await _prefs.remove(_kPendingRefSavedAt);
   }
-
-  bool googleRedirectPending() => _prefs.getBool(_kGoogleRedirect) ?? false;
-
-  Future<void> setGoogleRedirectPending(bool value) =>
-      _prefs.setBool(_kGoogleRedirect, value);
 
   bool rememberDevice() => _prefs.getBool(_kRememberDevice) ?? true;
 

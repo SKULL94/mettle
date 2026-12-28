@@ -573,7 +573,6 @@ abstract final class AppStrings {
   static const unknownError = 'Unexpected error. Please try again.';
   static const notFoundTitle = 'Page not found';
   static const notFoundBody = "That route doesn't exist.";
-  static const bootstrapFailed = "Couldn't start up.";
 
   static const authSignIn = 'Sign in';
   static const authSignUp = 'Sign up';
@@ -601,13 +600,6 @@ abstract final class AppStrings {
   static const authPasswordNeedsNumber = 'Include a number.';
   static const authPasswordNeedsSymbol = 'Include a symbol, such as ! or @.';
   static const authPasswordRequired = 'Enter your password.';
-  static const authVerifiedSignedIn = 'Email verified. You are signed in.';
-  static const authVerifiedSignIn = 'Email verified. Sign in to continue.';
-  static const authGoogleWelcome =
-      'Welcome to Mettle. Your account is created.';
-  static const authGoogleSignedIn = 'Welcome back. You are signed in.';
-  static const authLinkExpired =
-      'That link has expired. Request a new one to continue.';
   static const authResetSent = 'Check your inbox for a reset link.';
   static const authRedirecting = 'Opening Google sign-in…';
   static const authValueProps = <String>[
