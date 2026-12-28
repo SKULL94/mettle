@@ -157,5 +157,3 @@ Future<void> _forgetUnrememberedSession() async {
 
   await sl<AuthRepository>().signOut();
 }
-
-Future<void> resetDependencies() => sl.reset();

@@ -7,19 +7,7 @@ final class SplashWarmingUp extends SplashState {
 }
 
 final class SplashReady extends SplashState {
-  const SplashReady({
-    required this.signedIn,
-    this.viaGoogle = false,
-    this.newAccount = false,
-  });
+  const SplashReady({required this.signedIn});
 
   final bool signedIn;
-  final bool viaGoogle;
-  final bool newAccount;
-}
-
-final class SplashFailed extends SplashState {
-  const SplashFailed(this.message);
-
-  final String message;
 }

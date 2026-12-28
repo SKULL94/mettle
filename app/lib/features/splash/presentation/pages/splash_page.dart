@@ -4,32 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/injection.dart';
-import '../../../../core/platform/boot_signal.dart';
-import '../../../../core/platform/launch_link.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/mettle_space.dart';
 import '../../../../core/theme/mettle_text.dart';
 import '../../../../core/theme/size_class.dart';
 import '../../../../core/widgets/mettle_mark.dart';
-import '../../../../core/widgets/mettle_snack_bar.dart';
 import '../cubit/splash_cubit.dart';
 import '../cubit/splash_state.dart';
-
-String? _noticeFor(LaunchLink link, SplashReady state) => switch (link) {
-  LaunchLink.none => null,
-  _ when state.viaGoogle && !state.signedIn => AppStrings.authFailed,
-  _ when state.viaGoogle && state.newAccount => AppStrings.authGoogleWelcome,
-  _ when state.viaGoogle => AppStrings.authGoogleSignedIn,
-  LaunchLink.expired => AppStrings.authLinkExpired,
-  LaunchLink.verified =>
-    state.signedIn
-        ? AppStrings.authVerifiedSignedIn
-        : AppStrings.authVerifiedSignIn,
-};
 
 const _overlay = SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
@@ -62,42 +46,13 @@ class SplashView extends StatelessWidget {
         value: _overlay,
         child: BlocListener<SplashCubit, SplashState>(
           listener: (context, state) {
-            if (state is SplashFailed) {
-              signalBootComplete();
-              return;
-            }
             if (state is! SplashReady) return;
 
-            final overlay = Overlay.maybeOf(context, rootOverlay: true);
-            final notice = _noticeFor(LaunchLinkReader.take(), state);
-
             context.go(state.signedIn ? AppRoutes.dashboard : AppRoutes.signIn);
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              signalBootComplete();
-              if (overlay != null && notice != null) {
-                showMettleSnackBarIn(overlay, notice);
-              }
-            });
           },
-          child: Scaffold(
+          child: const Scaffold(
             backgroundColor: AppColors.brandInk,
-            body: BlocBuilder<SplashCubit, SplashState>(
-              builder: (context, state) => switch (state) {
-                SplashWarmingUp() ||
-                SplashReady() => const Center(child: _Lockup()),
-                SplashFailed(:final message) => SafeArea(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimens.md,
-                        vertical: AppDimens.xl,
-                      ),
-                      child: _BootstrapError(message: message),
-                    ),
-                  ),
-                ),
-              },
-            ),
+            body: Center(child: _Lockup()),
           ),
         ),
       ),
@@ -105,7 +60,6 @@ class SplashView extends StatelessWidget {
   }
 }
 
-/// Mirrors the HTML splash in web/index.html, so the hand-off doesn't jump.
 class _Lockup extends StatelessWidget {
   const _Lockup();
 
@@ -154,39 +108,6 @@ class _Lockup extends StatelessWidget {
             backgroundColor: AppColors.brandTrack,
             color: AppColors.brandRise,
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _BootstrapError extends StatelessWidget {
-  const _BootstrapError({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          AppStrings.appName,
-          style: theme.textTheme.headlineSmall,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppDimens.md),
-        Text(
-          message,
-          style: theme.textTheme.bodyMedium,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppDimens.lg),
-        FilledButton(
-          onPressed: context.read<SplashCubit>().retry,
-          child: const Text(AppStrings.retry),
         ),
       ],
     );
