@@ -15,7 +15,13 @@ import '../cubit/sign_in_state.dart';
 import '../widgets/auth_field.dart';
 import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_shell.dart';
-import '../widgets/google_mark.dart';
+import '../widgets/email_divider.dart';
+import '../widgets/forgot_password.dart';
+import '../widgets/google_button.dart';
+import '../widgets/invited_banner.dart';
+import '../widgets/remember_device.dart';
+import '../widgets/submit_button.dart';
+import '../widgets/switch_mode_prompt.dart';
 
 class SignInPage extends StatelessWidget {
   const SignInPage({super.key});
@@ -64,7 +70,17 @@ class SignInView extends StatelessWidget {
                 framed: isWide,
                 invited: invited,
               );
-              if (!isWide) return form;
+              if (!isWide) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppDimens.md,
+                    AppDimens.sm,
+                    AppDimens.md,
+                    AppDimens.xl,
+                  ),
+                  child: form,
+                );
+              }
 
               return AuthShell(
                 heading: AppStrings.headline,
@@ -101,7 +117,7 @@ class _Form extends StatelessWidget {
       const SizedBox(height: AppDimens.lg),
 
       if (invited) ...[
-        const _InvitedBanner(),
+        const InvitedBanner(),
         const SizedBox(height: AppDimens.lg),
       ],
 
@@ -123,13 +139,13 @@ class _Form extends StatelessWidget {
         const SizedBox(height: AppDimens.xl),
       ],
 
-      _GoogleButton(
+      GoogleButton(
         busy: state.busyAction == AuthAction.google,
         onPressed: state.isBusy ? null : cubit.continueWithGoogle,
       ),
       const SizedBox(height: AppDimens.lg),
 
-      const _EmailDivider(),
+      const EmailDivider(),
       const SizedBox(height: AppDimens.lg),
 
       AuthField(
@@ -154,7 +170,7 @@ class _Form extends StatelessWidget {
         onChanged: cubit.passwordChanged,
         onSubmitted: (_) => cubit.submit(),
         trailingLabel: isSignIn
-            ? _ForgotPassword(
+            ? ForgotPassword(
                 onPressed: state.isBusy ? null : cubit.forgotPassword,
               )
             : null,
@@ -172,13 +188,13 @@ class _Form extends StatelessWidget {
       ),
       const SizedBox(height: AppDimens.md),
 
-      _RememberDevice(
+      RememberDevice(
         value: state.rememberDevice,
         onChanged: (_) => cubit.toggleRemember(),
       ),
       const SizedBox(height: AppDimens.lg),
 
-      _SubmitButton(
+      SubmitButton(
         label: isSignIn
             ? AppStrings.authSubmitSignIn
             : AppStrings.authSubmitSignUp,
@@ -188,7 +204,7 @@ class _Form extends StatelessWidget {
 
       if (!framed) ...[
         const SizedBox(height: AppDimens.lg),
-        _SwitchModePrompt(
+        SwitchModePrompt(
           mode: state.mode,
           onPressed: () =>
               cubit.setMode(isSignIn ? AuthMode.signUp : AuthMode.signIn),
@@ -196,247 +212,10 @@ class _Form extends StatelessWidget {
       ],
     ];
 
-    if (framed) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: children,
-      );
-    }
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppDimens.md,
-        AppDimens.sm,
-        AppDimens.md,
-        AppDimens.xl,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: children,
-    );
-  }
-}
-
-class _InvitedBanner extends StatelessWidget {
-  const _InvitedBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(AppDimens.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.card_giftcard_rounded,
-            size: AppDimens.iconMd,
-            color: theme.colorScheme.onPrimaryContainer,
-          ),
-          const SizedBox(width: AppDimens.sm),
-          Expanded(
-            child: Text(
-              AppStrings.invitedBanner,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onPrimaryContainer,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GoogleButton extends StatelessWidget {
-  const _GoogleButton({required this.busy, required this.onPressed});
-
-  final bool busy;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return SizedBox(
-      height: AppDimens.ctaHeight,
-      child: FilledButton.tonal(
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: theme.colorScheme.surfaceContainer,
-          foregroundColor: theme.colorScheme.onSurface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radius),
-          ),
-        ),
-        child: busy
-            ? const SizedBox.square(
-                dimension: AppDimens.iconMd,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const GoogleMark(),
-                  const SizedBox(width: AppDimens.sm),
-                  Flexible(
-                    child: Text(
-                      AppStrings.authContinueGoogle,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-class _EmailDivider extends StatelessWidget {
-  const _EmailDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        const Expanded(child: Divider()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimens.md),
-          child: Text(
-            AppStrings.authEmailDivider,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        const Expanded(child: Divider()),
-      ],
-    );
-  }
-}
-
-class _ForgotPassword extends StatelessWidget {
-  const _ForgotPassword({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return GestureDetector(
-      onTap: onPressed,
-      child: Text(
-        AppStrings.authForgotPassword,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.primary,
-        ),
-      ),
-    );
-  }
-}
-
-class _RememberDevice extends StatelessWidget {
-  const _RememberDevice({required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return InkWell(
-      onTap: () => onChanged(!value),
-      borderRadius: BorderRadius.circular(AppDimens.radius),
-      child: Row(
-        children: [
-          Checkbox(value: value, onChanged: onChanged),
-          const SizedBox(width: AppDimens.xs),
-          Expanded(
-            child: Text(
-              AppStrings.authRememberDevice,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SubmitButton extends StatelessWidget {
-  const _SubmitButton({
-    required this.label,
-    required this.busy,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool busy;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppDimens.ctaHeight,
-      child: FilledButton(
-        onPressed: onPressed,
-        child: busy
-            ? const SizedBox.square(
-                dimension: AppDimens.iconMd,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-                  const SizedBox(width: AppDimens.sm),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: AppDimens.iconMd,
-                  ),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-class _SwitchModePrompt extends StatelessWidget {
-  const _SwitchModePrompt({required this.mode, required this.onPressed});
-
-  final AuthMode mode;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isSignIn = mode == AuthMode.signIn;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Flexible(
-          child: Text(
-            isSignIn ? AppStrings.authNoAccount : AppStrings.authHaveAccount,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        TextButton(
-          onPressed: onPressed,
-          child: Text(isSignIn ? AppStrings.authSignUp : AppStrings.authSignIn),
-        ),
-      ],
     );
   }
 }
